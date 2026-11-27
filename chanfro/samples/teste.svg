@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200">
+  <!-- Anel (furo via fill-rule evenodd) -->
+  <path fill="#e8336d" fill-rule="evenodd" d="M70 30a70 70 0 1 0 0.01 0zM70 65a35 35 0 1 1-0.01 0z" transform="translate(0 0)"/>
+  <!-- Letra A com contra-forma (furo triangular) -->
+  <path fill="#1d1d1f" fill-rule="evenodd" d="M150 170 L185 30 L215 30 L250 170 L222 170 L214 136 L186 136 L178 170 Z M192 112 L208 112 L200 76 Z" transform="translate(-20 0)"/>
+  <!-- traço sem preenchimento (deve ser ignorado) -->
+  <path d="M10 190 H230" stroke="#999" stroke-width="2" fill="none"/>
+</svg>

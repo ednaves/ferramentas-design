@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chanfro · estúdio 3D de logos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Archivo+Black&family=Inter:wght@900&family=Playfair+Display:wght@900&family=Pacifico&family=Bungee&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261127g">
+  <link rel="stylesheet" href="../apps.css?v=20261127g">
+  <script src="../hub.js?v=20261127g" data-ferramenta="chanfro"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M7 2h10l5 5v10l-5 5H7l-5-5V7z" fill="currentColor"/><path d="M8.5 6h7L18 8.5v7L15.5 18h-7L6 15.5v-7z" fill="#d8f400"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6V4.5h14V6M12 4.5v15m-3 0h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-shape" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16M5 11.5h9.5a5 5 0 0 1 0 10H12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 7l4.5 4.5L15 16m4-4.5H9.5a5 5 0 0 0 0 10H12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" fill="currentColor"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 9h16" stroke="currentColor" stroke-width="1.2" opacity=".5"/></symbol>
+    <symbol id="i-object" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/></symbol>
+    <symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 10.5l5-3v9l-5-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 4v11m0-11L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v13m0 0l-3-3m3 3l3-3M17 20V7m0 0l-3 3m3-3l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <!-- TOPO -->
+  <header class="topo">
+    <div class="marca">
+      <a class="apps-inicio" href="../" title="Todas as ferramentas"><svg class="marca-ico"><use href="#i-logo"/></svg></a>
+      <span class="marca-nome">Chanfro</span>
+      <nav class="apps" data-atual="chanfro"></nav>
+    </div>
+    <div class="topo-projeto">
+      <input id="nomeProjeto" class="nome-projeto" type="text" value="Sem título" spellcheck="false" aria-label="Nome do projeto">
+      <span id="status" class="status" data-estado="salvo"><i></i><span>Salvo</span></span>
+    </div>
+    <div class="topo-acoes">
+      <button class="btn btn-fantasma" id="btnDesfazerTopo" title="Desfazer (Ctrl/Cmd+Z)"><svg><use href="#i-undo"/></svg></button>
+      <button class="btn btn-fantasma" id="btnRefazerTopo" title="Refazer (Ctrl/Cmd+Shift+Z)"><svg><use href="#i-redo"/></svg></button>
+      <button class="btn btn-fantasma" id="btnModelos" title="Modelos prontos (M)"><svg><use href="#i-sparkle"/></svg>Modelos</button>
+      <button class="btn btn-primario" id="btnExportar"><svg><use href="#i-export"/></svg>Exportar</button>
+    </div>
+  </header>
+
+  <div class="area">
+    <!-- ESQUERDA -->
+    <aside class="painel esq" id="painelEsq">
+      <div class="abas" role="tablist">
+        <button class="aba ativa" data-aba-esq="camadas" role="tab">Camadas</button>
+        <button class="aba" data-aba-esq="projetos" role="tab">Projetos</button>
+      </div>
+
+      <div class="aba-corpo" data-corpo-esq="camadas">
+        <ul class="camadas" id="listaCamadas">
+          <li class="camada" data-camada="prancheta"><svg><use href="#i-board"/></svg><div><b>Prancheta</b><small id="camadaPranchetaInfo">1080 × 1080 px</small></div></li>
+          <li class="camada sel" data-camada="objeto"><svg><use href="#i-object"/></svg><div><b>Objeto</b><small id="camadaObjetoInfo">Flor</small></div></li>
+          <li class="camada" data-camada="luz"><svg><use href="#i-light"/></svg><div><b>Luz</b><small id="camadaLuzInfo">Estúdio</small></div></li>
+          <li class="camada" data-camada="camera"><svg><use href="#i-camera"/></svg><div><b>Câmera</b><small id="camadaCameraInfo">3/4</small></div></li>
+        </ul>
+        <div class="dica">
+          <b>Dica</b>
+          Arraste um SVG, PNG, JPG ou WebP para a prancheta. Gire o objeto arrastando com o mouse; role para aproximar.
+        </div>
+        <div class="atalhos">
+          <div><kbd>Ctrl/⌘ Z</kbd> desfazer</div>
+          <div><kbd>Ctrl/⌘ ⇧ Z</kbd> refazer</div>
+          <div><kbd>Espaço</kbd> tocar/pausar</div>
+          <div><kbd>0</kbd> ajustar zoom</div>
+        </div>
+      </div>
+
+      <div class="aba-corpo" data-corpo-esq="projetos" hidden>
+        <button class="btn btn-bloco" id="btnNovoProjeto"><svg><use href="#i-new"/></svg>Novo projeto</button>
+        <ul class="projetos" id="listaProjetos"></ul>
+        <p class="nota">Os projetos ficam salvos neste navegador (armazenamento local).</p>
+      </div>
+    </aside>
+
+    <!-- CENTRO -->
+    <main class="palco" id="palco">
+      <canvas class="regua regua-h" id="reguaH"></canvas>
+      <canvas class="regua regua-v" id="reguaV"></canvas>
+      <div class="regua-canto">px</div>
+      <div class="palco-rolagem" id="palcoRolagem">
+        <div class="prancheta" id="prancheta">
+          <canvas id="cena"></canvas>
+        </div>
+      </div>
+      <div class="soltar" id="zonaSoltar"><div><svg><use href="#i-upload"/></svg><b>Solte o arquivo para extrudar</b><span>SVG, PNG, JPG ou WebP</span></div></div>
+      <div class="carregando" id="carregando" hidden><span></span>Gerando volume…</div>
+
+      <!-- BARRA FLUTUANTE -->
+      <div class="barra" id="barra">
+        <div class="barra-grupo">
+          <button class="bb" id="bbUpload" title="Enviar arquivo"><svg><use href="#i-upload"/></svg></button>
+          <button class="bb" id="bbTexto" title="Texto"><svg><use href="#i-text"/></svg></button>
+          <div class="pop-ancora">
+            <button class="bb" id="bbForma" title="Formas prontas"><svg><use href="#i-shape"/></svg></button>
+            <div class="pop" id="popFormas" hidden></div>
+          </div>
+        </div>
+        <span class="barra-sep"></span>
+        <div class="barra-grupo">
+          <button class="bb" id="bbDesfazer" title="Desfazer"><svg><use href="#i-undo"/></svg></button>
+          <button class="bb" id="bbRefazer" title="Refazer"><svg><use href="#i-redo"/></svg></button>
+        </div>
+        <span class="barra-sep"></span>
+        <div class="barra-grupo vistas" id="barraVistas">
+          <button class="bv" data-vista="frente">Frente</button>
+          <button class="bv" data-vista="34">3/4</button>
+          <button class="bv" data-vista="lateral">Lateral</button>
+          <button class="bv" data-vista="topo">Topo</button>
+          <button class="bv" data-vista="baixo">Baixo</button>
+        </div>
+        <span class="barra-sep"></span>
+        <div class="barra-grupo">
+          <button class="bb bb-play" id="bbPlay" title="Tocar/pausar (Espaço)"><svg><use href="#i-pause"/></svg></button>
+          <button class="bb-anim" id="bbAnimNome" title="Escolher animação">Nenhuma</button>
+        </div>
+        <span class="barra-sep"></span>
+        <div class="barra-grupo">
+          <button class="bb" id="bbZoomMenos" title="Diminuir zoom"><svg><use href="#i-minus"/></svg></button>
+          <button class="bb-zoom" id="bbZoomValor" title="Clique: ajustar · duplo clique: 100%">100%</button>
+          <button class="bb" id="bbZoomMais" title="Aumentar zoom"><svg><use href="#i-plus"/></svg></button>
+          <button class="bb" id="bbZoomAjustar" title="Ajustar à tela (0)"><svg><use href="#i-fit"/></svg></button>
+        </div>
+      </div>
+    </main>
+
+    <!-- DIREITA -->
+    <aside class="painel dir" id="painelDir">
+      <nav class="camadas-compactas" aria-label="Camadas">
+        <button data-camada="prancheta" title="Prancheta"><svg><use href="#i-board"/></svg></button>
+        <button data-camada="objeto" class="sel" title="Objeto"><svg><use href="#i-object"/></svg></button>
+        <button data-camada="luz" title="Luz"><svg><use href="#i-light"/></svg></button>
+        <button data-camada="camera" title="Câmera"><svg><use href="#i-camera"/></svg></button>
+      </nav>
+      <!-- OBJETO -->
+      <section data-painel="objeto">
+        <div class="abas" role="tablist">
+          <button class="aba ativa" data-aba-dir="conteudo">Conteúdo</button>
+          <button class="aba" data-aba-dir="design" data-sub-alvo="forma">Forma</button>
+          <button class="aba" data-aba-dir="design" data-sub-alvo="material">Material</button>
+          <button class="aba" data-aba-dir="design" data-sub-alvo="textura">Textura</button>
+          <button class="aba" data-aba-dir="animacao">Animação</button>
+        </div>
+
+        <!-- Conteúdo -->
+        <div class="aba-corpo" data-corpo-dir="conteudo">
+          <div class="grupo">
+            <h4>Arquivo</h4>
+            <label class="upload" id="uploadArea">
+              <input type="file" id="arquivo" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" hidden>
+              <svg><use href="#i-upload"/></svg>
+              <b>Enviar logo</b>
+              <span>SVG, PNG, JPG ou WebP · ou arraste para a prancheta</span>
+            </label>
+            <div class="campo" id="campoLimiar" hidden>
+              <label>Limiar <output data-out="content.threshold"></output></label>
+              <input type="range" min="1" max="254" step="1" data-bind="content.threshold" data-commit="arrastar">
+              <small class="nota">Para imagens: separa o que vira volume do que é fundo.</small>
+            </div>
+            <div class="arquivo-atual" id="arquivoAtual"></div>
+          </div>
+          <div class="grupo">
+            <h4>Texto</h4>
+            <div class="linha">
+              <input type="text" id="textoEntrada" class="entrada" placeholder="Digite um texto" maxlength="40">
+            </div>
+            <div class="linha">
+              <select id="textoFonte" class="entrada"></select>
+              <button class="btn" id="btnAplicarTexto">Aplicar</button>
+            </div>
+          </div>
+          <div class="grupo">
+            <h4>Formas prontas</h4>
+            <div class="formas" id="gradeFormas"></div>
+          </div>
+        </div>
+
+        <!-- Design -->
+        <div class="aba-corpo" data-corpo-dir="design" hidden>
+          <div class="sub-abas" hidden>
+            <button class="sub ativa" data-sub="forma">Forma</button>
+            <button class="sub" data-sub="material">Material</button>
+            <button class="sub" data-sub="textura">Textura</button>
+          </div>
+
+          <div data-corpo-sub="forma">
+            <div class="grupo">
+              <h4>Tipo de volume</h4>
+              <div class="seg" data-seg="shape.mode">
+                <button data-v="extrusao">Logo em volume</button>
+                <button data-v="relevo">Relevo em chapa</button>
+              </div>
+            </div>
+            <div id="formaRelevo" hidden>
+              <div class="grupo">
+                <h4>Chapa</h4>
+                <div class="seg" data-seg="shape.plateBase">
+                  <button data-v="chapa">Chapa</button>
+                  <button data-v="arredondada">Arredondada</button>
+                  <button data-v="moeda">Moeda</button>
+                  <button data-v="sextavado">Sextavado</button>
+                </div>
+                <div id="campoProporcao">
+                <div class="campo"><label>Proporção (largura ÷ altura) <output data-out="shape.plateRatio"></output></label>
+                  <input type="range" min="0.4" max="3" step="0.01" data-bind="shape.plateRatio" data-commit="arrastar"></div>
+                </div>
+                <div class="campo"><label>Espessura <output data-out="shape.plateDepth"></output></label>
+                  <input type="range" min="0.04" max="1" step="0.01" data-bind="shape.plateDepth" data-commit="arrastar"></div>
+                <div class="campo"><label>Borda arredondada <output data-out="shape.plateBevel"></output></label>
+                  <input type="range" min="0" max="0.2" step="0.005" data-bind="shape.plateBevel" data-commit="arrastar"></div>
+                <div class="campo"><label>Escala <output data-out="shape.scale"></output></label>
+                  <input type="range" min="0.3" max="1.6" step="0.01" data-bind="shape.scale" data-commit="arrastar"></div>
+              </div>
+              <div class="grupo">
+                <h4>Relevo do logo</h4>
+                <div class="seg" data-seg="shape.reliefDir">
+                  <button data-v="alto">Alto-relevo</button>
+                  <button data-v="baixo">Gravado (baixo)</button>
+                </div>
+                <div class="seg" data-seg="shape.reliefProfile">
+                  <button data-v="arredondado">Gota</button>
+                  <button data-v="suave">Estampado</button>
+                  <button data-v="chanfro">Chanfro</button>
+                </div>
+                <div class="campo"><label>Tamanho do logo <output data-out="shape.logoSize"></output></label>
+                  <input type="range" min="0.15" max="0.95" step="0.01" data-bind="shape.logoSize" data-commit="arrastar"></div>
+                <div class="campo"><label>Altura <output data-out="shape.reliefHeight"></output></label>
+                  <input type="range" min="0.005" max="0.3" step="0.005" data-bind="shape.reliefHeight" data-commit="arrastar"></div>
+                <div class="campo"><label>Arredondamento <output data-out="shape.reliefRound"></output></label>
+                  <input type="range" min="0.005" max="0.25" step="0.005" data-bind="shape.reliefRound" data-commit="arrastar"></div>
+                <div class="campo"><label>Suavizar a base <output data-out="shape.reliefSoft"></output></label>
+                  <input type="range" min="0" max="0.15" step="0.005" data-bind="shape.reliefSoft" data-commit="arrastar"></div>
+              </div>
+              <div class="grupo">
+                <h4>Acabamento do logo</h4>
+                <div class="seg seg-quebra" data-seg="material.logoFinish">
+                  <button data-v="mesmo">Igual</button>
+                  <button data-v="polido">Polido</button>
+                  <button data-v="fosco">Fosco</button>
+                  <button data-v="cromo">Cromo</button>
+                  <button data-v="ouro">Ouro</button>
+                  <button data-v="preto">Preto</button>
+                  <button data-v="cor">Cor</button>
+                </div>
+                <div class="linha cor-linha" id="campoCorLogo">
+                  <input type="color" data-bind="material.logoColor" data-commit="arrastar">
+                  <span class="cor-hex" data-out="material.logoColor"></span>
+                </div>
+                <small class="nota">O material escolhido vale para a chapa; aqui você muda só o logo (ex.: logo polido numa chapa fosca).</small>
+              </div>
+            </div>
+            <div id="formaVolume">
+            <div class="grupo">
+              <h4>Extrusão</h4>
+              <div class="campo"><label>Profundidade <output data-out="shape.depth"></output></label>
+                <input type="range" min="0.05" max="2" step="0.01" data-bind="shape.depth" data-commit="arrastar"></div>
+              <div class="campo"><label>Escala <output data-out="shape.scale"></output></label>
+                <input type="range" min="0.3" max="1.6" step="0.01" data-bind="shape.scale" data-commit="arrastar"></div>
+            </div>
+            <div class="grupo">
+              <h4 class="h4-toggle">Chanfro <label class="chave"><input type="checkbox" data-bind="shape.bevelEnabled"><span></span></label></h4>
+              <div class="seg" data-seg="shape.bevelProfile">
+                <button data-v="arredondado">Arredondado</button>
+                <button data-v="reto">Reto</button>
+                <button data-v="nenhum">Nenhum</button>
+              </div>
+              <div class="campo"><label>Largura <output data-out="shape.bevelSize"></output></label>
+                <input type="range" min="0" max="0.25" step="0.005" data-bind="shape.bevelSize" data-commit="arrastar"></div>
+              <div class="campo"><label>Profundidade <output data-out="shape.bevelThickness"></output></label>
+                <input type="range" min="0" max="0.4" step="0.005" data-bind="shape.bevelThickness" data-commit="arrastar"></div>
+              <div class="campo"><label>Suavidade <output data-out="shape.bevelSegments"></output></label>
+                <input type="range" min="1" max="12" step="1" data-bind="shape.bevelSegments" data-commit="arrastar"></div>
+            </div>
+            <div class="grupo">
+              <h4>Curvas</h4>
+              <div class="campo"><label>Segmentos de curva <output data-out="shape.curveSegments"></output></label>
+                <input type="range" min="2" max="48" step="1" data-bind="shape.curveSegments" data-commit="arrastar"></div>
+            </div>
+            </div>
+            <div class="grupo">
+              <h4>Cor base</h4>
+              <div class="linha cor-linha">
+                <input type="color" data-bind="material.color" data-commit="arrastar">
+                <span class="cor-hex" data-out="material.color"></span>
+              </div>
+              <small class="nota" id="notaCor"></small>
+            </div>
+          </div>
+
+          <div data-corpo-sub="material" hidden>
+            <div class="grupo">
+              <h4>Estilo gráfico <small class="h4-nota">sobre o material</small></h4>
+              <div class="estilos" id="gradeEstilos"></div>
+              <div id="ajustesEstilo">
+                <div class="linha cor-linha" id="coresEstilo">
+                  <input type="color" data-bind="material.styleLight" data-commit="arrastar" title="Cor clara">
+                  <input type="color" data-bind="material.styleDark" data-commit="arrastar" title="Cor escura">
+                  <span class="cor-hex"><span data-out="material.styleLight"></span> / <span data-out="material.styleDark"></span></span>
+                </div>
+              <div class="campo"><label>Tamanho do ponto <output data-out="material.styleSize"></output></label>
+                <input type="range" min="1" max="16" step="0.5" data-bind="material.styleSize" data-commit="arrastar"></div>
+              <div class="campo"><label>Contraste <output data-out="material.styleContrast"></output></label>
+                <input type="range" min="0.3" max="3" step="0.05" data-bind="material.styleContrast" data-commit="arrastar"></div>
+              <div class="campo"><label>Brilho <output data-out="material.styleBright"></output></label>
+                <input type="range" min="0.2" max="3" step="0.05" data-bind="material.styleBright" data-commit="arrastar"></div>
+              </div>
+            </div>
+            <div class="chips" id="chipsCategorias"></div>
+            <div class="materiais" id="gradeMateriais"></div>
+          </div>
+
+          <div data-corpo-sub="textura" hidden>
+            <div class="grupo">
+              <h4>Textura por cima do material <small class="h4-nota">fotos CC0</small></h4>
+              <div class="supers" id="gradeSuperficies"></div>
+              <div id="ajustesSuperficie">
+                <div class="campo"><label>Relevo <output data-out="material.surfRelief"></output></label>
+                  <input type="range" min="0" max="3" step="0.05" data-bind="material.surfRelief" data-commit="arrastar"></div>
+                <div class="campo"><label>Escala <output data-out="material.surfScale"></output></label>
+                  <input type="range" min="0.1" max="6" step="0.05" data-bind="material.surfScale" data-commit="arrastar"></div>
+                <div class="campo"><label>Rugosidade da foto <output data-out="material.surfRough"></output></label>
+                  <input type="range" min="0" max="1" step="0.01" data-bind="material.surfRough" data-commit="arrastar"></div>
+                <div class="campo"><label>Cor da foto <output data-out="material.surfColor"></output></label>
+                  <input type="range" min="0" max="1" step="0.01" data-bind="material.surfColor" data-commit="arrastar"></div>
+              </div>
+            </div>
+            <div class="grupo">
+              <h4>Textura do material</h4>
+              <div class="campo"><label>Escala da textura <output data-out="material.texScale"></output></label>
+                <input type="range" min="0.2" max="4" step="0.05" data-bind="material.texScale" data-commit="arrastar"></div>
+              <div class="campo"><label>Intensidade do relevo <output data-out="material.relief"></output></label>
+                <input type="range" min="0" max="3" step="0.05" data-bind="material.relief" data-commit="arrastar"></div>
+            </div>
+            <div class="grupo" id="grupoVidro">
+              <h4>Vidro <small class="h4-nota">refração</small></h4>
+                <div class="campo"><label>Refração (IOR) <output data-out="material.ior"></output></label>
+                  <input type="range" min="1" max="2.4" step="0.01" data-bind="material.ior" data-commit="arrastar" data-nulo="ior"></div>
+                <div class="campo"><label>Dispersão (arco-íris nas bordas) <output data-out="material.dispersion"></output></label>
+                  <input type="range" min="0" max="1.5" step="0.01" data-bind="material.dispersion" data-commit="arrastar" data-nulo="dispersion"></div>
+                <div class="campo"><label>Espessura óptica <output data-out="material.thickness"></output></label>
+                  <input type="range" min="0" max="3" step="0.05" data-bind="material.thickness" data-commit="arrastar" data-nulo="thickness"></div>
+                <div class="campo"><label>Brilho nas bordas <output data-out="material.rim"></output></label>
+                  <input type="range" min="0" max="2" step="0.01" data-bind="material.rim" data-commit="arrastar" data-nulo="rim"></div>
+              <small class="nota">Para ver o vidro “acender”, ligue a <b>Luz atrás do vidro</b> na aba Luz.</small>
+            </div>
+            <div class="grupo">
+              <h4>Superfície <small class="h4-nota">ajuste fino sobre o preset</small></h4>
+              <div class="campo"><label>Rugosidade <output data-out="material.roughness"></output></label>
+                <input type="range" min="0" max="1" step="0.01" data-bind="material.roughness" data-commit="arrastar" data-nulo="roughness"></div>
+              <div class="campo"><label>Metalicidade <output data-out="material.metalness"></output></label>
+                <input type="range" min="0" max="1" step="0.01" data-bind="material.metalness" data-commit="arrastar" data-nulo="metalness"></div>
+              <div class="campo"><label>Verniz (clearcoat) <output data-out="material.clearcoat"></output></label>
+                <input type="range" min="0" max="1" step="0.01" data-bind="material.clearcoat" data-commit="arrastar" data-nulo="clearcoat"></div>
+              <button class="btn btn-bloco" id="btnRestaurarTextura">Restaurar valores do material</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animação -->
+        <div class="aba-corpo" data-corpo-dir="animacao" hidden>
+          <div class="grupo">
+            <div class="anim-topo">
+              <h4>Animação em loop</h4>
+              <button class="btn btn-icone" id="btnPlayAnim" title="Tocar/pausar"><svg><use href="#i-pause"/></svg></button>
+            </div>
+            <div class="anims" id="listaAnims"></div>
+          </div>
+          <div class="grupo">
+            <h4 class="h4-toggle">Flutuar <label class="chave"><input type="checkbox" data-bind="anim.float"><span></span></label></h4>
+            <div class="campo"><label>Duração do loop <output data-out="anim.duration"></output></label>
+              <input type="range" min="1" max="8" step="0.1" data-bind="anim.duration" data-commit="arrastar"></div>
+            <div class="campo"><label>Intensidade <output data-out="anim.intensity"></output></label>
+              <input type="range" min="0.1" max="2" step="0.05" data-bind="anim.intensity" data-commit="arrastar"></div>
+            <div class="linha-tempo"><span id="tempoBarra"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRANCHETA -->
+      <section data-painel="prancheta" hidden>
+        <div class="painel-titulo"><svg><use href="#i-board"/></svg>Prancheta</div>
+        <div class="aba-corpo">
+          <div class="grupo">
+            <h4>Formato</h4>
+            <select class="entrada" id="formato">
+              <option value="post">Post 1:1 · 1080 × 1080</option>
+              <option value="story">Story 9:16 · 1080 × 1920</option>
+              <option value="paisagem">Paisagem 16:9 · 1920 × 1080</option>
+              <option value="a4">A4 · 300 dpi</option>
+              <option value="personalizado">Personalizado</option>
+            </select>
+            <div class="linha dims">
+              <div class="campo-num"><span>L</span><input type="number" id="larguraIn" class="entrada" step="any" min="0"></div>
+              <button class="btn btn-icone" id="btnTrocarOrient" title="Trocar orientação"><svg><use href="#i-swap"/></svg></button>
+              <div class="campo-num"><span>A</span><input type="number" id="alturaIn" class="entrada" step="any" min="0"></div>
+            </div>
+            <div class="linha">
+              <label class="mini">Unidade
+                <select class="entrada" id="unidade">
+                  <option value="px">px</option><option value="mm">mm</option><option value="cm">cm</option><option value="pol">pol</option>
+                </select>
+              </label>
+              <label class="mini">Resolução
+                <select class="entrada" id="dpiSel">
+                  <option value="72">72 dpi</option><option value="150">150 dpi</option><option value="300">300 dpi</option><option value="600">600 dpi</option><option value="outro">Outro…</option>
+                </select>
+              </label>
+              <label class="mini" id="dpiOutroWrap" hidden>dpi
+                <input type="number" class="entrada" id="dpiOutro" min="10" max="2400" step="1">
+              </label>
+            </div>
+            <p class="ajuda" id="ajudaImpressao"></p>
+          </div>
+          <div class="grupo">
+            <h4>Fundo</h4>
+            <div class="seg" data-seg="board.bg.type">
+              <button data-v="solido">Sólido</button>
+              <button data-v="gradiente">Gradiente</button>
+              <button data-v="transparente">Transparente</button>
+            </div>
+            <div class="linha cor-linha" id="fundoCores">
+              <input type="color" data-bind="board.bg.color" data-commit="arrastar">
+              <span class="cor-hex" data-out="board.bg.color"></span>
+              <span class="so-gradiente"><input type="color" data-bind="board.bg.color2" data-commit="arrastar"></span>
+              <span class="cor-hex so-gradiente" data-out="board.bg.color2"></span>
+            </div>
+            <div class="campo so-gradiente"><label>Ângulo <output data-out="board.bg.angle"></output></label>
+              <input type="range" min="0" max="360" step="1" data-bind="board.bg.angle" data-commit="arrastar"></div>
+            <small class="nota so-transparente">PNG exporta com canal alfa.</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- LUZ -->
+      <section data-painel="luz" hidden>
+        <div class="painel-titulo"><svg><use href="#i-light"/></svg>Luz e ambiente</div>
+        <div class="aba-corpo">
+          <div class="grupo">
+            <h4>Fotográficas <small class="h4-nota">HDRI real</small><small class="h4-nota carregando" id="luzCarregando" hidden>carregando…</small></h4>
+            <div class="luzes" id="gradeLuzesFoto"></div>
+          </div>
+          <div class="grupo">
+            <h4>Estúdio sintético</h4>
+            <div class="luzes" id="gradeLuzes"></div>
+          </div>
+          <div class="grupo">
+            <h4>Ambiente</h4>
+            <div class="campo"><label>Girar ambiente <output data-out="light.envRotation"></output></label>
+              <input type="range" min="0" max="360" step="1" data-bind="light.envRotation" data-commit="arrastar"></div>
+            <div class="campo"><label>Reflexo do ambiente <output data-out="light.envIntensity"></output></label>
+              <input type="range" min="0" max="3" step="0.05" data-bind="light.envIntensity" data-commit="arrastar"></div>
+            <div class="campo"><label>Exposição <output data-out="light.exposure"></output></label>
+              <input type="range" min="0.2" max="2.5" step="0.05" data-bind="light.exposure" data-commit="arrastar"></div>
+          </div>
+          <div class="grupo">
+            <h4 class="h4-toggle">Luz atrás do vidro <label class="chave"><input type="checkbox" data-bind="light.glow"><span></span></label></h4>
+            <small class="nota">Um brilho atrás do objeto que só aparece através de vidros e acrílicos: o fundo continua como está.</small>
+            <div id="ajustesBrilho">
+              <div class="linha cor-linha">
+                <input type="color" data-bind="light.glowColor" data-commit="arrastar">
+                <span class="cor-hex" data-out="light.glowColor"></span>
+              </div>
+                <div class="campo"><label>Intensidade <output data-out="light.glowIntensity"></output></label>
+                  <input type="range" min="0" max="6" step="0.05" data-bind="light.glowIntensity" data-commit="arrastar"></div>
+                <div class="campo"><label>Tamanho <output data-out="light.glowSize"></output></label>
+                  <input type="range" min="0.1" max="2" step="0.01" data-bind="light.glowSize" data-commit="arrastar"></div>
+                <div class="campo"><label>Posição horizontal <output data-out="light.glowX"></output></label>
+                  <input type="range" min="-1" max="1" step="0.01" data-bind="light.glowX" data-commit="arrastar"></div>
+                <div class="campo"><label>Posição vertical <output data-out="light.glowY"></output></label>
+                  <input type="range" min="-1" max="1" step="0.01" data-bind="light.glowY" data-commit="arrastar"></div>
+                <div class="campo"><label>Luz geral dentro do vidro <output data-out="light.glowFill"></output></label>
+                  <input type="range" min="0" max="1.5" step="0.01" data-bind="light.glowFill" data-commit="arrastar"></div>
+            </div>
+          </div>
+          <div class="grupo" id="grupoFundoHDRI">
+            <h4>Ambiente como fundo <small class="h4-nota">só nas fotográficas</small></h4>
+            <div class="seg" data-seg="light.bgMode">
+              <button data-v="nao">Não</button>
+              <button data-v="nitido">Nítido</button>
+              <button data-v="desfocado">Desfocado</button>
+            </div>
+            <div class="campo"><label>Desfoque <output data-out="light.bgBlur"></output></label>
+              <input type="range" min="0" max="1" step="0.01" data-bind="light.bgBlur" data-commit="arrastar"></div>
+            <div class="campo"><label>Brilho do fundo <output data-out="light.bgIntensity"></output></label>
+              <input type="range" min="0" max="2" step="0.05" data-bind="light.bgIntensity" data-commit="arrastar"></div>
+          </div>
+          <div class="grupo">
+            <h4>Reflexo no chão <small class="h4-nota">espelho que esmaece</small></h4>
+              <div class="campo"><label>Intensidade <output data-out="light.reflection"></output></label>
+                <input type="range" min="0" max="1" step="0.01" data-bind="light.reflection" data-commit="arrastar"></div>
+          </div>
+          <div class="grupo">
+            <h4 class="h4-toggle">Sombra no chão <label class="chave"><input type="checkbox" data-bind="light.shadow"><span></span></label></h4>
+            <div class="campo"><label>Opacidade <output data-out="light.shadowOpacity"></output></label>
+              <input type="range" min="0" max="1" step="0.01" data-bind="light.shadowOpacity" data-commit="arrastar"></div>
+            <div class="campo"><label>Suavidade <output data-out="light.shadowSoftness"></output></label>
+              <input type="range" min="1" max="25" step="1" data-bind="light.shadowSoftness" data-commit="arrastar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CÂMERA -->
+      <section data-painel="camera" hidden>
+        <div class="painel-titulo"><svg><use href="#i-camera"/></svg>Câmera</div>
+        <div class="aba-corpo">
+          <div class="grupo">
+            <h4>Vistas</h4>
+            <div class="vistas-grade" id="vistasPainel">
+              <button data-vista="frente">Frente</button>
+              <button data-vista="34">3/4</button>
+              <button data-vista="lateral">Lateral</button>
+              <button data-vista="topo">Topo</button>
+              <button data-vista="baixo">Baixo</button>
+            </div>
+            <small class="nota">Arraste na prancheta para girar livremente; role para aproximar.</small>
+          </div>
+          <div class="grupo">
+            <h4>Lente</h4>
+            <div class="campo"><label>Campo de visão (FOV) <output data-out="camera.fov"></output></label>
+              <input type="range" min="10" max="75" step="1" data-bind="camera.fov" data-commit="arrastar"></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="rodape">
+    <span id="rodapeEsq">Flor · Candy · 72 dpi</span>
+    <span id="rodapeDir">1080 × 1080 px</span>
+  </footer>
+</div>
+
+<!-- MODAL MODELOS -->
+<dialog class="modal" id="modalModelos">
+  <form method="dialog" class="modal-caixa modal-modelos">
+    <header>
+      <div><h3>Modelos prontos</h3><small class="nota">Aplicam material, textura, luz e fundo ao seu logo. Os de relevo também transformam o logo em chapa; Ctrl/⌘+Z desfaz.</small></div>
+      <button class="btn btn-icone" value="cancelar" formnovalidate title="Fechar"><svg><use href="#i-close"/></svg></button>
+    </header>
+    <div class="modelos" id="gradeModelos"></div>
+  </form>
+</dialog>
+
+<!-- MODAL EXPORTAR -->
+<dialog class="modal" id="modalExportar">
+  <form method="dialog" class="modal-caixa" id="formExportar">
+    <header><h3>Exportar</h3><button class="btn btn-icone" value="cancelar" formnovalidate title="Fechar"><svg><use href="#i-close"/></svg></button></header>
+    <div class="exp-formatos" id="expFormatos">
+      <label><input type="radio" name="fmt" value="png" checked><span><b>PNG</b><small>imagem, alfa</small></span></label>
+      <label><input type="radio" name="fmt" value="jpeg"><span><b>JPG</b><small>imagem</small></span></label>
+      <label><input type="radio" name="fmt" value="webm"><span><b>WebM</b><small>vídeo</small></span></label>
+      <label id="expMp4"><input type="radio" name="fmt" value="mp4"><span><b>MP4</b><small>vídeo</small></span></label>
+      <label><input type="radio" name="fmt" value="gif"><span><b>GIF</b><small>animado</small></span></label>
+    </div>
+    <div class="exp-opcoes" data-exp="imagem">
+      <div class="linha"><span class="rotulo">Multiplicador</span>
+        <div class="seg seg-livre" id="expMult"><button type="button" data-v="1" class="ativo">1×</button><button type="button" data-v="2">2×</button></div>
+      </div>
+      <div class="linha so-jpeg"><span class="rotulo">Qualidade</span><input type="range" id="expQualidade" min="0.5" max="1" step="0.01" value="0.92"></div>
+    </div>
+    <div class="exp-opcoes" data-exp="video" hidden>
+      <div class="linha"><span class="rotulo">Loops</span>
+        <div class="seg seg-livre" id="expLoops"><button type="button" data-v="1" class="ativo">1 loop</button><button type="button" data-v="2">2 loops</button></div>
+      </div>
+      <div class="linha"><span class="rotulo">Resolução máx.</span>
+        <div class="seg seg-livre" id="expRes"><button type="button" data-v="720">720</button><button type="button" data-v="1080" class="ativo">1080</button></div>
+      </div>
+      <small class="nota">30 fps, renderizado quadro a quadro em tempo real.</small>
+    </div>
+    <div class="exp-opcoes" data-exp="gif" hidden>
+      <small class="nota">GIF até 600 px no maior lado, 20 fps, 1 loop da animação.</small>
+    </div>
+    <p class="exp-resumo" id="expResumo"></p>
+    <div class="progresso" id="expProgresso" hidden><span></span></div>
+    <footer>
+      <button class="btn" value="cancelar" formnovalidate>Cancelar</button>
+      <button class="btn btn-primario" type="button" id="btnExportarConfirmar"><svg><use href="#i-export"/></svg>Exportar</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts"></div>
+
+<script type="module" src="app.js?v=20261127g"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grafo — estúdio de grafismos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,400;9..144,900&family=Inter:wght@400;500;600;800;900&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Major+Mono+Display&family=Pacifico&family=Playfair+Display:wght@400;900&family=Rubik+Mono+One&family=Space+Grotesk:wght@400;700&family=Space+Mono:wght@400;700&family=Syne:wght@400;800&family=Unbounded:wght@400;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261127g">
+<link rel="stylesheet" href="../apps.css?v=20261127g">
+<script src="../hub.js?v=20261127g" data-ferramenta="grafo"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><a class="apps-inicio" href="../" title="Todas as ferramentas"><span class="logo"></span></a><b>Grafo</b><span class="sub">VOL.01 — 2D</span></div>
+  <nav class="apps" data-atual="grafo"></nav>
+  <input id="projName" class="proj" value="Meu grafismo" aria-label="Nome do projeto">
+  <span id="saved" class="saved">Salvo</span>
+  <div class="tools">
+    <button id="undo" title="Desfazer (Ctrl+Z)">↶</button>
+    <button id="redo" title="Refazer (Ctrl+Shift+Z)">↷</button>
+    <span class="sep"></span>
+    <button id="random" title="Sorteia novos ajustes do efeito">⚄ Aleatório</button>
+    <button id="explore" title="Gera 12 variações">✦ Explorar</button>
+    <button id="play" title="Tocar animação (Espaço)">▶ Animar</button>
+    <button id="helpBtn" title="Atalhos de teclado (?)">?</button>
+    <button id="exportBtn" class="primary">Exportar</button>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="panel left" id="left"></aside>
+  <main class="stage" id="stage">
+    <div class="viewport" id="viewport">
+      <div class="board" id="board">
+        <canvas id="c2d"></canvas>
+        <canvas id="cgl" hidden></canvas>
+        <canvas id="draw"></canvas>
+      </div>
+    </div>
+    <div class="status"><span id="statusL"></span><span class="grow"></span><span id="statusR"></span>
+      <span class="zoom"><button id="zOut" title="Diminuir (−)">−</button><button id="zPct" title="Ajustar à tela (F)">100%</button><button id="zIn" title="Aumentar (+)">+</button></span>
+    </div>
+  </main>
+  <aside class="panel right" id="right"></aside>
+</div>
+
+<div class="modal" id="exploreModal" hidden>
+  <div class="sheet wide">
+    <div class="sheet-h"><b>Explorar · 12 variações</b>
+      <label class="chk"><input type="checkbox" id="exAll"> trocar o efeito também</label>
+      <span class="grow"></span>
+      <button id="exMore">↻ Mais 12</button>
+      <button id="exBoard">Baixar prancha</button>
+      <button class="x" data-close>✕</button>
+    </div>
+    <p class="hint">Clique numa variação para aplicar. Marque ★ as favoritas: a prancha usa as favoritas (ou todas, se nenhuma).</p>
+    <div class="ex-grid" id="exGrid"></div>
+  </div>
+</div>
+
+<div class="modal" id="exportModal" hidden>
+  <div class="sheet">
+    <div class="sheet-h"><b>Exportar</b><span class="grow"></span><button class="x" data-close>✕</button></div>
+    <div class="exp">
+      <section>
+        <h4>SVG editável</h4>
+        <p class="hint">Vetor com uma camada por grupo nomeado. Abre no Illustrator e no Figma. Os efeitos 2D não entram no SVG.</p>
+        <button id="expSvg" class="primary">Baixar SVG</button>
+      </section>
+      <section>
+        <h4>PNG em alta</h4>
+        <div class="row"><label>Tamanho</label><select id="expScale"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option></select></div>
+        <p class="hint" id="expPngInfo"></p>
+        <button id="expPng" class="primary">Baixar PNG</button>
+      </section>
+      <section>
+        <h4>Padrão contínuo</h4>
+        <p class="hint">Ligue “Padrão contínuo” em Distorcer e repetir. O bloco emenda sem costura (ângulos diagonais podem marcar a emenda).</p>
+        <button id="expTile">Baixar prévia 3×3</button>
+      </section>
+      <section>
+        <h4>Vídeo em loop</h4>
+        <div class="row"><label>Formato</label><select id="expFmt"></select></div>
+        <div class="row"><label>Loops</label><select id="expLoops"><option>1</option><option selected>2</option><option>3</option></select></div>
+        <p class="hint">Usa o movimento escolhido em Movimento (e os efeitos 2D, se ligados). O último quadro emenda no primeiro.</p>
+        <button id="expVideo" class="primary">Gravar vídeo</button>
+        <div class="progress" id="expProg" hidden><i></i></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="helpModal" hidden>
+  <div class="sheet">
+    <div class="sheet-h"><b>Atalhos de teclado</b><span class="grow"></span><button class="x" data-close>✕</button></div>
+    <div class="keys" id="keys"></div>
+    <p class="hint">Dica: dê dois cliques num controle deslizante para voltar ao valor padrão. Ctrl/⌘ + roda do mouse dá zoom na prancheta.</p>
+    <div class="chips"><button id="guiaBtn">Mostrar o guia “Comece por aqui”</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script type="module" src="js/app.js?v=20261127g"></script>
+</body>
+</html>

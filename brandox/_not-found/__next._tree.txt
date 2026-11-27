@@ -1,0 +1,5 @@
+:HL["/ferramentas-design/brandox/_next/static/chunks/303y7_2s47ppu.css","style"]
+:HL["/ferramentas-design/brandox/../apps.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
+0:{"b":"7VN7hBSDFCWiFNHCK7_rV","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

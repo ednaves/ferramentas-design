@@ -1,0 +1,8 @@
+:HL["/ferramentas-design/brandox/_next/static/chunks/303y7_2s47ppu.css","style"]
+:HL["/ferramentas-design/brandox/_next/static/media/4a0b7dd978568ff2-s.p.3fofz6dws3mg0.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/ferramentas-design/brandox/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/ferramentas-design/brandox/../apps.css","style"]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"svg-checker","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"pt","h":96,"c":"$Q2"}]]
+0:{"b":"7VN7hBSDFCWiFNHCK7_rV","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

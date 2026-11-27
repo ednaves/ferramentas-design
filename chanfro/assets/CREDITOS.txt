@@ -1,0 +1,6 @@
+HDRIs e texturas: Poly Haven (https://polyhaven.com), licença CC0 (domínio público).
+HDRIs: kiara_1_dawn, potsdamer_platz, lebombo, forest_slope, st_fagans_interior, dikhololo_night,
+rooitou_park, studio_small_03, venice_sunset, empty_warehouse_01 (1k .hdr)
+Texturas (1k jpg: cor, normal GL, rugosidade): metal_plate, rusty_metal_02, peeling_painted_wall,
+brushed_concrete, terrazzo_tiles, leather_white, denim_fabric, velour_velvet, knitted_fleece,
+fine_grained_wood, marble_01, corrugated_iron

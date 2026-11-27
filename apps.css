@@ -1,0 +1,56 @@
+/* Seletor de ferramentas (compacto) e botão do tema — iguais em todos os apps do hub */
+:root { --hub-borda: #aeaea6; --hub-txt: #4a4a45; --hub-tinta: #111110; --hub-hover: #e2e2dd; --hub-papel: #ebebe7; --hub-menu: #f4f4f1; --hub-mute: #82827b; }
+[data-tema="escuro"] { --hub-borda: #4a4a47; --hub-txt: #b4b4ae; --hub-tinta: #ebebe7; --hub-hover: #2d2d2b; --hub-papel: #161615; --hub-menu: #1f1f1e; --hub-mute: #86867f; }
+
+.apps { position: relative; display: inline-flex; flex: none; font-family: var(--font-inter, "Inter Tight"), "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif; z-index: 60; }
+.apps i { width: 7px; height: 7px; border-radius: 50%; background: var(--cor, #d8f400); flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+
+.apps-atual {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px 0 11px; border-radius: 40px;
+  border: 1px solid var(--hub-borda); background: transparent; color: var(--hub-tinta); cursor: pointer;
+  font: 600 12.5px var(--font-inter, "Inter Tight"), "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.01em; white-space: nowrap;
+}
+.apps-atual:hover, .apps.aberto .apps-atual { background: var(--hub-hover); border-color: var(--hub-tinta); }
+.apps-atual small { font: 500 9.5px var(--font-jetbrains, "JetBrains Mono"), "JetBrains Mono", ui-monospace, monospace; color: var(--hub-mute); letter-spacing: .02em; }
+.apps-atual svg { color: var(--hub-mute); transition: transform .15s; }
+.apps.aberto .apps-atual svg { transform: rotate(180deg); }
+
+.apps-menu {
+  position: fixed; z-index: 1000; min-width: 260px; padding: 6px;
+  background: var(--hub-menu); border: 1px solid var(--hub-tinta); border-radius: 6px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.16); display: grid; gap: 1px; animation: hubMenu .12s ease-out;
+}
+.apps-menu[hidden] { display: none; }
+@keyframes hubMenu { from { opacity: 0; transform: translateY(-4px); } }
+.apps-menu-t { font: 600 10px var(--font-jetbrains, "JetBrains Mono"), "JetBrains Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .04em; color: var(--hub-mute); padding: 6px 8px 7px; }
+.apps-menu a {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 8px 8px; border-radius: 4px;
+  color: var(--hub-tinta); text-decoration: none;
+}
+.apps-menu a:hover, .apps-menu a:focus-visible { background: var(--hub-hover); outline: none; }
+.apps-menu a span { display: grid; line-height: 1.2; }
+.apps-menu a b { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+.apps-menu a em { font-style: normal; font-size: 11.5px; color: var(--hub-mute); }
+.apps-menu a.on { background: var(--hub-hover); }
+.apps-menu a.on b::after { content: " · aberta"; font-weight: 400; color: var(--hub-mute); }
+.apps-menu kbd { font: 500 10px var(--font-jetbrains, "JetBrains Mono"), "JetBrains Mono", ui-monospace, monospace; color: var(--hub-mute); border: 1px solid var(--hub-borda); border-radius: 3px; padding: 1px 5px; background: transparent; }
+.apps-menu a.apps-todas { grid-template-columns: 1fr auto; border-top: 1px solid var(--hub-borda); border-radius: 0 0 4px 4px; margin-top: 4px; padding-top: 10px; font-size: 12.5px; font-weight: 600; }
+.apps-inicio { color: inherit; text-decoration: none; display: inline-flex; align-items: center; }
+
+.tema-btn {
+  width: 30px; height: 30px; flex: none; display: inline-grid; place-items: center; padding: 0; margin-left: 6px;
+  border-radius: 50%; border: 1px solid var(--hub-borda); background: transparent; color: var(--hub-tinta); cursor: pointer;
+}
+.tema-btn:hover { background: var(--hub-hover); border-color: var(--hub-tinta); }
+.tema-btn svg { width: 15px; height: 15px; display: block; }
+
+/* peso fixo dos nomes (alguns apps, como o Brandox/Tailwind, deixam <b> mais pesado) */
+.apps-atual b, .apps-menu a b { font-weight: 600; }
+.apps-atual, .apps-menu { line-height: 1.2; text-align: left; }
+
+/* ferramentas externas no menu */
+.apps-menu a[data-externa] { grid-template-columns: auto 1fr auto auto; }
+.apps-menu a[data-externa] + a:not([data-externa]), .apps-menu a:not([data-externa]) + a[data-externa] { margin-top: 6px; position: relative; }
+.apps-menu a:not([data-externa]) + a[data-externa]::before { content: "Externas"; position: absolute; top: -12px; left: 8px; font: 600 9.5px var(--font-jetbrains, "JetBrains Mono"), "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .04em; color: var(--hub-mute); }
+.apps-menu a:not([data-externa]) + a[data-externa] { margin-top: 22px; }
+.apps-ext { font-size: 13px; color: var(--hub-mute); }
