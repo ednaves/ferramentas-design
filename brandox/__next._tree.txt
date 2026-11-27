@@ -3,4 +3,4 @@
 :HL["/ferramentas-design/brandox/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/ferramentas-design/brandox/../apps.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"7VN7hBSDFCWiFNHCK7_rV","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"hK5QGtFWwQu-OTtIedHP6","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
