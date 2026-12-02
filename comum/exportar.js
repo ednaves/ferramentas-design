@@ -129,6 +129,32 @@ export async function gif({ W, H, desenhar, duracao, fps = 15, lado = 540, aoPro
   return new Blob([new Uint8Array(out)], { type: 'image/gif' });
 }
 
+// ---------------------------------------------------------------- sequência de PNGs com transparência (zip sem compressão)
+const TAB = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
+const crc32 = (d) => { let c = 0xffffffff; for (let i = 0; i < d.length; i++) c = TAB[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+export function zipar(arquivos) {
+  const partes = [], central = []; let pos = 0;
+  for (const { nome, dados } of arquivos) {
+    const n = new TextEncoder().encode(nome), crc = crc32(dados), comum = (v) => { v.setUint16(0, 20, true); v.setUint16(2, 0x800, true); v.setUint16(8, 0x21, true); v.setUint32(10, crc, true); v.setUint32(14, dados.length, true); v.setUint32(18, dados.length, true); v.setUint16(22, n.length, true); };
+    const a = new Uint8Array(30), va = new DataView(a.buffer); va.setUint32(0, 0x04034b50, true); comum(new DataView(a.buffer, 4));
+    const c = new Uint8Array(46), vc = new DataView(c.buffer); vc.setUint32(0, 0x02014b50, true); vc.setUint16(4, 20, true); comum(new DataView(c.buffer, 6)); vc.setUint32(42, pos, true);
+    partes.push(a, n, dados); central.push(c, n); pos += 30 + n.length + dados.length;
+  }
+  const tam = central.reduce((s, x) => s + x.length, 0), f = new Uint8Array(22), vf = new DataView(f.buffer);
+  vf.setUint32(0, 0x06054b50, true); vf.setUint16(8, arquivos.length, true); vf.setUint16(10, arquivos.length, true); vf.setUint32(12, tam, true); vf.setUint32(16, pos, true);
+  return new Blob([...partes, ...central, f], { type: 'application/zip' });
+}
+export async function sequencia({ W, H, nome, desenharVazado, duracao, fps = 30, lado = 1080, aoProgresso, cancelado }) {
+  const [w, hh] = dimensoes(W, H, lado), n = Math.max(1, Math.round(duracao * fps)), T = telaDe(W, H, w, hh), arq = [];
+  for (let f = 0; f < n; f++) {
+    if (cancelado?.()) return null;
+    desenharVazado(T.g(), (f / n) * duracao);
+    const b = await new Promise((ok) => T.c.toBlob(ok, 'image/png'));
+    arq.push({ nome: `${nome}_${String(f).padStart(4, '0')}.png`, dados: new Uint8Array(await b.arrayBuffer()) }); aoProgresso?.(f / n);
+  }
+  return zipar(arq);
+}
+
 // ---------------------------------------------------------------- janela de exportação
 // cfg: { nome, W, H, duracao, t, desenhar(g, t), svgQuadro(t) → texto, svgLimpo?() → texto }
 const LS = 'estudio.exportar';
@@ -157,12 +183,13 @@ export function abrirExportacao(cfg) {
       h('button', { type: 'button', class: st.aba === v ? 'on' : '', onclick: () => { st.aba = v; salvar(); montar(); } }, r)));
     corpo.replaceChildren();
     let dims = '';
+    if (st.vid === 'seq' && !cfg.transparente) st.vid = 'mp4';
     if (st.aba === 'imagem') {
       corpo.append(linha('Formato', seg([['png', 'PNG'], ['jpg', 'JPG'], ['webp', 'WebP']], 'img')), linha('Tamanho', seg([[1080, '1080'], [1440, '2K'], [2160, '4K']], 'imgLado')));
       dims = dimensoes(cfg.W, cfg.H, st.imgLado).join(' × ') + ' · ' + st.img.toUpperCase() + ' · quadro atual';
       btIr.textContent = 'Exportar ' + st.img.toUpperCase();
     } else if (st.aba === 'video') {
-      corpo.append(linha('Formato', seg([['mp4', 'MP4 (H.264)'], ['webm', 'WebM']], 'vid')), linha('Tamanho', seg([[1080, '1080'], [1440, '2K']], 'vidLado')), linha('Quadros', seg([[30, '30 fps'], [60, '60 fps']], 'fps')));
+      corpo.append(linha('Formato', seg([['mp4', 'MP4 (H.264)'], ['webm', 'WebM'], ...(cfg.transparente ? [['seq', 'PNGs sem fundo']] : [])], 'vid')), linha('Tamanho', seg([[1080, '1080'], [1440, '2K']], 'vidLado')), linha('Quadros', seg([[30, '30 fps'], [60, '60 fps']], 'fps')));
       dims = dimensoes(cfg.W, cfg.H, st.vidLado).join(' × ') + ` · ${st.fps} fps · ${cfg.duracao.toFixed(1)} s`;
       btIr.textContent = 'Exportar vídeo';
     } else if (st.aba === 'gif') {
@@ -170,23 +197,28 @@ export function abrirExportacao(cfg) {
       dims = dimensoes(cfg.W, cfg.H, st.gifLado).join(' × ') + ` · ${st.gifFps} fps · ${cfg.duracao.toFixed(1)} s`;
       btIr.textContent = 'Exportar GIF';
     } else {
-      const ops = [['quadro', 'Quadro atual']]; if (cfg.svgLimpo) ops.push(['limpo', 'Vetor limpo']);
+      const ops = [['quadro', 'Quadro atual']]; if (cfg.svgLimpo) ops.push(['limpo', cfg.svgRotulo || 'Vetor limpo']);
       if (!cfg.svgLimpo) st.svg = 'quadro';
-      corpo.append(linha('Tipo', seg(ops, 'svg')), h('p', { class: 'nota' }, st.svg === 'limpo' ? 'Logo com toda a construção (círculos, guias e âncoras) em camadas editáveis.' : 'Exatamente o que está na tela agora, em vetor.'));
+      corpo.append(linha('Tipo', seg(ops, 'svg')), h('p', { class: 'nota' }, st.svg === 'limpo' ? cfg.svgNota || 'Logo com toda a construção (círculos, guias e âncoras) em camadas editáveis.' : 'Exatamente o que está na tela agora, em vetor.'));
       dims = `${cfg.W} × ${cfg.H} · SVG`;
       btIr.textContent = 'Exportar SVG';
     }
-    resumo.textContent = dims;
+    resumo.textContent = dims + (cfg.transparente && ((st.aba === 'imagem' && st.img !== 'jpg' && cfg.vazado) || (st.aba === 'video' && st.vid === 'seq')) ? ' · sem fundo' : '');
   }
   async function exportar() {
     if (ocupado) return; ocupado = true; cancelar = false; btIr.disabled = true; barra.hidden = false; msg.textContent = '';
     const prog = (v) => { barra.firstChild.style.width = (v * 100).toFixed(1) + '%'; };
     try {
       if (st.aba === 'imagem') {
-        const b = await imagem({ ...cfg, t: cfg.t, formato: st.img, lado: st.imgLado }); prog(1);
+        const b = await imagem({ ...cfg, desenhar: st.img !== 'jpg' && cfg.desenharImagem ? cfg.desenharImagem : cfg.desenhar, t: cfg.t, formato: st.img, lado: st.imgLado }); prog(1);
         baixar(b, `${cfg.nome}.${st.img === 'jpg' ? 'jpg' : st.img}`);
       } else if (st.aba === 'video') {
         msg.textContent = 'Gerando o vídeo quadro a quadro…';
+        if (st.vid === 'seq') {
+          const z = await sequencia({ ...cfg, fps: st.fps, lado: st.vidLado, aoProgresso: prog, cancelado: () => cancelar });
+          if (!z) { msg.textContent = 'Exportação cancelada.'; return; }
+          baixar(z, `${cfg.nome}-quadros.zip`); msg.textContent = 'Pronto. O arquivo foi para a pasta de downloads.'; return;
+        }
         const r = await video({ ...cfg, fps: st.fps, lado: st.vidLado, formato: st.vid, aoProgresso: prog, cancelado: () => cancelar });
         if (!r) { msg.textContent = 'Exportação cancelada.'; return; }
         baixar(r.blob, `${cfg.nome}.${r.ext}`);

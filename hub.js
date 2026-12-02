@@ -12,6 +12,7 @@
  *   desc   uma frase para o cartão da página inicial
  *   capa   imagem do cartão no hub: { tipo: 'imagem', src } · { tipo: 'antes-depois', antes, depois } · { tipo: 'pasta' }; opcional
  *   servidor  aviso de que a ferramenta precisa de um servidor próprio; opcional
+ *   soLocal   true = só aparece no hub do computador (ex.: usa o logo de um cliente)
  *   externa   true = ferramenta de outro site: abre em outra aba, sem o nosso seletor dentro
  */
 (function () {
@@ -34,7 +35,13 @@
     { id: 'virada', nome: 'Virada', tag: 'A→B', tipo: 'Antes e depois do logo', cor: '#ffc76b', url: '/virada/', 
       capa: { tipo: 'imagem', src: '/hub-img/virada.jpg', alt: 'Logo antigo virando o novo' },
       desc: 'O logo antigo vira o novo âncora por âncora, com a câmera entrando em cada letra que mudou.' },
-  ];
+    { id: 'trama', nome: 'Trama', tag: 'PATTERN', tipo: 'Padrões do logo', cor: '#ff9f8a', url: '/trama/', soLocal: true,
+      capa: { tipo: 'imagem', src: '/hub-img/trama.jpg', alt: 'Padrão de traços que segue a curva do A do logo' },
+      desc: 'Padrões dinâmicos com as curvas, o ângulo e a espessura do logo. Exporta SVG e PNG sem fundo, e vídeo em ciclo.' },
+    { id: 'vazado', nome: 'Vazado', tag: 'CNC', tipo: 'Chapas perfuradas', cor: '#f7bb3b', url: '/vazado/',
+      capa: { tipo: 'imagem', src: '/hub-img/vazado.jpg', alt: 'Chapa vazada com furos que mudam de tamanho perto de uma linha de controle' },
+      desc: 'Padrões de furos para chapas, brises e painéis: 11 modos, gradientes de tamanho, espaçamento, ângulo e forma. Exporta SVG, DXF, PNG, STL e STEP.' },
+  ].filter((f) => !f.soLocal || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
 
   const script = document.currentScript;
   // raiz do hub = pasta do hub.js (localhost:4830 no computador, /ferramentas-design no GitHub Pages)

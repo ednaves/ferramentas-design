@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="apps.css?v=20261127d">
-<script src="hub.js?v=20261127d"></script>
+<script src="hub.js?v=20261201a"></script>
 <style>
   :root { --papel: #ebebe7; --bg: #dededa; --linha: #c8c8c1; --linha2: #aeaea6; --tinta: #111110; --mute: #6f6f69; --texto-2: #43433f;
     --cartao: #f3f3f0; --campo: #ffffff; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; }
@@ -134,7 +134,7 @@
 <script>
   const F = HUB.FERRAMENTAS, mac = /Mac|iPhone|iPad/.test(navigator.platform);
   // ordem dos cartões no hub
-  const ORDEM = ['chanfro', 'grafo', 'brandox', 'color-match', 'compasso', 'malha', 'virada'];
+  const ORDEM = ['chanfro', 'grafo', 'brandox', 'color-match', 'compasso', 'malha', 'virada', 'trama'];
   const lista = [...F].sort((a, b) => (ORDEM.indexOf(a.id) + 1 || 99) - (ORDEM.indexOf(b.id) + 1 || 99));
   document.getElementById('contagem').textContent = String(F.filter((f) => !f.externa).length).padStart(2, '0') + ' ferramentas';
   document.getElementById('atalhos').textContent = `Atalhos ${mac ? '⌥' : 'Alt+'}1–${F.filter((f) => !f.externa).length}`;

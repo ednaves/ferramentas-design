@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vazado · padrões de furos para chapas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../apps.css?v=20261201a">
+<link rel="stylesheet" href="vazado.css?v=3">
+<script src="../hub.js?v=20261202a" data-ferramenta="vazado"></script>
+</head>
+<body class="vz">
+<header class="vtopo">
+  <a class="vmarca" href="../" title="Todas as ferramentas"><i></i>Vazado</a>
+  <nav class="apps" data-atual="vazado"></nav>
+  <div class="meio" id="meio"></div>
+  <span class="esp"></span>
+  <button class="bsec" id="bAjuda" title="Como usar">Ajuda</button>
+  <button class="bexp" id="bExportar" title="Exportar (⌘E)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Exportar</button>
+</header>
+<div class="vapp">
+  <aside class="vlado esq" id="esq"></aside>
+  <main class="vmain">
+    <div class="vpalco" id="area">
+      <canvas id="cena" aria-label="Prévia do padrão de furos"></canvas>
+      <div class="pilula p-dica" id="dica"></div>
+      <div class="pilula p-erro" id="erro"></div>
+      <div class="pilula p-met" id="rodape"></div>
+    </div>
+  </main>
+  <aside class="vlado dir" id="dir"></aside>
+</div>
+<script src="lib/clipper.js"></script>
+<script src="motor.js?v=11"></script>
+<script src="desenho.js?v=14"></script>
+<script type="module" src="app.js?v=26"></script>
+</body>
+</html>
