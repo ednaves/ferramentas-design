@@ -1,0 +1,196 @@
+/* =====================================================================
+   Padrão único de layout das ferramentas (2026-12-08)
+   Carregado pelo hub.js por último, para valer sobre o CSS de cada app.
+   Identidade do site: preto, linhas finas, DM Sans, pílulas claras.
+   A cor da ferramenta (--hub-acento) fica só em detalhes: ponto do menu,
+   botão principal no hover, cabeça dos sliders, foco e play.
+   ===================================================================== */
+html[data-ferramenta] {
+  --p-preto: #040404; --p-painel: #0b0b0b; --p-painel-2: #151515; --p-painel-3: #1f1f1f;
+  --p-claro: #f2f2f2; --p-texto-2: rgba(242,242,242,.62); --p-cinza: #8d8d8d;
+  --p-linha: rgba(242,242,242,.1); --p-linha-2: rgba(242,242,242,.2);
+  --p-ac: var(--hub-acento, #fe5536);
+  --p-ease: cubic-bezier(.2,.7,.2,1);
+}
+
+/* ---------- 1. barra do topo: mesma altura, fundo e linha em todas ---------- */
+html[data-ferramenta] .topo,
+html[data-ferramenta] header.top,
+html[data-ferramenta] header.vtopo {
+  height: 56px !important; min-height: 56px; padding: 0 16px !important; gap: 12px !important;
+  background: var(--p-preto) !important; border-bottom: 1px solid var(--p-linha) !important;
+  box-shadow: none !important; font-family: var(--hub-fonte);
+}
+/* marca própria de cada app some; entra o símbolo do Edson (injetado pelo hub.js) */
+html[data-ferramenta] .topo .marca-ico, html[data-ferramenta] .topo .marca-nome,
+html[data-ferramenta] .topo .marca > a.apps-inicio, html[data-ferramenta] .topo .marca > b,
+html[data-ferramenta] .topo .marca > a.hub-marca, html[data-ferramenta] .topo .marca > div,
+html[data-ferramenta] header.top .brand .logo, html[data-ferramenta] header.top .brand b,
+html[data-ferramenta] header.top .brand .sub,
+html[data-ferramenta] header.vtopo .vmarca { display: none !important; }
+html[data-ferramenta] header.top .brand { display: contents; }
+html[data-ferramenta] .topo .marca { gap: 12px !important; }
+
+.hub-simbolo {
+  flex: none; display: block; width: 26px; height: 26px; margin-right: 2px;
+  background: var(--p-claro, #f2f2f2);
+  -webkit-mask: var(--hub-simbolo-url) center / contain no-repeat; mask: var(--hub-simbolo-url) center / contain no-repeat;
+  transition: background-color .3s var(--p-ease), transform .5s var(--p-ease);
+}
+.hub-simbolo:hover { background: var(--p-ac); transform: rotate(-12deg); }
+.hub-sep { flex: none; width: 1px; height: 20px; background: var(--p-linha-2); }
+
+/* ---------- 2. botões: pílulas do site ---------- */
+html[data-ferramenta] .topo .btn, html[data-ferramenta] .topo .btn-fantasma, html[data-ferramenta] .topo .btn-icone,
+html[data-ferramenta] header.top button, html[data-ferramenta] header.vtopo .bsec,
+html[data-ferramenta] .barra-palco .btn {
+  height: 34px; border-radius: 40px !important; border: 1px solid var(--p-linha-2) !important;
+  background: transparent !important; color: var(--p-claro) !important;
+  font: 500 13px var(--hub-fonte) !important; letter-spacing: 0 !important; text-transform: none !important;
+  transition: border-color .25s var(--p-ease), background-color .25s var(--p-ease), color .25s var(--p-ease);
+}
+html[data-ferramenta] .topo .btn:hover, html[data-ferramenta] header.top button:hover,
+html[data-ferramenta] header.vtopo .bsec:hover, html[data-ferramenta] .barra-palco .btn:hover {
+  border-color: var(--p-claro) !important; background: transparent !important;
+}
+/* botão principal: claro com texto preto; no hover vira a cor da ferramenta */
+html[data-ferramenta] .btn-primario, html[data-ferramenta] .btn.prim, html[data-ferramenta] button.primary,
+html[data-ferramenta] .btn.primario, html[data-ferramenta] .vz .bexp, html[data-ferramenta] .vz .bprim,
+html[data-ferramenta] .topo .btn-primario, html[data-ferramenta] .topo .btn.prim, html[data-ferramenta] header.top button.primary {
+  background: var(--p-claro) !important; color: var(--p-preto) !important; border: 1px solid var(--p-claro) !important;
+  border-radius: 40px !important; font: 500 13px var(--hub-fonte) !important; letter-spacing: 0 !important; text-transform: none !important;
+  filter: none !important;
+}
+html[data-ferramenta] .btn-primario:hover, html[data-ferramenta] .btn.prim:hover, html[data-ferramenta] button.primary:hover,
+html[data-ferramenta] .btn.primario:hover, html[data-ferramenta] .vz .bexp:hover, html[data-ferramenta] .vz .bprim:hover {
+  background: var(--p-ac) !important; border-color: var(--p-ac) !important; color: var(--p-preto) !important;
+}
+html[data-ferramenta] .topo .btn-primario, html[data-ferramenta] .topo .btn.prim,
+html[data-ferramenta] header.top button.primary, html[data-ferramenta] .vz .bexp { height: 34px; padding: 0 18px !important; }
+
+/* ---------- 3. painéis laterais: linhas finas em vez de traço branco ---------- */
+html[data-ferramenta] .esq, html[data-ferramenta] .dir,
+html[data-ferramenta] .painel.esq, html[data-ferramenta] .painel.dir,
+html[data-ferramenta] .panel.left, html[data-ferramenta] .panel.right, html[data-ferramenta] aside.left, html[data-ferramenta] aside.right,
+html[data-ferramenta] .vz .vlado, html[data-ferramenta] .lateral {
+  background: var(--p-painel) !important; border-color: var(--p-linha) !important;
+}
+html[data-ferramenta] .sec, html[data-ferramenta] .grupo, html[data-ferramenta] .bloco { border-color: var(--p-linha) !important; }
+
+/* títulos de seção: "detalhe" do site (300, caixa alta, espaçado, cinza) */
+html[data-ferramenta] .sec > h3, html[data-ferramenta] .grupo > h4, html[data-ferramenta] .painel h4,
+html[data-ferramenta] .bloco h2, html[data-ferramenta] .painel-titulo, html[data-ferramenta] details.mais > summary {
+  font: 400 11px var(--hub-fonte) !important; letter-spacing: .09em !important; text-transform: uppercase !important;
+  color: var(--p-cinza) !important;
+}
+html[data-ferramenta] .sec > h3::before { color: rgba(242,242,242,.3) !important; font-weight: 300 !important; }
+
+/* abas (topo dos painéis) */
+html[data-ferramenta] .aba, html[data-ferramenta] .tabs button, html[data-ferramenta] .rtabs button {
+  font-family: var(--hub-fonte) !important;
+}
+html[data-ferramenta] .aba.ativa { color: var(--p-claro) !important; border-bottom-color: var(--p-claro) !important; }
+
+/* ---------- 4. campos ---------- */
+html[data-ferramenta] .entrada, html[data-ferramenta] .vz .vtxt, html[data-ferramenta] .vz .vsel, html[data-ferramenta] .vz .nin,
+html[data-ferramenta] .panel input[type=text], html[data-ferramenta] .panel input[type=number], html[data-ferramenta] .panel select,
+html[data-ferramenta] .panel textarea, html[data-ferramenta] header.top input.proj {
+  background: var(--p-preto) !important; border: 1px solid var(--p-linha-2) !important; border-radius: 6px !important;
+  color: var(--p-claro) !important; font-family: var(--hub-fonte) !important;
+}
+html[data-ferramenta] .entrada:focus, html[data-ferramenta] .vz .vtxt:focus, html[data-ferramenta] .vz .vsel:focus,
+html[data-ferramenta] .vz .nin:focus, html[data-ferramenta] .panel input:focus, html[data-ferramenta] .panel select:focus,
+html[data-ferramenta] .panel textarea:focus, html[data-ferramenta] header.top input.proj:focus, html[data-ferramenta] .nome-projeto:focus {
+  border-color: var(--p-ac) !important; outline: none !important;
+}
+
+/* sliders: trilho fino claro, cabeça na cor da ferramenta (sem anel branco) */
+html[data-ferramenta] input[type=range]::-webkit-slider-thumb { box-shadow: none !important; background: var(--p-ac) !important; border: 0 !important; }
+html[data-ferramenta] input[type=range]::-moz-range-thumb { border: 0 !important; background: var(--p-ac) !important; }
+
+/* ---------- 5. estados selecionados: claro + texto preto (a cor fica fora) ---------- */
+html[data-ferramenta] .camada.sel, html[data-ferramenta] .mat.ativo, html[data-ferramenta] .sup.ativo,
+html[data-ferramenta] .formas button.ativo, html[data-ferramenta] .anim.ativo, html[data-ferramenta] .vistas-grade button.ativo,
+html[data-ferramenta] .camadas-compactas button.sel, html[data-ferramenta] .opcao.on, html[data-ferramenta] .slot.on,
+html[data-ferramenta] .layer.on, html[data-ferramenta] header.top ~ * button.on, html[data-ferramenta] .panel button.on,
+html[data-ferramenta] .luz.ativo span, html[data-ferramenta] .estilo.ativo span, html[data-ferramenta] .modelo.ativo span,
+html[data-ferramenta] .tema.on span, html[data-ferramenta] .effects.thumbs button.on span, html[data-ferramenta] .recipe.on span,
+html[data-ferramenta] .exp-formatos input:checked + span, html[data-ferramenta] .vz .segs button.on, html[data-ferramenta] .vz .tg.on,
+html[data-ferramenta] .vz .bbloco.on, html[data-ferramenta] .vz .chip.on, html[data-ferramenta] .vz .ib.on,
+html[data-ferramenta] .vz .menu .lista button.on {
+  background: var(--p-claro) !important; color: var(--p-preto) !important; border-color: var(--p-claro) !important;
+}
+html[data-ferramenta] .camada.sel *, html[data-ferramenta] .layer.on *, html[data-ferramenta] .opcao.on *, html[data-ferramenta] .slot.on span,
+html[data-ferramenta] .mat.ativo *, html[data-ferramenta] .formas button.ativo * { color: var(--p-preto) !important; }
+html[data-ferramenta] .opcao.on small { color: rgba(4,4,4,.6) !important; }
+/* miniaturas selecionadas: contorno claro */
+html[data-ferramenta] .estilo.ativo, html[data-ferramenta] .modelo.ativo, html[data-ferramenta] .luz.ativo, html[data-ferramenta] .tema.on,
+html[data-ferramenta] .logo-item.on {
+  border-color: var(--p-claro) !important; box-shadow: inset 0 0 0 1px var(--p-claro) !important;
+}
+html[data-ferramenta] .effects.thumbs button.on, html[data-ferramenta] .recipe.on, html[data-ferramenta] .sw.sel {
+  outline-color: var(--p-claro) !important;
+}
+html[data-ferramenta] .vz .bbloco.amb { background: transparent !important; color: var(--p-claro) !important; border-color: var(--p-linha-2) !important; }
+html[data-ferramenta] .chave input:checked + span, html[data-ferramenta] .vz .chave input:checked + i { background: var(--p-ac) !important; border-color: var(--p-ac) !important; }
+
+/* ---------- 6. superfícies flutuantes e rodapés: linha fina ---------- */
+html[data-ferramenta] .barra, html[data-ferramenta] .pop, html[data-ferramenta] .modal-caixa, html[data-ferramenta] .toast,
+html[data-ferramenta] .folha, html[data-ferramenta] .aviso, html[data-ferramenta] .vazio div, html[data-ferramenta] .selo,
+html[data-ferramenta] .sheet, html[data-ferramenta] .carregando, html[data-ferramenta] .soltar > div {
+  border-color: var(--p-linha-2) !important; background-color: var(--p-painel) !important;
+}
+html[data-ferramenta] .barra { background: rgba(11,11,11,.92) !important; backdrop-filter: blur(10px); }
+html[data-ferramenta] .rodape, html[data-ferramenta] .status, html[data-ferramenta] .player, html[data-ferramenta] .barra-palco {
+  background: var(--p-painel) !important; border-color: var(--p-linha) !important;
+}
+html[data-ferramenta] .rodape, html[data-ferramenta] .status {
+  font: 400 10.5px var(--hub-fonte) !important; letter-spacing: .09em !important; text-transform: uppercase; color: var(--p-cinza) !important;
+}
+html[data-ferramenta] .player .redondo { border-color: var(--p-linha-2) !important; }
+html[data-ferramenta] .player .redondo.prim, html[data-ferramenta] .bb-play { background: var(--p-ac) !important; color: var(--p-preto) !important; border-color: var(--p-ac) !important; box-shadow: none !important; }
+html[data-ferramenta] .trilho-cabeca { box-shadow: none !important; }
+html[data-ferramenta] .marca-t { border-color: var(--p-claro) !important; }
+
+/* palco: fundo preto do site com pontos discretos */
+html[data-ferramenta] .palco, html[data-ferramenta] .vz .vpalco { background-color: var(--p-preto) !important; }
+html[data-ferramenta] .palco-area canvas { box-shadow: 0 0 0 1px var(--p-linha), 0 24px 60px rgba(0,0,0,.5) !important; }
+html[data-ferramenta] .prancheta { box-shadow: 0 0 0 1px var(--p-linha), 0 24px 60px rgba(0,0,0,.5) !important; }
+
+/* barra de rolagem fina e escura em todos os painéis */
+html[data-ferramenta] * { scrollbar-width: thin; scrollbar-color: #2a2a2a transparent; }
+
+/* Chanfro: faixa da prancheta nas réguas bem discreta (era a cor cheia) */
+html[data-ferramenta="chanfro"] { --acento-suave: rgba(242,242,242,.1); }
+html[data-ferramenta="chanfro"] .regua, html[data-ferramenta="chanfro"] .regua-canto { background: var(--p-painel) !important; }
+
+/* Vazado: cartões viram seções planas, como nas outras ferramentas */
+html[data-ferramenta="vazado"] .vz .vlado { padding: 0 !important; }
+html[data-ferramenta="vazado"] .vz .vlado .card {
+  background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--p-linha) !important;
+  border-radius: 0 !important; box-shadow: none !important; margin: 0 !important;
+}
+html[data-ferramenta="vazado"] .vz .card > header { padding: 14px 16px 10px !important; }
+html[data-ferramenta="vazado"] .vz .card > header b {
+  font: 400 11px var(--hub-fonte) !important; letter-spacing: .09em; text-transform: uppercase; color: var(--p-cinza) !important;
+}
+html[data-ferramenta="vazado"] .vz .card > header .ic { display: none; }
+html[data-ferramenta="vazado"] .vz .card > .corpo { padding: 0 16px 16px !important; }
+html[data-ferramenta="vazado"] .vz .vpalco > * { border-radius: 0; }
+
+/* marcas próprias que ainda sobravam (Brandox e Color match usam .hub-marca) */
+html[data-ferramenta]:not([data-ferramenta="brandox"]) .hub-marca, html[data-ferramenta="brandox"] .hub-marca + span { display: none !important; }
+html[data-ferramenta="brandox"] .hub-marca {
+  width: 26px !important; height: 26px !important; border-radius: 0 !important; box-shadow: none !important; border: 0 !important;
+  background: var(--p-claro) !important; -webkit-mask: var(--hub-simbolo-url) center / contain no-repeat; mask: var(--hub-simbolo-url) center / contain no-repeat;
+  transition: background-color .3s var(--p-ease), transform .5s var(--p-ease);
+}
+html[data-ferramenta="brandox"] .hub-marca:hover { background: var(--p-ac) !important; transform: rotate(-12deg); }
+
+/* Brandox: mesmas superfícies do site; principal claro (a cor fica nos detalhes) */
+html[data-ferramenta="brandox"][data-tema] {
+  --primary: #f2f2f2; --primary-foreground: #040404;
+  --background: #040404; --card: #0b0b0b; --popover: #0b0b0b; --border: rgba(242,242,242,.1); --input: rgba(242,242,242,.2);
+}
+html[data-ferramenta="brandox"] header.sticky { background: var(--p-preto) !important; border-color: var(--p-linha) !important; }
+html[data-ferramenta="brandox"] header.sticky > div { height: 56px !important; }

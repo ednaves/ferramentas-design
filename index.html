@@ -1,182 +1,185 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="escuro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hub de ferramentas</title>
+<title>Ferramentas · Edson Naves</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="apps.css?v=20261127d">
-<script src="hub.js?v=20261201a"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="apps.css?v=20261208a">
+<script src="hub.js?v=20261208a"></script>
+<script src="capas3d.js?v=20261208a"></script>
 <style>
-  :root { --papel: #ebebe7; --bg: #dededa; --linha: #c8c8c1; --linha2: #aeaea6; --tinta: #111110; --mute: #6f6f69; --texto-2: #43433f;
-    --cartao: #f3f3f0; --campo: #ffffff; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; }
-  [data-tema="escuro"] { --papel: #121211; --bg: #1c1c1b; --linha: #2c2c2a; --linha2: #4a4a47; --tinta: #ebebe7; --mute: #8f8f88; --texto-2: #b4b4ae;
-    --cartao: #1a1a19; --campo: #222221; }
+  /* Mesma identidade do site (edson-site): preto, DM Sans, títulos em frase com a 2ª parte em cinza,
+     detalhes finos em caixa alta, pílulas. O laranja do site vira a cor de cada ferramenta. */
+  :root {
+    --preto: #040404; --preto-2: #0b0b0b; --preto-3: #151515; --claro: #f2f2f2; --cinza: #8d8d8d;
+    --texto-2: rgba(242,242,242,.62); --linha: rgba(242,242,242,.13);
+    --fonte: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+    --margem: clamp(20px, 2.8vw, 40px); --ease: cubic-bezier(.2,.7,.2,1);
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: var(--papel); color: var(--tinta); font-family: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.01em; }
-  .pagina { max-width: 1240px; margin: 0 auto; padding: 22px 24px 40px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; background: var(--preto); color: var(--claro); font: 400 17px/1.55 var(--fonte);
+    font-optical-sizing: auto; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3, p { margin: 0; }
+  em { font-style: normal; color: var(--cinza); }
+  .moldura { width: 100%; max-width: 1520px; margin: 0 auto; padding-inline: var(--margem); }
+  .detalhe { font-weight: 300; text-transform: uppercase; letter-spacing: .09em; font-size: 12px; color: var(--cinza); }
 
-  header { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--tinta); font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .03em; }
-  header .marca { display: flex; align-items: center; gap: 10px; }
-  header .marca i { width: 20px; height: 20px; border-radius: 50%; background: conic-gradient(#ff6a2b 0 25%, #d8f400 0 50%, #b9a6ff 0 75%, #4fe3c1 0); box-shadow: inset 0 0 0 5px var(--papel), 0 0 0 1px var(--tinta); }
-  header b { font: 700 17px "Inter Tight", sans-serif; text-transform: none; letter-spacing: -.03em; }
-  header .vol::before { content: "• "; }
-  header .esp { flex: 1; }
+  /* cabeçalho */
+  .cab { position: sticky; top: 0; z-index: 50; height: 72px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    background: rgba(4,4,4,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .marca-logo { display: block; width: clamp(128px, 10.5vw, 152px); aspect-ratio: 1009 / 96; background: var(--claro);
+    -webkit-mask: url(hub-img/marca/logo.svg) no-repeat center / contain; mask: url(hub-img/marca/logo.svg) no-repeat center / contain; }
+  .marca-simbolo { width: 26px; aspect-ratio: 507 / 422; background: var(--claro);
+    -webkit-mask: url(hub-img/marca/simbolo.svg) no-repeat center / contain; mask: url(hub-img/marca/simbolo.svg) no-repeat center / contain; }
+  .cab .dir { justify-self: end; display: flex; gap: 18px; align-items: center; }
 
-  .titulo { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: end; padding: 40px 0 30px; }
-  .titulo h1 { margin: 0; font-size: clamp(34px, 5.4vw, 68px); font-weight: 500; line-height: .98; letter-spacing: -.045em; max-width: 820px; }
-  .titulo h1 span { color: var(--mute); }
-  .titulo aside { display: grid; gap: 10px; justify-items: end; text-align: right; max-width: 300px; }
-  .titulo aside p { margin: 0; color: var(--texto-2); line-height: 1.45; font-size: 14.5px; }
-  .titulo aside .num { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .03em; color: var(--mute); }
+  /* abertura */
+  .abertura { padding-block: clamp(64px, 9vw, 140px) clamp(48px, 6vw, 96px); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: end; }
+  .rotulo-ponto { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+  .rotulo-ponto::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--claro); }
+  .abertura h1 { font-size: clamp(42px, 6.2vw, 96px); line-height: 1.02; font-weight: 500; letter-spacing: -.02em; text-wrap: balance; }
+  .abertura h1 em { display: block; }
+  .abertura .lado { display: grid; gap: 28px; justify-items: start; max-width: 460px; justify-self: end; }
+  .abertura .lado p { font-size: clamp(16px, 1.2vw, 18px); color: var(--texto-2); }
+  .contas { display: flex; gap: 32px; }
+  .contas div { display: grid; gap: 4px; }
+  .contas b { font-size: 28px; font-weight: 500; letter-spacing: -.01em; line-height: 1; }
 
-  /* bento */
-  .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  /* todos os cartões do mesmo tamanho: capa quadrada + rodapé de altura fixa */
-  .card { display: grid; grid-template-rows: auto 1fr; text-decoration: none; color: inherit;
-    background: var(--cartao); border: 1px solid var(--linha2); border-radius: 8px; overflow: hidden; position: relative;
-    transition: border-color .2s, transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s; }
-  a.card:hover { border-color: var(--tinta); transform: translateY(-3px); box-shadow: 0 22px 44px -22px rgba(0,0,0,.35); }
-  .capa { position: relative; overflow: hidden; background: var(--bg); min-height: 0; aspect-ratio: 1 / 1; }
-  .capa > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
-  a.card:hover .capa > img { transform: scale(1.035); }
-  .capa .tag { position: absolute; left: 14px; top: 14px; z-index: 2; font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .04em;
-    padding: 5px 9px; border-radius: 40px; background: rgba(243,243,240,.88); color: #111110; backdrop-filter: blur(6px); display: inline-flex; gap: 6px; align-items: center; }
-  .capa .tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--cor); box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
-  .rodape { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; gap: 6px 18px; align-content: start; padding: 16px 18px 18px; border-top: 1px solid var(--linha); height: 168px; overflow: hidden; }
-  .rodape h2 { margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -.045em; line-height: 1; }
-  .rodape p { grid-column: 1; margin: 0; color: var(--texto-2); line-height: 1.45; font-size: 14px; max-width: 460px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .rodape .ir { grid-row: 1 / span 2; grid-column: 2; align-self: end; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px;
-    border-radius: 40px; border: 1px solid var(--tinta); font-size: 13px; font-weight: 600; white-space: nowrap; transition: background .15s; }
-  a.card:hover .ir { background: var(--cor); color: #111110; border-color: #111110; }
-  .rodape .servidor { grid-column: 1; font: 500 10px var(--mono); text-transform: uppercase; letter-spacing: .03em; color: var(--mute); }
-
-  /* antes e depois (Color match) */
-  .ad { position: absolute; inset: 0; --pos: 50%; cursor: ew-resize; }
-  .ad img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .ad .depois { clip-path: inset(0 0 0 var(--pos)); }
-  .ad .linha { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
-  .ad .linha::after { content: ""; position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: var(--cor); border: 1px solid #111110;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M14 12l-5 5 5 5M20 12l5 5-5 5' fill='none' stroke='%23111' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-  .ad .rot { position: absolute; bottom: 14px; z-index: 2; font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: #fff; padding: 5px 9px; border-radius: 40px; background: rgba(0,0,0,.45); backdrop-filter: blur(6px); }
-  .ad .rot.a { left: 14px; } .ad .rot.d { right: 14px; }
-
-  /* pasta (Brandox) */
-  .pasta { position: absolute; inset: 0; display: grid; place-items: center; background:
-      radial-gradient(120% 90% at 70% 10%, color-mix(in srgb, var(--cor) 55%, transparent), transparent 60%), var(--bg); }
-  .pasta .obj { position: relative; width: min(56%, 270px); aspect-ratio: 1.3; margin-top: 64px; }
-  .pasta .fundo { position: absolute; inset: 0; border-radius: 10px; background: #1b1b1a; }
-  .pasta .fundo::before { content: ""; position: absolute; left: 0; top: -16px; width: 38%; height: 30px; border-radius: 10px 10px 0 0; background: #1b1b1a; }
-  .pasta .folha { position: absolute; width: 46%; aspect-ratio: .8; border-radius: 6px; box-shadow: 0 10px 24px -8px rgba(0,0,0,.45); display: grid; place-items: center; padding: 22% 20% 34%;
-    transition: transform .5s cubic-bezier(.2,.7,.2,1); }
-  .pasta .folha img { width: 100%; height: auto; display: block; max-height: 100%; object-fit: contain; }
-  .pasta .folha small { position: absolute; left: 9px; bottom: 7px; font: 600 9px var(--mono); letter-spacing: .03em; }
-  .pasta .f1 { left: 6%; top: -26%; background: #fff; color: #111; transform: rotate(-9deg); }
-  .pasta .f2 { left: 26%; top: -34%; background: #111110; color: #ebebe7; transform: rotate(2deg); }
-  .pasta .f3 { left: 46%; top: -24%; background: var(--cor); color: #111; transform: rotate(10deg); }
-  a.card:hover .pasta .f1 { transform: rotate(-13deg) translate(-8px, -10px); }
-  a.card:hover .pasta .f2 { transform: rotate(2deg) translateY(-16px); }
-  a.card:hover .pasta .f3 { transform: rotate(14deg) translate(8px, -10px); }
-  .pasta .frente { position: absolute; left: 0; right: 0; bottom: 0; height: 66%; border-radius: 4px 4px 10px 10px; background: linear-gradient(180deg, #2a2a28, #1b1b1a);
-    box-shadow: 0 -1px 0 rgba(255,255,255,.08) inset; display: flex; align-items: flex-end; justify-content: space-between; padding: 14px 16px; gap: 10px; }
-  .pasta .frente span { font: 600 10px var(--mono); color: #ebebe7; letter-spacing: .03em; text-transform: uppercase; }
-  .pasta .frente em { font: 500 10px var(--mono); color: #8f8f88; font-style: normal; text-align: right; }
-
-  /* externas: capa tipográfica na cor da ferramenta */
-  .card.externa { min-height: 340px; }
-  .ext { position: absolute; inset: 0; display: grid; align-content: end; padding: 18px; gap: 6px;
-    background: linear-gradient(var(--linha) 1px, transparent 1px) 0 0/28px 28px, linear-gradient(90deg, var(--linha) 1px, transparent 1px) 0 0/28px 28px,
-      radial-gradient(110% 90% at 80% 10%, color-mix(in srgb, var(--cor) 70%, transparent), transparent 62%), var(--bg); }
-  .ext-t { font-size: 64px; font-weight: 500; letter-spacing: -.06em; line-height: .9; }
-  .ext-site { font: 500 10px var(--mono); text-transform: uppercase; letter-spacing: .03em; color: var(--mute); }
-  .titulo-ext { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; margin: 18px 0 2px; padding-top: 16px; border-top: 1px solid var(--linha);
-    font: 600 10.5px var(--mono); text-transform: uppercase; letter-spacing: .03em; }
-  .titulo-ext span { color: var(--mute); font-weight: 500; text-transform: none; font-family: "Inter Tight", sans-serif; font-size: 13px; letter-spacing: -.01em; }
-
-  /* capa padrão para ferramentas novas sem imagem */
-  .capa.vazia { background: radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, var(--cor) 60%, transparent), transparent 60%), var(--bg); }
+  /* cartões */
+  .grade-topo { display: flex; justify-content: space-between; align-items: baseline; padding-block: 18px 28px; border-top: 1px solid var(--linha); }
+  .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(44px, 5vw, 72px) clamp(14px, 1.6vw, 24px); padding-bottom: clamp(96px, 10vw, 160px); }
+  .card { display: block; --cor: #fe5536; }
+  .card-midia { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--preto-2); border-radius: 6px; }
+  .card-midia::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(242,242,242,.14); border-radius: inherit; pointer-events: none; transition: border-color .4s; }
+  .card:hover .card-midia::after { border-color: rgba(242,242,242,.3); }
+  .card-midia canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .card-midia .fig { position: absolute; left: 18px; top: 16px; z-index: 2; }
+  .card-midia .sigla { position: absolute; right: 18px; top: 16px; z-index: 2; display: flex; align-items: center; gap: 8px; }
+  .card-midia .sigla i { width: 6px; height: 6px; border-radius: 50%; background: var(--cor); }
+  .card-ver { position: absolute; right: 16px; bottom: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px;
+    background: var(--cor); color: #040404; font-size: 14px; font-weight: 500; transform: translateY(8px); opacity: 0;
+    transition: opacity .35s, transform .45s var(--ease); }
+  .card:hover .card-ver, .card:focus-visible .card-ver { opacity: 1; transform: none; }
+  .card-ver svg { width: .8em; height: .8em; }
+  .card-info { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-top: 20px; }
+  .card-info h3 { font-size: clamp(22px, 2vw, 28px); font-weight: 500; letter-spacing: -.01em; line-height: 1.1; transition: transform .5s var(--ease); }
+  .card:hover .card-info h3 { transform: translateX(6px); }
+  .card-tipo { display: block; margin-top: 8px; }
+  .tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 50%; margin: 0; padding: 0; list-style: none; }
+  .tags li { height: 28px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid var(--linha); border-radius: 999px;
+    font-size: 11.5px; font-weight: 300; text-transform: uppercase; letter-spacing: .09em; color: rgba(242,242,242,.75); white-space: nowrap; }
+  .card-desc { margin-top: 14px; font-size: 15px; line-height: 1.55; color: var(--texto-2); max-width: 46ch; }
+  .card-aviso { margin-top: 10px; display: block; }
 
   /* próxima ferramenta */
-  .nova { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; padding: 16px 18px; border: 1px dashed var(--linha2); border-radius: 8px; color: var(--texto-2); font-size: 14px; }
-  .nova .mais { width: 34px; height: 34px; border-radius: 50%; border: 1px dashed var(--tinta); display: grid; place-items: center; font-size: 18px; color: var(--tinta); }
-  .nova b { color: var(--tinta); font-weight: 600; }
-  .nova code { font: 500 12px var(--mono); background: var(--campo); border: 1px solid var(--linha2); padding: 1px 6px; border-radius: 3px; }
+  .card-breve .card-midia { display: grid; place-items: center; }
+  .card-breve .marca-simbolo { width: 22%; background: rgba(242,242,242,.16); }
+  .card-breve h3 { color: var(--texto-2); }
+  .card-breve code { font: 400 13px var(--fonte); color: var(--claro); border-bottom: 1px solid var(--linha); }
 
-  footer { margin-top: 18px; display: flex; justify-content: space-between; font: 500 10.5px var(--mono); text-transform: uppercase; color: var(--mute); letter-spacing: .03em; }
+  /* rodapé */
+  .rod { border-top: 1px solid var(--linha); padding-top: 22px; }
+  .rod-base { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  .rod-logo { padding-block: clamp(40px, 6vw, 96px) clamp(20px, 2.4vw, 40px); }
+  .rod-logo span { display: block; width: 100%; aspect-ratio: 1009 / 96; background: var(--claro);
+    -webkit-mask: url(hub-img/marca/logo.svg) no-repeat center / contain; mask: url(hub-img/marca/logo.svg) no-repeat center / contain; }
+
+  /* entrada suave, como no site */
+  .revelar { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+  .revelar.visivel { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .revelar { opacity: 1; transform: none; transition: none; } }
+
   @media (max-width: 1100px) { .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 900px) { .grade { grid-template-columns: 1fr; } .titulo { grid-template-columns: 1fr; } .titulo aside { justify-items: start; text-align: left; } }
+  @media (max-width: 900px) {
+    .abertura { grid-template-columns: 1fr; }
+    .abertura .lado { justify-self: start; }
+    .cab .dir .detalhe { display: none; }
+  }
+  @media (max-width: 640px) { .grade { grid-template-columns: 1fr; } .marca-logo { width: 98px; } }
 </style>
 </head>
 <body>
-<div class="pagina">
-  <header>
-    <div class="marca"><i></i><b>Hub</b></div>
-    <span class="vol">Vol.01 — Ferramentas de design</span>
-    <span class="esp"></span>
-    <span id="contagem"></span>
-    <div data-tema-btn></div>
-  </header>
+<header class="cab moldura">
+  <a class="marca-logo hub-link" href="./" aria-label="Edson Naves · ferramentas"></a>
+  <span class="marca-simbolo" aria-hidden="true"></span>
+  <div class="dir"><span class="detalhe" id="atalhos"></span></div>
+</header>
 
-  <section class="titulo">
-    <h1>Da ideia à entrega da marca. <span>Grafismos, 3D, pacote de logos e cor, num lugar só.</span></h1>
-    <aside>
-      <span class="num" id="atalhos"></span>
-      <p>Dentro de cada ferramenta, o nome no topo abre o menu para trocar de ferramenta.</p>
-    </aside>
+<main>
+  <section class="abertura moldura">
+    <div class="revelar">
+      <div class="rotulo-ponto detalhe">Ferramentas do estúdio</div>
+      <h1>Da ideia à entrega da marca. <em>Num lugar só.</em></h1>
+    </div>
+    <div class="lado revelar">
+      <p>Grafismos, logos em 3D, pacote de marca, cor de fotos, construção do logo, padrões, chapas e fontes. Tudo roda aqui no computador.</p>
+      <div class="contas">
+        <div><b id="nFerr">00</b><span class="detalhe">Ferramentas</span></div>
+        <div><b id="nAtalho">⌥1–9</b><span class="detalhe">Atalhos</span></div>
+      </div>
+    </div>
   </section>
 
-  <div class="grade" id="grade"></div>
-  <footer><span>Roda localmente</span><span>localhost:4830</span></footer>
-</div>
+  <section class="moldura">
+    <div class="grade-topo detalhe"><span>Índice</span><span>Passe o mouse nas capas</span></div>
+    <div class="grade" id="grade"></div>
+  </section>
+</main>
+
+<footer class="rod moldura">
+  <div class="rod-base detalhe"><span>Edson Naves © · uso interno</span><span id="endereco"></span></div>
+  <div class="rod-logo" aria-hidden="true"><span></span></div>
+</footer>
 
 <script>
   const F = HUB.FERRAMENTAS, mac = /Mac|iPhone|iPad/.test(navigator.platform);
   // ordem dos cartões no hub
-  const ORDEM = ['chanfro', 'grafo', 'brandox', 'color-match', 'compasso', 'malha', 'virada', 'trama'];
-  const lista = [...F].sort((a, b) => (ORDEM.indexOf(a.id) + 1 || 99) - (ORDEM.indexOf(b.id) + 1 || 99));
-  document.getElementById('contagem').textContent = String(F.filter((f) => !f.externa).length).padStart(2, '0') + ' ferramentas';
-  document.getElementById('atalhos').textContent = `Atalhos ${mac ? '⌥' : 'Alt+'}1–${F.filter((f) => !f.externa).length}`;
+  const ORDEM = ['chanfro', 'grafo', 'brandox', 'color-match', 'compasso', 'malha', 'virada', 'trama', 'vazado', 'fontes'];
+  const lista = [...F].filter((f) => !f.externa).sort((a, b) => (ORDEM.indexOf(a.id) + 1 || 99) - (ORDEM.indexOf(b.id) + 1 || 99));
+  const n = lista.length;
+  document.getElementById('nFerr').textContent = String(n).padStart(2, '0');
+  const op = mac ? '⌥' : 'Alt+', faixa = n > 9 ? `${op}1–9, 0` : `${op}1–${n}`;
+  document.getElementById('nAtalho').textContent = faixa;
+  document.getElementById('atalhos').textContent = `${String(n).padStart(2, '0')} ferramentas · atalhos ${faixa}`;
+  document.getElementById('endereco').textContent = location.host || 'local';
 
-  const capa = (f) => {
-    const c = f.capa || {};
-    if (c.tipo === 'imagem') return `<img src="${HUB.caminho(c.src)}" alt="${c.alt || ''}" loading="lazy">`;
-    if (c.tipo === 'antes-depois') return `<div class="ad" data-ad><img src="${HUB.caminho(c.antes)}" alt="Antes"><img class="depois" src="${HUB.caminho(c.depois)}" alt="Depois">
-        <span class="linha"></span><span class="rot a">Antes</span><span class="rot d">Depois</span></div>`;
-    if (c.tipo === 'pasta') return `<div class="pasta"><div class="obj"><div class="fundo"></div>
-        <div class="folha f1"><img src="${HUB.ORIGEM}/brandox/demo/estudio051_simbolo.svg" alt=""><small>SVG</small></div>
-        <div class="folha f2"><img src="${HUB.ORIGEM}/brandox/demo/estudio051_simbolo.svg" alt="" style="filter: invert(1)"><small>PNG</small></div>
-        <div class="folha f3"><img src="${HUB.ORIGEM}/brandox/demo/estudio051_simbolo.svg" alt=""><small>PDF</small></div>
-        <div class="frente"><span>Logo_Asset_Pack.zip</span><em>SVG · PNG · JPG · PDF · EPS</em></div></div></div>`;
-    if (c.tipo === 'externa') return `<div class="ext"><span class="ext-t">${c.texto}</span><span class="ext-site">${new URL(f.url).host}</span></div>`;
-    return '';
-  };
-  const cartao = (f) => `
-    <a class="card hub-link${f.externa ? ' externa' : ''}" href="${HUB.endereco(f)}"${f.externa ? ' data-externa="1"' : ''} style="--cor:${f.cor}">
-      <div class="capa${f.capa ? '' : ' vazia'}">${capa(f)}<span class="tag"><i></i>${f.tag} · ${f.tipo}</span></div>
-      <div class="rodape">
-        <h2>${f.nome}</h2>
-        <span class="ir">${f.externa ? 'Abrir site <span aria-hidden="true">↗</span>' : 'Abrir <span aria-hidden="true">→</span>'}</span>
-        <p>${f.desc}</p>
-        ${f.servidor ? `<span class="servidor">${HUB.LOCAL ? f.servidor : 'Só no computador: abra pelo hub local.'}</span>` : ''}
+  const SETA = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 7.5l5-5M3.5 2.5h4v4"/></svg>';
+  const cartao = (f, i) => `
+    <a class="card hub-link revelar" href="${HUB.endereco(f)}" style="--cor:${f.cor}" data-id="${f.id}">
+      <div class="card-midia">
+        <canvas aria-hidden="true"></canvas>
+        <span class="fig detalhe">Fig. ${String(i + 1).padStart(2, '0')}</span>
+        <span class="sigla detalhe"><i></i>${f.tag}</span>
+        <span class="card-ver">Abrir ${SETA}</span>
       </div>
+      <div class="card-info">
+        <div><h3>${f.nome}</h3><span class="card-tipo detalhe">${f.tipo}</span></div>
+      </div>
+      <p class="card-desc">${f.desc}</p>
+      ${f.servidor ? `<span class="card-aviso detalhe">${HUB.LOCAL ? f.servidor : 'Só no computador: abra pelo hub local.'}</span>` : ''}
     </a>`;
-  const nossas = lista.filter((f) => !f.externa), externas = lista.filter((f) => f.externa);
-  document.getElementById('grade').innerHTML = nossas.map(cartao).join('')
-    + (externas.length ? `<div class="titulo-ext">Referências externas <span>as ferramentas que inspiraram o Compasso e a Virada · abrem no site de origem</span></div>` + externas.map(cartao).join('') : '') + `
-    <div class="nova"><span class="mais">+</span><span><b>Próxima ferramenta.</b> Para adicionar uma ferramenta ao hub, inclua um item na lista em <code>hub.js</code>: ela aparece aqui, no menu de troca e nos atalhos.</span></div>`;
+  document.getElementById('grade').innerHTML = lista.map(cartao).join('') + `
+    <div class="card card-breve revelar">
+      <div class="card-midia"><span class="fig detalhe">Em breve</span>
+        <span class="marca-simbolo" aria-hidden="true"></span></div>
+      <div class="card-info"><div><h3>Próxima ferramenta</h3><span class="card-tipo detalhe">Lugar reservado</span></div></div>
+      <p class="card-desc">Para entrar aqui, inclua um item na lista em <code>hub.js</code>: ela aparece no índice, no menu de troca e nos atalhos.</p>
+    </div>`;
+
+  document.querySelectorAll('.card[data-id]').forEach((c) => {
+    const f = lista.find((x) => x.id === c.dataset.id);
+    CAPAS3D.montar(c.querySelector('canvas'), f.id, f.cor);
+  });
   HUB.iniciar();
 
-  // antes/depois: segue o mouse; parado, faz um vai e vem suave
-  document.querySelectorAll('[data-ad]').forEach((el) => {
-    let dentro = false, t0 = performance.now();
-    el.addEventListener('pointermove', (e) => { dentro = true; const r = el.getBoundingClientRect(); el.style.setProperty('--pos', Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)) + '%'); });
-    el.addEventListener('pointerleave', () => { dentro = false; t0 = performance.now(); });
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const vai = (agora) => { if (!el.isConnected) return; if (!dentro) el.style.setProperty('--pos', (50 + Math.sin((agora - t0) / 1400) * 22) + '%'); requestAnimationFrame(vai); };
-    requestAnimationFrame(vai);
-  });
+  // entrada suave ao rolar
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visivel'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.revelar').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(el); });
 </script>
 </body>
 </html>

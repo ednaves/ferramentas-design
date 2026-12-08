@@ -665,7 +665,7 @@ function alcaAlcance(c, inf) {
   return { x: m.x + nx * inf, z: m.z + nz * inf };
 }
 
-const COR_CTL = '#ef4444', COR_SEL = '#f59e0b';
+const COR_CTL = '#ef4444', COR_SEL = getComputedStyle(document.documentElement).getPropertyValue('--hub-acento').trim() || '#f59e0b'; // cor da ferramenta no hub
 const ALCAS = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
 function desenhar() {
   if (!S || !CW) return;

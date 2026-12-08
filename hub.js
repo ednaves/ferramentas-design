@@ -7,7 +7,8 @@
  *   nome   nome no seletor e no cartão
  *   tag    etiqueta curta (2D, 3D…)
  *   tipo   categoria do cartão
- *   cor    cor de destaque da ferramenta (texto por cima dela é sempre preto, então use cores claras)
+ *   cor    cor de destaque da ferramenta (texto por cima dela é sempre preto, então use cores claras).
+ *          Cada uma tem um matiz bem diferente: vermelho, laranja, amarelo, limão, verde, verde-água, ciano, azul, violeta, magenta.
  *   url    caminho dentro do hub (ex.: '/grafo/') ou endereço completo, se roda em outro servidor
  *   desc   uma frase para o cartão da página inicial
  *   capa   imagem do cartão no hub: { tipo: 'imagem', src } · { tipo: 'antes-depois', antes, depois } · { tipo: 'pasta' }; opcional
@@ -17,30 +18,33 @@
  */
 (function () {
   const FERRAMENTAS = [
-    { id: 'grafo', nome: 'Grafo', tag: '2D', tipo: 'Grafismos', cor: '#ff6a2b', url: '/grafo/', capa: { tipo: 'imagem', src: '/hub-img/grafo-textura.jpg', alt: 'Textura topográfica laranja gerada no Grafo' },
+    { id: 'grafo', nome: 'Grafo', tag: '2D', tipo: 'Grafismos', cor: '#ff8a1f', url: '/grafo/', capa: { tipo: 'imagem', src: '/hub-img/grafo-textura.jpg', alt: 'Textura topográfica laranja gerada no Grafo' },
       desc: 'Texto, SVG, imagem ou desenho viram listras, pontos, op art e mais efeitos, com movimento. Exporta SVG, PNG e vídeo.' },
     { id: 'chanfro', nome: 'Chanfro', tag: '3D', tipo: 'Logos 3D', cor: '#d8f400', url: '/chanfro/', capa: { tipo: 'imagem', src: '/hub-img/chanfro-vidro.jpg', alt: 'Logo 051 em vidro com dispersão, renderizado no Chanfro', escuro: true },
       desc: 'O logo vira peça 3D com chanfro, relevo em chapa, vidro, metal e estilos gráficos como pontilhado e retícula. Exporta imagem e vídeo.' },
-    { id: 'brandox', nome: 'Brandox', tag: 'PACK', tipo: 'Pacote de marca', cor: '#b9a6ff', url: '/brandox/', capa: { tipo: 'pasta' },
+    { id: 'brandox', nome: 'Brandox', tag: 'PACK', tipo: 'Pacote de marca', cor: '#b06cff', url: '/brandox/', capa: { tipo: 'pasta' },
       desc: 'Seus SVGs viram um pacote de logos organizado: variações de cor, formatos (SVG, PNG, PDF) e guia de uso, prontos para o cliente.' },
-    { id: 'color-match', nome: 'Color match', tag: 'COR', tipo: 'Cor de fotos', cor: '#4fe3c1', url: 'http://127.0.0.1:4840/', capa: { tipo: 'antes-depois', antes: '/hub-img/colormatch-antes.jpg', depois: '/hub-img/colormatch-depois.jpg', alt: 'Mockup antes e depois do Color match' },
+    { id: 'color-match', nome: 'Color match', tag: 'COR', tipo: 'Cor de fotos', cor: '#22e5c4', url: 'http://127.0.0.1:4840/', capa: { tipo: 'antes-depois', antes: '/hub-img/colormatch-antes.jpg', depois: '/hub-img/colormatch-depois.jpg', alt: 'Mockup antes e depois do Color match' },
       desc: 'Iguala fotos e mockups a uma referência (cor, tom e grão) sem mexer na cor da marca. Processa em resolução total.',
       servidor: 'Precisa do servidor do color-match (porta 4840).' },
-    { id: 'compasso', nome: 'Compasso', tag: 'GRID', tipo: 'Construção do logo', cor: '#7cc7ff', url: '/compasso/', 
+    { id: 'compasso', nome: 'Compasso', tag: 'GRID', tipo: 'Construção do logo', cor: '#2fb8ff', url: '/compasso/', 
       capa: { tipo: 'imagem', src: '/hub-img/compasso.jpg', alt: 'Linhas de construção animadas sobre o logo 051' },
       desc: 'Estúdio completo da construção do logo: 6 estilos, guias, alças, medidas, cores da marca e câmera. Exporta MP4, GIF e SVG.' },
-    { id: 'malha', nome: 'Malha', tag: 'LOGO', tipo: 'Grid rápido do logo', cor: '#ff8fc7', url: '/malha/',
+    { id: 'malha', nome: 'Malha', tag: 'LOGO', tipo: 'Grid rápido do logo', cor: '#ff4fd8', url: '/malha/',
       capa: { tipo: 'imagem', src: '/hub-img/malha.jpg', alt: 'Grid de construção sobre um logo' },
       desc: 'O jeito rápido de animar o grid do logo: biblioteca de logos, estilos prontos e vídeo, GIF ou SVG.' },
-    { id: 'virada', nome: 'Virada', tag: 'A→B', tipo: 'Antes e depois do logo', cor: '#ffc76b', url: '/virada/', 
+    { id: 'virada', nome: 'Virada', tag: 'A→B', tipo: 'Antes e depois do logo', cor: '#ffd60a', url: '/virada/', 
       capa: { tipo: 'imagem', src: '/hub-img/virada.jpg', alt: 'Logo antigo virando o novo' },
       desc: 'O logo antigo vira o novo âncora por âncora, com a câmera entrando em cada letra que mudou.' },
-    { id: 'trama', nome: 'Trama', tag: 'PATTERN', tipo: 'Padrões do logo', cor: '#ff9f8a', url: '/trama/', soLocal: true,
+    { id: 'trama', nome: 'Trama', tag: 'PATTERN', tipo: 'Padrões do logo', cor: '#ff4545', url: '/trama/', soLocal: true,
       capa: { tipo: 'imagem', src: '/hub-img/trama.jpg', alt: 'Padrão de traços que segue a curva do A do logo' },
       desc: 'Padrões dinâmicos com as curvas, o ângulo e a espessura do logo. Exporta SVG e PNG sem fundo, e vídeo em ciclo.' },
-    { id: 'vazado', nome: 'Vazado', tag: 'CNC', tipo: 'Chapas perfuradas', cor: '#f7bb3b', url: '/vazado/',
+    { id: 'vazado', nome: 'Vazado', tag: 'CNC', tipo: 'Chapas perfuradas', cor: '#3ddc68', url: '/vazado/',
       capa: { tipo: 'imagem', src: '/hub-img/vazado.jpg', alt: 'Chapa vazada com furos que mudam de tamanho perto de uma linha de controle' },
       desc: 'Padrões de furos para chapas, brises e painéis: 11 modos, gradientes de tamanho, espaçamento, ângulo e forma. Exporta SVG, DXF, PNG, STL e STEP.' },
+    { id: 'fontes', nome: 'Fontes', tag: 'TYPE', tipo: 'Ferramentas de fontes', cor: '#5c7cff', url: 'http://127.0.0.1:4880/',
+      desc: 'Converte formatos (TTF, OTF, WOFF, WOFF2), normaliza nomes, unifica famílias e extrai as estáticas de uma variable.',
+      servidor: 'Liga junto com o hub (porta 4880).' },
   ].filter((f) => !f.soLocal || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
 
   const script = document.currentScript;
@@ -59,7 +63,8 @@
     try { const s = localStorage.getItem(CHAVE); if (s === 'claro' || s === 'escuro') return s; } catch (e) {}
     return matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
   }
-  let tema = temaInicial();
+  // Desde 2026-12-08 o hub segue a estética do site (escuro, DM Sans): sem tema claro.
+  let tema = 'escuro';
   function aplicarTema(t) {
     tema = t;
     raiz.dataset.tema = t;
@@ -68,8 +73,8 @@
     document.querySelectorAll('nav.apps a, .hub-link').forEach(ajustarLink);
     window.dispatchEvent(new CustomEvent('hub-tema', { detail: t }));
   }
-  function definirTema(t) { try { localStorage.setItem(CHAVE, t); } catch (e) {} aplicarTema(t); }
-  function alternarTema() { definirTema(tema === 'escuro' ? 'claro' : 'escuro'); }
+  function definirTema() { aplicarTema('escuro'); }
+  function alternarTema() {}
 
   // ---------------- cor de destaque da ferramenta atual
   const atual = script?.dataset.ferramenta || '';
@@ -95,12 +100,19 @@
     b.setAttribute('aria-label', b.title);
     b.setAttribute('aria-pressed', String(noturno));
   }
+  // sem chave de tema: devolve um marcador invisível (quem chamava continua funcionando)
   function botaoTema() {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tema-btn';
-    b.addEventListener('click', alternarTema);
-    atualizarBotao(b);
+    const b = document.createElement('span');
+    b.className = 'tema-btn'; b.hidden = true;
     return b;
+  }
+
+  // fonte do site (DM Sans) em todas as ferramentas
+  if (!document.querySelector('link[data-hub-fonte]')) {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.dataset.hubFonte = '1';
+    l.href = 'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap';
+    (document.head || raiz).appendChild(l);
   }
 
   // Seletor compacto: um botão com a ferramenta atual que abre o menu com todas (atalhos ⌥1…⌥9)
@@ -110,12 +122,12 @@
   function montarSeletor(nav, id = nav.dataset.atual) {
     const f0 = FERRAMENTAS.find((f) => f.id === id) || { nome: 'Ferramentas', tag: '', cor: '#999' };
     nav.setAttribute('aria-label', 'Ferramentas');
-    nav.innerHTML = `<button type="button" class="apps-atual" aria-haspopup="true" aria-expanded="false" title="Trocar de ferramenta (${mac ? '⌥' : 'Alt+'}1…${NOSSAS().length})" style="--cor:${f0.cor}">
+    nav.innerHTML = `<button type="button" class="apps-atual" aria-haspopup="true" aria-expanded="false" title="Trocar de ferramenta (${mac ? '⌥' : 'Alt+'}1…${Math.min(9, NOSSAS().length)}${NOSSAS().length > 9 ? ', 0' : ''})" style="--cor:${f0.cor}">
         <i></i><b>${f0.nome}</b><small>${f0.tag}</small>${SETA}</button>
       <div class="apps-menu" role="menu" hidden>
         <div class="apps-menu-t">Ferramentas</div>
         ${NOSSAS().map((f, i) => `<a role="menuitem" href="${endereco(f)}" style="--cor:${f.cor}"${f.externa ? ' data-externa="1" title="Abre no site de origem, em outra aba"' : ''}${f.id === id ? ' class="on" aria-current="page"' : ''}>
-          <i></i><span><b>${f.nome}</b><em>${f.tipo}</em></span>${f.externa ? '<span class="apps-ext">↗</span>' : ''}<kbd>${mac ? '⌥' : 'Alt+'}${i + 1}</kbd></a>`).join('')}
+          <i></i><span><b>${f.nome}</b><em>${f.tipo}</em></span>${f.externa ? '<span class="apps-ext">↗</span>' : ''}${i < 10 ? `<kbd>${mac ? '⌥' : 'Alt+'}${(i + 1) % 10}</kbd>` : ''}</a>`).join('')}
         <a class="apps-todas" role="menuitem" href="${ORIGEM}/">Todas as ferramentas <span>→</span></a>
       </div>`;
     const btn = nav.querySelector('.apps-atual'), menu = nav.querySelector('.apps-menu');
@@ -132,19 +144,40 @@
     if (!nav.nextElementSibling?.classList.contains('tema-btn')) nav.after(botaoTema());
   }
 
-  // ⌥1…⌥9 abre a ferramenta correspondente (fora de campos de texto)
+  // ⌥1…⌥9 abre a ferramenta correspondente e ⌥0 a décima (fora de campos de texto)
   document.addEventListener('keydown', (e) => {
     if (!e.altKey || e.metaKey || e.ctrlKey) return;
-    const m = /^Digit([1-9])$/.exec(e.code); if (!m) return;
+    const m = /^Digit([0-9])$/.exec(e.code); if (!m) return;
     const alvo = document.activeElement;
     if (alvo && (/INPUT|TEXTAREA|SELECT/.test(alvo.tagName) || alvo.isContentEditable)) return;
-    const f = NOSSAS()[+m[1] - 1]; if (!f) return;
+    const f = NOSSAS()[(+m[1] + 9) % 10]; if (!f) return;
     e.preventDefault();
     if (f.externa) { window.open(f.url, '_blank', 'noopener'); return; }
     const a = document.createElement('a'); a.href = endereco(f); ajustarLink(a); location.href = a.href;
   });
 
+  // Padrão único de layout (padrao.css, por último no <head>) + símbolo do Edson antes do seletor
+  function aplicarPadrao() {
+    if (!def) return;
+    if (!document.querySelector('link[data-hub-padrao]')) {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.dataset.hubPadrao = '1'; l.href = ORIGEM + '/padrao.css';
+      l.onload = () => window.dispatchEvent(new CustomEvent('hub-tema', { detail: tema }));
+      document.head.appendChild(l);
+    }
+    raiz.style.setProperty('--hub-simbolo-url', `url("data:image/svg+xml,%3Csvg viewBox='0 0 507 422' fill='%23000' xmlns='http://www.w3.org/2000/svg'%3E%3Cg%3E%3Cg%3E%3Cpath d='M506.59 192.808H175.148V228.922H506.59V192.808Z' /%3E%3Cpath d='M175.148 192.808L506.515 36.1144V0L175.148 156.694V192.808Z' /%3E%3Cpath d='M175.148 228.849L506.515 385.617V421.657L175.148 264.963V228.849Z' /%3E%3Cpath d='M175.159 34.6982C78.4016 34.6982 0 112.934 0 209.412C0 305.89 78.4016 384.2 175.159 384.2C271.916 384.2 350.318 305.964 350.318 209.412C350.318 112.86 271.842 34.6982 175.159 34.6982ZM175.159 348.085C98.3921 348.085 36.1911 286.016 36.1911 209.412C36.1911 132.808 98.3921 70.7385 175.159 70.7385C251.925 70.7385 314.127 132.808 314.127 209.412C314.127 286.016 251.925 348.085 175.159 348.085Z' /%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`); // embutido: máscara de outra porta seria bloqueada
+    // só em páginas comuns: no Brandox (React) mexer no DOM quebra a hidratação; lá o CSS vira o .hub-marca no símbolo
+    const nav = document.querySelector('nav.apps[data-atual]');
+    if (nav && !document.querySelector('.hub-simbolo')) {
+      const a = document.createElement('a');
+      a.className = 'hub-simbolo'; a.href = ORIGEM + '/'; a.title = 'Todas as ferramentas'; a.setAttribute('aria-label', a.title);
+      const sep = document.createElement('span'); sep.className = 'hub-sep';
+      nav.before(a, sep);
+    }
+  }
+
   function iniciar() {
+    aplicarPadrao();
     document.querySelectorAll('nav.apps[data-atual]').forEach((n) => montarSeletor(n));
     document.querySelectorAll('a.apps-inicio').forEach((a) => { a.href = ORIGEM + '/'; ajustarLink(a); });
     document.querySelectorAll('.hub-link').forEach(ajustarLink);
