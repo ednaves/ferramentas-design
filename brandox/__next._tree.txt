@@ -4,4 +4,4 @@
 :HL["/ferramentas-design/brandox/../apps.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"reQaQyseoFtH63CNNZd8n","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"8bHL8a11hS5Sc4Elh6Zeg","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

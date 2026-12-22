@@ -13,6 +13,7 @@
  *   desc   uma frase para o cartão da página inicial
  *   capa   imagem do cartão no hub: { tipo: 'imagem', src } · { tipo: 'antes-depois', antes, depois } · { tipo: 'pasta' }; opcional
  *   servidor  aviso de que a ferramenta precisa de um servidor próprio; opcional
+ *   aviso     frase curta no cartão, em qualquer endereço; opcional
  *   soLocal   true = só aparece no hub do computador (ex.: usa o logo de um cliente)
  *   externa   true = ferramenta de outro site: abre em outra aba, sem o nosso seletor dentro
  */
@@ -39,9 +40,9 @@
     { id: 'fontes', nome: 'Fontes', tag: 'TYPE', tipo: 'Converter e organizar fontes', cor: '#5c7cff', url: 'http://127.0.0.1:4880/',
       desc: 'Converte formatos (TTF, OTF, WOFF, WOFF2), normaliza nomes, unifica famílias e extrai as estáticas de uma variable.',
       servidor: 'Liga junto com o hub (porta 4880).' },
-    { id: 'verifica', nome: 'Verificar nome', tag: 'INPI', tipo: 'Chance de registro da marca', cor: '#ff4fd8', url: 'http://localhost:4890/',
+    { id: 'verifica', nome: 'Verificar nome', tag: 'INPI', tipo: 'Chance de registro da marca', cor: '#ff4fd8', url: 'https://verifica-nome.edsonnaves09.workers.dev/',
       desc: 'Procura marcas iguais e parecidas no INPI, estima a chance de registro e confere o domínio. Exporta o relatório em PDF.',
-      servidor: 'Liga junto com o hub (porta 4890).' },
+      aviso: 'Na internet, com senha: abre de qualquer aparelho.' },
   ].filter((f) => !f.soLocal || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
 
   const script = document.currentScript;

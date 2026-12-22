@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="apps.css?v=20261208a">
-<script src="hub.js?v=20261215b"></script>
+<script src="hub.js?v=20261222c"></script>
 <script src="capas3d.js?v=20261208a"></script>
 <style>
   /* Mesma identidade do site (edson-site): preto, DM Sans, títulos em frase com a 2ª parte em cinza,
@@ -130,7 +130,7 @@
       <h1>Da ideia à entrega da marca. <em>Num lugar só.</em></h1>
     </div>
     <div class="lado revelar">
-      <p>Grafismos, logos em 3D, pacote de marca, cor de fotos, construção do logo, padrões, chapas, fontes e verificação de nomes. Tudo roda aqui no computador.</p>
+      <p>Grafismos, logos em 3D, pacote de marca, cor de fotos, construção do logo, padrões, chapas, fontes e verificação de nomes.</p>
       <div class="contas">
         <div><b id="nFerr">00</b><span class="detalhe">Ferramentas</span></div>
         <div><b id="nAtalho">⌥1–9</b><span class="detalhe">Atalhos</span></div>
@@ -189,6 +189,7 @@
       <h3>${f.nome}</h3>
       <div class="card-meta"><b>${cat}</b> · ${fmt}</div>
       <p class="card-desc">${f.desc}</p>
+      ${f.aviso ? `<span class="card-aviso detalhe">${f.aviso}</span>` : ''}
       ${f.servidor ? `<span class="card-aviso detalhe">${HUB.LOCAL ? f.servidor : 'Só no computador: abra pelo hub local.'}</span>` : ''}
     </a>`; };
   const grade = document.getElementById('grade');
@@ -223,6 +224,6 @@
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visivel'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.revelar').forEach((el) => io.observe(el));
 </script>
-<script type="module" src="comum/foco.js?v=3"></script>
+<script type="module" src="comum/foco.js?v=4"></script>
 </body>
 </html>
