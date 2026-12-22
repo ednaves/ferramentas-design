@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chanfro · estúdio 3D de logos</title>
+  <title>Efeito 3D · logo em 3D</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Archivo+Black&family=Inter:wght@900&family=Playfair+Display:wght@900&family=Pacifico&family=Bungee&family=Fredoka:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261127g">
-  <link rel="stylesheet" href="../apps.css?v=20261127g">
-  <script src="../hub.js?v=20261127g" data-ferramenta="chanfro"></script>
+  <link rel="stylesheet" href="style.css?v=20261215">
+  <link rel="stylesheet" href="../apps.css?v=20261215">
+  <link rel="stylesheet" href="../comum/kit.css?v=6">
+  <link rel="stylesheet" href="kit-chanfro.css?v=7">
+  <script src="../hub.js?v=20261215b" data-ferramenta="chanfro"></script>
   <script type="importmap">
   {
     "imports": {
@@ -19,7 +21,7 @@
   }
   </script>
 </head>
-<body>
+<body class="kit kit-chanfro">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-logo" viewBox="0 0 24 24"><path d="M7 2h10l5 5v10l-5 5H7l-5-5V7z" fill="currentColor"/><path d="M8.5 6h7L18 8.5v7L15.5 18h-7L6 15.5v-7z" fill="#d8f400"/></symbol>
@@ -64,6 +66,7 @@
       <button class="btn btn-fantasma" id="btnDesfazerTopo" title="Desfazer (Ctrl/Cmd+Z)"><svg><use href="#i-undo"/></svg></button>
       <button class="btn btn-fantasma" id="btnRefazerTopo" title="Refazer (Ctrl/Cmd+Shift+Z)"><svg><use href="#i-redo"/></svg></button>
       <button class="btn btn-fantasma" id="btnModelos" title="Modelos prontos (M)"><svg><use href="#i-sparkle"/></svg>Modelos</button>
+      <button class="k-pilula" id="btnAnimar" title="Liga o movimento (Espaço)"></button>
       <button class="btn btn-primario" id="btnExportar"><svg><use href="#i-export"/></svg>Exportar</button>
     </div>
   </header>
@@ -95,11 +98,7 @@
         </div>
       </div>
 
-      <div class="aba-corpo" data-corpo-esq="projetos" hidden>
-        <button class="btn btn-bloco" id="btnNovoProjeto"><svg><use href="#i-new"/></svg>Novo projeto</button>
-        <ul class="projetos" id="listaProjetos"></ul>
-        <p class="nota">Os projetos ficam salvos neste navegador (armazenamento local).</p>
-      </div>
+
     </aside>
 
     <!-- CENTRO -->
@@ -156,10 +155,10 @@
     <!-- DIREITA -->
     <aside class="painel dir" id="painelDir">
       <nav class="camadas-compactas" aria-label="Camadas">
-        <button data-camada="prancheta" title="Prancheta"><svg><use href="#i-board"/></svg></button>
-        <button data-camada="objeto" class="sel" title="Objeto"><svg><use href="#i-object"/></svg></button>
-        <button data-camada="luz" title="Luz"><svg><use href="#i-light"/></svg></button>
-        <button data-camada="camera" title="Câmera"><svg><use href="#i-camera"/></svg></button>
+        <button data-camada="prancheta" title="Prancheta"><svg><use href="#i-board"/></svg><span>Prancheta</span></button>
+        <button data-camada="objeto" class="sel" title="Objeto"><svg><use href="#i-object"/></svg><span>Objeto</span></button>
+        <button data-camada="luz" title="Luz"><svg><use href="#i-light"/></svg><span>Luz</span></button>
+        <button data-camada="camera" title="Câmera"><svg><use href="#i-camera"/></svg><span>Câmera</span></button>
       </nav>
       <!-- OBJETO -->
       <section data-painel="objeto">
@@ -174,12 +173,13 @@
         <!-- Conteúdo -->
         <div class="aba-corpo" data-corpo-dir="conteudo">
           <div class="grupo">
-            <h4>Arquivo</h4>
+            <h4>Logo</h4>
+            <div class="ch-logos" id="gradeLogos"></div>
             <label class="upload" id="uploadArea">
               <input type="file" id="arquivo" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" hidden>
               <svg><use href="#i-upload"/></svg>
-              <b>Enviar logo</b>
-              <span>SVG, PNG, JPG ou WebP · ou arraste para a prancheta</span>
+              <b>Subir logo</b>
+              <span>SVG, PNG, JPG ou WebP · o SVG aparece em todas as ferramentas</span>
             </label>
             <div class="campo" id="campoLimiar" hidden>
               <label>Limiar <output data-out="content.threshold"></output></label>
@@ -457,6 +457,12 @@
               <input type="range" min="0" max="360" step="1" data-bind="board.bg.angle" data-commit="arrastar"></div>
             <small class="nota so-transparente">PNG exporta com canal alfa.</small>
           </div>
+                  <div class="grupo" id="grupoProjetos">
+            <h4>Projetos salvos</h4>
+            <button class="btn btn-bloco" id="btnNovoProjeto"><svg><use href="#i-new"/></svg>Novo projeto</button>
+            <ul class="projetos" id="listaProjetos"></ul>
+            <p class="nota">Ficam salvos neste navegador.</p>
+          </div>
         </div>
       </section>
 
@@ -533,19 +539,23 @@
         <div class="painel-titulo"><svg><use href="#i-camera"/></svg>Câmera</div>
         <div class="aba-corpo">
           <div class="grupo">
-            <h4>Vistas</h4>
-            <div class="vistas-grade" id="vistasPainel">
-              <button data-vista="frente">Frente</button>
-              <button data-vista="34">3/4</button>
-              <button data-vista="lateral">Lateral</button>
-              <button data-vista="topo">Topo</button>
-              <button data-vista="baixo">Baixo</button>
+            <h4>Vistas prontas</h4>
+            <div class="vistas-grade vistas-prontas" id="vistasPainel">
+              <button data-vista="frente" title="De frente (1)"><span class="vt"></span><i>1</i>De frente</button>
+              <button data-vista="acima" title="Pouco acima (2)"><span class="vt"></span><i>2</i>Pouco acima</button>
+              <button data-vista="topo" title="De cima (3)"><span class="vt"></span><i>3</i>De cima</button>
+              <button data-vista="esquerda" title="Da esquerda (4)"><span class="vt"></span><i>4</i>Da esquerda</button>
+              <button data-vista="direita" title="Da direita (5)"><span class="vt"></span><i>5</i>Da direita</button>
+              <button data-vista="baixo" title="De baixo (6)"><span class="vt"></span><i>6</i>De baixo</button>
+              <button data-vista="iso" title="Isométrica (7)"><span class="vt"></span><i>7</i>Isométrica</button>
+              <button data-vista="lateral" title="De lado (8)"><span class="vt"></span><i>8</i>De lado</button>
+              <button data-vista="detalhe" title="Detalhe (9)"><span class="vt"></span><i>9</i>Detalhe</button>
             </div>
-            <small class="nota">Arraste na prancheta para girar livremente; role para aproximar.</small>
+            <small class="nota">Arraste na prévia para girar livremente; role para aproximar. Teclas 1–9 trocam a vista.</small>
           </div>
           <div class="grupo">
             <h4>Lente</h4>
-            <div class="campo"><label>Campo de visão (FOV) <output data-out="camera.fov"></output></label>
+            <div class="campo"><label>Perspectiva (FOV) <output data-out="camera.fov"></output></label>
               <input type="range" min="10" max="75" step="1" data-bind="camera.fov" data-commit="arrastar"></div>
           </div>
         </div>
@@ -610,6 +620,8 @@
 
 <div class="toasts" id="toasts"></div>
 
-<script type="module" src="app.js?v=20261127g"></script>
+<script type="module" src="app.js?v=20261215f"></script>
+<script type="module" src="kit-chanfro.js?v=7"></script>
+<script type="module" src="../comum/foco.js?v=3"></script>
 </body>
 </html>

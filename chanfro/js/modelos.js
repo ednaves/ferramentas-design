@@ -124,4 +124,4 @@ export class Previa {
     return out;
   }
 }
-const VISTA_OK = new Set(['frente', '34', 'lateral', 'topo', 'baixo']);
+const VISTA_OK = new Set(['frente', '34', 'lateral', 'topo', 'baixo', 'acima', 'esquerda', 'direita', 'iso', 'detalhe']);

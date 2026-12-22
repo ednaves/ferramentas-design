@@ -4,11 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ferramentas · Edson Naves</title>
+<link rel="icon" href="hub-img/favicon.png" sizes="64x64" type="image/png">
+<link rel="icon" href="hub-img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="hub-img/favicon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="apps.css?v=20261208a">
-<script src="hub.js?v=20261208a"></script>
+<script src="hub.js?v=20261215b"></script>
 <script src="capas3d.js?v=20261208a"></script>
 <style>
   /* Mesma identidade do site (edson-site): preto, DM Sans, títulos em frase com a 2ª parte em cinza,
@@ -50,31 +53,41 @@
   .contas div { display: grid; gap: 4px; }
   .contas b { font-size: 28px; font-weight: 500; letter-spacing: -.01em; line-height: 1; }
 
-  /* cartões */
-  .grade-topo { display: flex; justify-content: space-between; align-items: baseline; padding-block: 18px 28px; border-top: 1px solid var(--linha); }
-  .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(44px, 5vw, 72px) clamp(14px, 1.6vw, 24px); padding-bottom: clamp(96px, 10vw, 160px); }
+  /* painel das ferramentas */
+  .painel { margin-block: 14px clamp(80px, 8vw, 120px); border-radius: 20px; background: var(--preto-2); padding: clamp(20px, 2.2vw, 32px); }
+  .painel-topo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
+  .painel-ico { width: 40px; height: 40px; border-radius: 12px; background: #161616; display: grid; place-items: center; }
+  .painel-ico .marca-simbolo { width: 20px; }
+  .painel-topo h2 { font-size: 17px; font-weight: 500; letter-spacing: -.01em; line-height: 1.2; }
+  .painel-topo small { display: block; font-size: 13px; color: var(--cinza); }
+  .painel-topo .esp { flex: 1; }
+  .filtros { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: #121212; }
+  .filtros button { height: 32px; padding: 0 14px; border-radius: 999px; border: 0; background: transparent; color: var(--texto-2); font: 500 13px var(--fonte); cursor: pointer; }
+  .filtros button:hover { color: var(--claro); }
+  .filtros button.on { background: var(--claro); color: #040404; }
+  .busca { height: 38px; width: 220px; border-radius: 999px; border: 0; background: #121212; color: var(--claro); padding: 0 16px 0 38px; font: 400 13.5px var(--fonte);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238d8d8d' stroke-width='1.5'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: 14px center; background-size: 15px; outline: none; }
+  .busca:focus { box-shadow: 0 0 0 1px rgba(242,242,242,.3); }
+  .busca::placeholder { color: var(--cinza); }
+  .grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 14px; }
   .card { display: block; --cor: #fe5536; }
-  .card-midia { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--preto-2); border-radius: 6px; }
-  .card-midia::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(242,242,242,.14); border-radius: inherit; pointer-events: none; transition: border-color .4s; }
-  .card:hover .card-midia::after { border-color: rgba(242,242,242,.3); }
-  .card-midia canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .card-midia .fig { position: absolute; left: 18px; top: 16px; z-index: 2; }
-  .card-midia .sigla { position: absolute; right: 18px; top: 16px; z-index: 2; display: flex; align-items: center; gap: 8px; }
+  .card-midia { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #121212; border-radius: 14px; }
+  .card-midia canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: transform .8s var(--ease); }
+  .card:hover .card-midia canvas { transform: scale(1.03); }
+  .card-midia .sigla { position: absolute; left: 14px; top: 12px; z-index: 2; display: flex; align-items: center; gap: 8px; }
   .card-midia .sigla i { width: 6px; height: 6px; border-radius: 50%; background: var(--cor); }
-  .card-ver { position: absolute; right: 16px; bottom: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px;
-    background: var(--cor); color: #040404; font-size: 14px; font-weight: 500; transform: translateY(8px); opacity: 0;
-    transition: opacity .35s, transform .45s var(--ease); }
+  .card-midia .atalho { position: absolute; right: 14px; top: 12px; z-index: 2; }
+  .card-ver { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 999px;
+    background: var(--claro); color: #040404; font-size: 13.5px; font-weight: 500; transform: translateY(8px); opacity: 0; transition: opacity .35s, transform .45s var(--ease); }
   .card:hover .card-ver, .card:focus-visible .card-ver { opacity: 1; transform: none; }
   .card-ver svg { width: .8em; height: .8em; }
-  .card-info { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-top: 20px; }
-  .card-info h3 { font-size: clamp(22px, 2vw, 28px); font-weight: 500; letter-spacing: -.01em; line-height: 1.1; transition: transform .5s var(--ease); }
-  .card:hover .card-info h3 { transform: translateX(6px); }
-  .card-tipo { display: block; margin-top: 8px; }
-  .tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 50%; margin: 0; padding: 0; list-style: none; }
-  .tags li { height: 28px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid var(--linha); border-radius: 999px;
-    font-size: 11.5px; font-weight: 300; text-transform: uppercase; letter-spacing: .09em; color: rgba(242,242,242,.75); white-space: nowrap; }
-  .card-desc { margin-top: 14px; font-size: 15px; line-height: 1.55; color: var(--texto-2); max-width: 46ch; }
-  .card-aviso { margin-top: 10px; display: block; }
+  .card h3 { margin-top: 14px; font-size: 16.5px; font-weight: 500; letter-spacing: -.01em; }
+  .card-meta { margin-top: 3px; font-size: 13px; color: var(--cinza); }
+  .card-meta b { font-weight: 400; color: rgba(242,242,242,.75); }
+  .card-desc { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .card-aviso { margin-top: 8px; display: block; }
+  .vazio { grid-column: 1 / -1; padding: 40px 0; text-align: center; color: var(--cinza); font-size: 14px; }
 
   /* próxima ferramenta */
   .card-breve .card-midia { display: grid; place-items: center; }
@@ -94,30 +107,30 @@
   .revelar.visivel { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) { .revelar { opacity: 1; transform: none; transition: none; } }
 
-  @media (max-width: 1100px) { .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1200px) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 900px) {
-    .abertura { grid-template-columns: 1fr; }
-    .abertura .lado { justify-self: start; }
-    .cab .dir .detalhe { display: none; }
+    .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .abertura { grid-template-columns: 1fr; } .abertura .lado { justify-self: start; }
+    .cab .dir .detalhe { display: none; } .busca { width: 100%; }
   }
-  @media (max-width: 640px) { .grade { grid-template-columns: 1fr; } .marca-logo { width: 98px; } }
+  @media (max-width: 600px) { .grade { grid-template-columns: 1fr; } .marca-logo { width: 98px; } }
 </style>
 </head>
 <body>
-<header class="cab moldura">
+<header class="cab moldura" style="position:sticky">
   <a class="marca-logo hub-link" href="./" aria-label="Edson Naves · ferramentas"></a>
   <span class="marca-simbolo" aria-hidden="true"></span>
   <div class="dir"><span class="detalhe" id="atalhos"></span></div>
 </header>
 
-<main>
-  <section class="abertura moldura">
+<main class="moldura">
+  <section class="abertura">
     <div class="revelar">
       <div class="rotulo-ponto detalhe">Ferramentas do estúdio</div>
       <h1>Da ideia à entrega da marca. <em>Num lugar só.</em></h1>
     </div>
     <div class="lado revelar">
-      <p>Grafismos, logos em 3D, pacote de marca, cor de fotos, construção do logo, padrões, chapas e fontes. Tudo roda aqui no computador.</p>
+      <p>Grafismos, logos em 3D, pacote de marca, cor de fotos, construção do logo, padrões, chapas, fontes e verificação de nomes. Tudo roda aqui no computador.</p>
       <div class="contas">
         <div><b id="nFerr">00</b><span class="detalhe">Ferramentas</span></div>
         <div><b id="nAtalho">⌥1–9</b><span class="detalhe">Atalhos</span></div>
@@ -125,61 +138,91 @@
     </div>
   </section>
 
-  <section class="moldura">
-    <div class="grade-topo detalhe"><span>Índice</span><span>Passe o mouse nas capas</span></div>
+  <section class="painel revelar">
+    <div class="painel-topo">
+      <span class="painel-ico"><span class="marca-simbolo" aria-hidden="true"></span></span>
+      <div><h2>Ferramentas</h2><small id="contagem"></small></div>
+      <span class="esp"></span>
+      <div class="filtros" id="filtros"></div>
+      <input class="busca" id="busca" type="search" placeholder="Buscar ferramenta" aria-label="Buscar ferramenta">
+    </div>
     <div class="grade" id="grade"></div>
   </section>
 </main>
 
 <footer class="rod moldura">
   <div class="rod-base detalhe"><span>Edson Naves © · uso interno</span><span id="endereco"></span></div>
-  <div class="rod-logo" aria-hidden="true"><span></span></div>
 </footer>
 
 <script>
   const F = HUB.FERRAMENTAS, mac = /Mac|iPhone|iPad/.test(navigator.platform);
-  // ordem dos cartões no hub
-  const ORDEM = ['chanfro', 'grafo', 'brandox', 'color-match', 'compasso', 'malha', 'virada', 'trama', 'vazado', 'fontes'];
-  const lista = [...F].filter((f) => !f.externa).sort((a, b) => (ORDEM.indexOf(a.id) + 1 || 99) - (ORDEM.indexOf(b.id) + 1 || 99));
-  const n = lista.length;
-  document.getElementById('nFerr').textContent = String(n).padStart(2, '0');
-  const op = mac ? '⌥' : 'Alt+', faixa = n > 9 ? `${op}1–9, 0` : `${op}1–${n}`;
-  document.getElementById('nAtalho').textContent = faixa;
+  // ordem, categoria e formatos de cada ferramenta (aparecem no cartão)
+  const ORDEM = ['chanfro', 'grafo', 'compasso', 'virada', 'vazado', 'brandox', 'color-match', 'fontes', 'verifica'];
+  const INFO = {
+    chanfro: ['Criação', 'PNG e vídeo'], grafo: ['Criação', 'SVG, PNG e vídeo'], compasso: ['Criação', 'MP4, GIF e SVG'],
+    virada: ['Criação', 'MP4, GIF e SVG'], vazado: ['Criação', 'SVG, PNG, DXF e STL'], brandox: ['Entrega', 'ZIP com SVG, PNG e PDF'],
+    'color-match': ['Utilitário', 'JPG e PNG'], fontes: ['Utilitário', 'TTF, OTF e WOFF2'],
+    verifica: ['Utilitário', 'Relatório em PDF'],
+  };
+  // a usada por último vem primeiro; as nunca abertas seguem a ORDEM
+  const USO = HUB.usadas();
+  const lista = [...F].filter((f) => !f.externa).sort((a, b) => (USO[b.id] || 0) - (USO[a.id] || 0) || (ORDEM.indexOf(a.id) + 1 || 99) - (ORDEM.indexOf(b.id) + 1 || 99));
+  const n = lista.length, op = mac ? '⌥' : 'Alt+', faixa = n > 9 ? `${op}1–9, 0` : `${op}1–${n}`;
+  const atalhoDe = (f) => { const i = F.filter((x) => !x.externa).indexOf(f); return i < 9 ? op + (i + 1) : i === 9 ? op + '0' : ''; };
   document.getElementById('atalhos').textContent = `${String(n).padStart(2, '0')} ferramentas · atalhos ${faixa}`;
   document.getElementById('endereco').textContent = location.host || 'local';
+  document.getElementById('contagem').textContent = `${n} ferramentas · SVG, PNG, vídeo, PDF e mais`;
+
+  document.getElementById('nFerr').textContent = String(n).padStart(2, '0');
+  document.getElementById('nAtalho').textContent = faixa;
 
   const SETA = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 7.5l5-5M3.5 2.5h4v4"/></svg>';
-  const cartao = (f, i) => `
-    <a class="card hub-link revelar" href="${HUB.endereco(f)}" style="--cor:${f.cor}" data-id="${f.id}">
+  const cartao = (f) => { const [cat, fmt] = INFO[f.id] || ['', ''];
+    return `
+    <a class="card hub-link" href="${HUB.endereco(f)}" style="--cor:${f.cor}" data-id="${f.id}">
       <div class="card-midia">
         <canvas aria-hidden="true"></canvas>
-        <span class="fig detalhe">Fig. ${String(i + 1).padStart(2, '0')}</span>
         <span class="sigla detalhe"><i></i>${f.tag}</span>
+        <span class="atalho detalhe">${atalhoDe(f)}</span>
         <span class="card-ver">Abrir ${SETA}</span>
       </div>
-      <div class="card-info">
-        <div><h3>${f.nome}</h3><span class="card-tipo detalhe">${f.tipo}</span></div>
-      </div>
+      <h3>${f.nome}</h3>
+      <div class="card-meta"><b>${cat}</b> · ${fmt}</div>
       <p class="card-desc">${f.desc}</p>
       ${f.servidor ? `<span class="card-aviso detalhe">${HUB.LOCAL ? f.servidor : 'Só no computador: abra pelo hub local.'}</span>` : ''}
-    </a>`;
-  document.getElementById('grade').innerHTML = lista.map(cartao).join('') + `
-    <div class="card card-breve revelar">
-      <div class="card-midia"><span class="fig detalhe">Em breve</span>
-        <span class="marca-simbolo" aria-hidden="true"></span></div>
-      <div class="card-info"><div><h3>Próxima ferramenta</h3><span class="card-tipo detalhe">Lugar reservado</span></div></div>
-      <p class="card-desc">Para entrar aqui, inclua um item na lista em <code>hub.js</code>: ela aparece no índice, no menu de troca e nos atalhos.</p>
-    </div>`;
+    </a>`; };
+  const grade = document.getElementById('grade');
+  grade.innerHTML = lista.map(cartao).join('');
+  grade.addEventListener('click', (e) => { const c = e.target.closest('.card[data-id]'); if (c) HUB.marcarUso(c.dataset.id); });
+  document.querySelectorAll('.card[data-id]').forEach((c) => { const f = lista.find((x) => x.id === c.dataset.id); CAPAS3D.montar(c.querySelector('canvas'), f.id, f.cor); });
 
-  document.querySelectorAll('.card[data-id]').forEach((c) => {
-    const f = lista.find((x) => x.id === c.dataset.id);
-    CAPAS3D.montar(c.querySelector('canvas'), f.id, f.cor);
-  });
+  // filtro por categoria + busca (escondem os cartões; as capas continuam montadas)
+  const CATS = ['Todas', 'Criação', 'Entrega', 'Utilitário'];
+  let cat = 'Todas';
+  const filtros = document.getElementById('filtros'), busca = document.getElementById('busca');
+  const aplicar = () => {
+    const q = busca.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    let vis = 0;
+    grade.querySelectorAll('.card').forEach((c) => {
+      const f = lista.find((x) => x.id === c.dataset.id), txt = (f.nome + ' ' + f.tipo + ' ' + f.desc + ' ' + f.tag).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const ok = (cat === 'Todas' || (INFO[f.id] || [])[0] === cat) && (!q || txt.includes(q));
+      c.hidden = !ok; vis += ok;
+    });
+    grade.querySelector('.vazio')?.remove();
+    if (!vis) grade.insertAdjacentHTML('beforeend', '<p class="vazio">Nenhuma ferramenta com esse nome.</p>');
+    filtros.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.c === cat));
+  };
+  filtros.innerHTML = CATS.map((c) => `<button type="button" data-c="${c}">${c === 'Todas' ? `Todas (${n})` : c}</button>`).join('');
+  filtros.onclick = (e) => { const b = e.target.closest('button'); if (b) { cat = b.dataset.c; aplicar(); } };
+  busca.oninput = aplicar;
+  addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement !== busca) { e.preventDefault(); busca.focus(); } });
+  aplicar();
   HUB.iniciar();
 
   // entrada suave ao rolar
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visivel'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.revelar').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(el); });
+  document.querySelectorAll('.revelar').forEach((el) => io.observe(el));
 </script>
+<script type="module" src="comum/foco.js?v=3"></script>
 </body>
 </html>

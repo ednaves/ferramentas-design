@@ -3,35 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grafo — estúdio de grafismos</title>
+<title>Grafismos · listras, pontos e op art</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,400;9..144,900&family=Inter:wght@400;500;600;800;900&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Major+Mono+Display&family=Pacifico&family=Playfair+Display:wght@400;900&family=Rubik+Mono+One&family=Space+Grotesk:wght@400;700&family=Space+Mono:wght@400;700&family=Syne:wght@400;800&family=Unbounded:wght@400;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261127g">
-<link rel="stylesheet" href="../apps.css?v=20261127g">
-<script src="../hub.js?v=20261127g" data-ferramenta="grafo"></script>
+<link rel="stylesheet" href="style.css?v=20261215">
+<link rel="stylesheet" href="../apps.css?v=20261215">
+<link rel="stylesheet" href="../comum/kit.css?v=6">
+<link rel="stylesheet" href="kit-grafo.css?v=5">
+<script src="../hub.js?v=20261215b" data-ferramenta="grafo"></script>
 </head>
-<body>
-<header class="top">
-  <div class="brand"><a class="apps-inicio" href="../" title="Todas as ferramentas"><span class="logo"></span></a><b>Grafo</b><span class="sub">VOL.01 — 2D</span></div>
+<body class="kit">
+<header class="k-cab" id="cab">
   <nav class="apps" data-atual="grafo"></nav>
-  <input id="projName" class="proj" value="Meu grafismo" aria-label="Nome do projeto">
-  <span id="saved" class="saved">Salvo</span>
-  <div class="tools">
-    <button id="undo" title="Desfazer (Ctrl+Z)">↶</button>
-    <button id="redo" title="Refazer (Ctrl+Shift+Z)">↷</button>
-    <span class="sep"></span>
-    <button id="random" title="Sorteia novos ajustes do efeito">⚄ Aleatório</button>
-    <button id="explore" title="Gera 12 variações">✦ Explorar</button>
-    <button id="play" title="Tocar animação (Espaço)">▶ Animar</button>
-    <button id="helpBtn" title="Atalhos de teclado (?)">?</button>
-    <button id="exportBtn" class="primary">Exportar</button>
-  </div>
+  <span class="k-desc">Grafismos a partir de um texto, logo ou desenho</span>
+  <input id="projName" class="proj" value="Meu grafismo" aria-label="Nome do projeto" hidden>
+  <span id="saved" class="saved" hidden>Salvo</span>
+  <span class="k-esp"></span>
+  <button id="undo" class="k-ico" title="Desfazer (Ctrl+Z)"></button>
+  <button id="redo" class="k-ico" title="Refazer (Ctrl+Shift+Z)"></button>
+  <button id="helpBtn" class="k-ico" title="Atalhos de teclado (?)"></button>
+  <button id="random" class="k-pilula" title="Sorteia novos ajustes do efeito (R)"></button>
+  <button id="explore" class="k-pilula" title="Modelos prontos (E)"></button>
+  <button id="play" class="k-pilula" title="Liga o movimento (Espaço)"></button>
+  <button id="exportBtn" class="k-pilula prim" title="SVG, PNG ou vídeo (⌘E)"></button>
 </header>
 
-<div class="app">
-  <aside class="panel left" id="left"></aside>
-  <main class="stage" id="stage">
+<div class="k-corpo">
+  <main class="k-cartao k-palco stage" id="stage">
     <div class="viewport" id="viewport">
       <div class="board" id="board">
         <canvas id="c2d"></canvas>
@@ -43,7 +42,10 @@
       <span class="zoom"><button id="zOut" title="Diminuir (−)">−</button><button id="zPct" title="Ajustar à tela (F)">100%</button><button id="zIn" title="Aumentar (+)">+</button></span>
     </div>
   </main>
-  <aside class="panel right" id="right"></aside>
+  <aside class="k-cartao" id="painel">
+    <div class="panel left" id="left"></div>
+    <div class="panel right" id="right"></div>
+  </aside>
 </div>
 
 <div class="modal" id="exploreModal" hidden>
@@ -102,6 +104,7 @@
 </div>
 
 <div class="toast" id="toast" hidden></div>
-<script type="module" src="js/app.js?v=20261127g"></script>
+<script type="module" src="js/app.js?v=20261215e"></script>
+<script type="module" src="../comum/foco.js?v=3"></script>
 </body>
 </html>

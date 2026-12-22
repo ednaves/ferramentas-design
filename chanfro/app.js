@@ -151,6 +151,7 @@ class App {
     if (a.luz !== kLuz) { a.luz = kLuz; est.definirLuz(e.light); }
 
     if (a.fov !== e.camera.fov) { a.fov = e.camera.fov; est.definirFOV(e.camera.fov); }
+    est.definirDesfoque({ forca: 0 }); // sem desfoque no Efeito 3D
     if (a.vista !== e.camera.view) {
       a.vista = e.camera.view;
       if (e.camera.view !== 'livre') est.definirVista(e.camera.view, !vistaSemAnimacao);
@@ -356,7 +357,12 @@ class App {
     if (this.sujo) {
       this.estudio.aplicarPose(an, this.fase);
       this.estudio.render();
-      this.sujo = false;
+      this.sujo = false; this._mudou = agora; this._refinado = false;
+    } else if (!this._refinado && agora - (this._mudou ?? 0) > 200 && this.estudio.lente(this.estudio.camera)) {
+      // parou de mexer: a mesma vista com o desfoque de lente de verdade (várias fotos somadas)
+      this._refinado = true;
+      this.estudio.aplicarPose(an, this.fase);
+      this.estudio.render(24);
     }
   }
 
@@ -374,7 +380,7 @@ class App {
       const mini = this.estudio.miniatura(96);
       Projetos.salvar(this.projetoId, this.estado, mini);
       this.ui.status('salvo', 'Salvo');
-      if (!document.querySelector('[data-corpo-esq="projetos"]').hidden) this.ui.listarProjetos();
+      this.ui.listarProjetos(); // a lista agora fica na Prancheta
       return true;
     } catch (err) {
       console.warn(err);

@@ -1213,6 +1213,44 @@
     return { roda };
   })();
 
+
+  // ------------------------------------------------------------------ Faixas (vindo da Trama): fileiras de paralelogramos
+  // cada fileira tem peças em pé; espessura e inclinação mudam num campo linear que cruza a chapa
+  const FORMA_CIRC = (f) => Array.from({ length: 28 }, (_, q) => f(q / 28 * TAU));
+  const FORMAS_FAIXA = {
+    faixa: [[-1, -1], [1, -1], [1, 1], [-1, 1]],
+    arredondada: FORMA_CIRC((t) => { const c = Math.cos(t), n = Math.sin(t); return [Math.sign(c) * Math.abs(c) ** 0.4, Math.sign(n) * Math.abs(n) ** 0.4]; }),
+    elipse: FORMA_CIRC((t) => [Math.cos(t), Math.sin(t)]),
+    losango: [[0, -1], [1, 0], [0, 1], [-1, 0]],
+    triangulo: [[-1, 1], [1, 1], [0, -1]],
+    chevron: [[-1, -0.15], [0, -1], [1, -0.15], [1, 0.55], [0, -0.3], [-1, 0.55]],
+  };
+  function gerFaixas(s) {
+    const cu = Math.max(1, s.faixaLargura ?? 100), cv = Math.max(1, s.faixaPasso ?? 98), W = s.width, H = s.height, R = Math.min(W, H) / 2;
+    const peca = FORMAS_FAIXA[s.faixaPeca] ? s.faixaPeca : 'faixa', esp0 = s.faixaEsp ?? 0.5, comp = Math.max(0.02, Math.min(1.6, s.faixaComp ?? 1)), inc0 = s.faixaInc ?? 20, desl = s.faixaDesl ?? 0.25;
+    const mEsp = s.faixaVarEsp ?? -0.82, mInc = s.faixaVarInc ?? -34, al = Math.max(0.1, s.faixaCampoAlc ?? 1.1), cPos = s.faixaCampoPos ?? 0;
+    const ca = Math.cos((s.faixaCampoAng ?? 35) * RAD), sa = Math.sin((s.faixaCampoAng ?? 35) * RAD), cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    const F = (x, z) => { let v = cl(0.5 + ((x / R) * ca + (z / R) * sa - cPos) / (2 * al), 0, 1); return v * v * (3 - 2 * v); };
+    const ang = (s.angle || 0) * RAD, c = Math.cos(ang), sn = Math.sin(ang), gira = (x, z) => ({ x: x * c - z * sn, z: x * sn + z * c });
+    const alc = Math.hypot(W, H) / 2 + Math.max(cu, cv) * 2, hl = comp / 2, polis = [];
+    const j0 = Math.floor(-alc / cv) - 1, j1 = Math.ceil(alc / cv) + 1, i0 = Math.floor(-alc / cu) - 2, i1 = Math.ceil(alc / cu) + 2;
+    for (let j = j0; j <= j1; j++) {
+      const fr = ((j * desl) % 1 + 1) % 1;
+      for (let i = i0; i <= i1; i++) {
+        const a = (i + 0.5 + fr) * cu, b = (j + 0.5) * cv, P0 = gira(a, b), f = F(P0.x, P0.z);
+        const esp = cl(esp0 + mEsp * (f - 0.5), 0, 1); if (esp < 0.006) continue;
+        const sh = Math.tan(cl(inc0 + mInc * (f - 0.5), -75, 75) * RAD);
+        const ponta = (p) => { const q = gira(a, b + p * cv); return cl(esp0 + mEsp * (F(q.x, q.z) - 0.5), 0.004, 1) / 2; };
+        const e0 = mEsp ? ponta(-hl) : esp / 2, e1 = mEsp ? ponta(hl) : esp / 2;
+        // u atravessa a peça (−1…1, vezes a espessura), v corre ao longo dela (−1…1, vezes o comprimento)
+        const inv = peca === 'triangulo' && ((i + j) % 2 + 2) % 2 === 1 ? -1 : 1;
+        const pt = (u, v) => { v *= inv; const e = e0 + (e1 - e0) * (v + 1) / 2; return gira(a + u * e * cu + v * hl * cv * sh, b + v * hl * cv); };
+        polis.push({ outer: FORMAS_FAIXA[peca].map(([u, v]) => pt(u, v)), linha: j });
+        if (polis.length > 40000) return polis;
+      }
+    }
+    return polis;
+  }
   // ------------------------------------------------------------------ pipeline principal
   function rotaciona(pts, ang) { if (ang === 0) return pts; const a = ang * RAD, c = Math.cos(a), sn = Math.sin(a); return pts.map((p) => ({ ...p, x: p.x * c - p.z * sn, z: p.x * sn + p.z * c, rotation: (p.rotation || 0) + ang, patternRotation: (p.patternRotation || 0) + ang })); }
   function escalas(pts, s) {
@@ -1260,6 +1298,7 @@
   }
   function gerar(s) {
     let pts = [], aviso;
+    if (s.pattern === 'faixas') { const t = gerFaixas(s); return { furos: [], tracos: t, linhas: new Set(t.map((q) => q.linha)).size }; }
     switch (s.pattern) {
       case 'random': pts = gerAleatorio(s); break;
       case 'array': pts = gerMatriz(s); break;

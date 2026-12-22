@@ -3,32 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compasso · construção do logo em movimento</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../comum/estudio.css?v=2">
-<link rel="stylesheet" href="../apps.css?v=20261127g">
-<script src="../hub.js?v=20261127g" data-ferramenta="compasso"></script>
+<title>Construção do logo · grid e guias</title>
+<link rel="stylesheet" href="../apps.css?v=20261215">
+<link rel="stylesheet" href="../comum/kit.css?v=6">
+<script src="../hub.js?v=20261215b" data-ferramenta="compasso"></script>
 </head>
-<body>
-<header class="topo">
-  <div class="marca"><a class="apps-inicio" href="../" title="Todas as ferramentas"><span class="ico"></span></a><b>Compasso</b></div>
+<body class="kit">
+<header class="k-cab" id="cab">
   <nav class="apps" data-atual="compasso"></nav>
-  <span class="esp"></span>
-  <button class="btn prim" id="btnExportar" title="Exportar (Ctrl/⌘+E)">Baixar</button>
+  <span class="k-desc">Grid e construção do logo em movimento</span>
+  <span class="k-esp"></span>
 </header>
-<div class="app">
-  <aside class="painel esq" id="esq"></aside>
-  <main class="palco">
-    <div class="barra-palco" id="barra"></div>
-    <div class="palco-area" id="area">
+<div class="k-corpo">
+  <main class="k-cartao k-palco">
+    <div class="k-area" id="area">
       <canvas id="cena" aria-label="Prévia da animação"></canvas>
     </div>
-    <div class="player" id="player"></div>
+    <div class="k-tempo" id="player"></div>
   </main>
-  <aside class="painel dir" id="dir"></aside>
+  <aside class="k-cartao" id="painel"></aside>
 </div>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=14"></script>
+<script type="module" src="../comum/foco.js?v=3"></script>
 </body>
 </html>

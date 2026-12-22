@@ -28,6 +28,7 @@ const UNIDADES = {
 };
 
 const FORMATO_SAIDA = {
+  'camera.lente.forca': v => (v < 0.005 ? 'nítido' : Math.round(v * 50) + '%'), 'camera.lente.foco': v => Math.round(v * 100) + '%',
   'shape.depth': v => num(v), 'shape.scale': v => num(v) + '×', 'shape.bevelSize': v => num(v, 3), 'shape.bevelThickness': v => num(v, 3),
   'shape.bevelSegments': v => String(v), 'shape.curveSegments': v => String(v),
   'material.texScale': v => num(v) + '×', 'material.relief': v => num(v) + '×',
@@ -334,9 +335,16 @@ export class UI {
     }, { passive: false });
   }
 
+  // o quadro nunca fica menor que a área (igual ao Compasso): o zoom só aproxima; voltar ao mínimo = ajustar à janela
+  zoomAjuste() {
+    const b = this.estado.board, r = this.rolagem;
+    return Math.max(0.02, Math.min((r.clientWidth - 80) / b.width, (r.clientHeight - 160) / b.height));
+  }
   definirZoom(z) {
+    const min = this.zoomAjuste();
+    if (z <= min * 1.001) { this.ajustar = true; this.layout(); return; }
     this.ajustar = false;
-    this.zoom = Math.max(0.05, Math.min(4, z));
+    this.zoom = Math.min(Math.max(4, min * 4), z);
     this.layout();
   }
 
@@ -390,10 +398,7 @@ export class UI {
     const b = this.estado.board;
     const r = this.rolagem;
     if (!r.clientWidth) return;
-    if (this.ajustar) {
-      const disponivelW = r.clientWidth - 80, disponivelH = r.clientHeight - 160;
-      this.zoom = Math.max(0.02, Math.min(disponivelW / b.width, disponivelH / b.height));
-    }
+    if (this.ajustar || this.zoom < this.zoomAjuste()) { this.ajustar = true; this.zoom = this.zoomAjuste(); }
     const cssW = Math.max(1, Math.round(b.width * this.zoom));
     const cssH = Math.max(1, Math.round(b.height * this.zoom));
     this.prancheta.style.width = cssW + 'px';
@@ -529,7 +534,7 @@ export class UI {
     $('#bbPlay use').setAttribute('href', playIco);
     $('#btnPlayAnim use').setAttribute('href', playIco);
     if (document.activeElement !== $('#nomeProjeto')) $('#nomeProjeto').value = e.name;
-    document.title = `${e.name} · Chanfro`;
+    document.title = `${e.name} · Efeito 3D`;
     this.marcarAtivos();
     this.atualizarDesfazer();
   }

@@ -3,6 +3,8 @@
 import { h, aviso, baixar, preencherRange } from '../comum/estudio.js';
 import { guardado } from '../comum/painel.js';
 import { lerGeo } from '../comum/motor.js';
+import { LOGOS } from '../comum/logos.js';
+import { faixaCores, usarNoCampo } from '../comum/cores.js';
 import { carregarDados, descomprime, EXEMPLOS_REGRAS, NOMES_FORMAS, formaPronta, CHAVES_FORMA } from './presets.js?v=23';
 
 const Mo = window.Motor, Dz = window.Desenho, $ = (s) => document.querySelector(s);
@@ -21,6 +23,7 @@ let sincronizar = mem.get('sincronizar', false);
 // ---------------------------------------------------------------- ícones
 const SV = (d, w = 14) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICO = {
+  mover: '<path d="M5 3l14 7-6 2-2 6z"/>',
   chev: '<path d="M6 9l6 6 6-6"/>',
   repo: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/>',
   tela: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/>',
@@ -66,7 +69,7 @@ const ABAS = {
   shape: { nome: 'Forma', fluxo: 'Direção', lista: 'morphControls', alvo: 'morphTargetScale', base: null, inf: 'morphStrength', uniVal: 'unifyMorphControlValue', uniInf: 'morphUnifyStrength', ruido: 'morphNoise', semente: 'morphNoiseSeed', img: 'shapeImage', pre: 'shape', passo: 0.01, rot: 'Escala de Destino', un: 'Proporção' },
 };
 const PADROES = [
-  ['random', 'Aleatório'], ['array', 'Matriz'], ['path', 'Caminho'], ['spiral', 'Espiral'], ['concentric', 'Concêntrico'], ['fibonacci', 'Fibonacci'],
+  ['faixas', 'Faixas'], ['random', 'Aleatório'], ['array', 'Matriz'], ['path', 'Caminho'], ['spiral', 'Espiral'], ['concentric', 'Concêntrico'], ['fibonacci', 'Fibonacci'],
   ['cross_lines', 'Cruzadas'], ['voronoi', 'Fissuras'], ['flow_lines', 'Fluxo'], ['free_canvas', 'Tela livre'], ['ai_custom', 'IA sob medida'],
 ];
 const fluxo = () => S.pattern === 'flow_lines';
@@ -97,6 +100,9 @@ function sanear(e) {
   if (e.activeControlMode === 'morph') e.activeControlMode = 'shape';
   for (const k of ['controlElements', 'spacingControlElements', 'angleControlElements', 'morphControls']) e[k] = (Array.isArray(e[k]) ? e[k] : []).map((c) => ({ id: c.id || uid(), ...c }));
   for (const k of CHAVES_FORMA) if (!Array.isArray(e[k])) e[k] = [];
+  const FX = { faixaLargura: 100, faixaPasso: 98, faixaEsp: 0.5, faixaComp: 1, faixaInc: 20, faixaDesl: 0.25, faixaCampoAng: 35, faixaCampoAlc: 1.1, faixaCampoPos: 0, faixaVarEsp: -0.82, faixaVarInc: -34 };
+  for (const k in FX) if (typeof e[k] !== 'number' || !isFinite(e[k])) e[k] = FX[k];
+  if (e.fundo && !/^#[0-9a-f]{6}$/i.test(e.fundo)) delete e.fundo;
   if (!MMU[e.unidade]) e.unidade = 'px';
   if (!['clip', 'strict', 'center'].includes(e.canvasEdgeMethod)) e.canvasEdgeMethod = 'clip';
   return e;
@@ -104,7 +110,7 @@ function sanear(e) {
 const comPadroes = (diff) => sanear(Object.assign(clone(D), descomprime(diff || {})));
 
 // ---------------------------------------------------------------- escala de parâmetros (tela sincronizada / ajustar preset)
-const MM = ['spacingX', 'spacingZ', 'gridOffsetX', 'gridOffsetZ', 'minDistance', 'pointSize', 'pointWidth', 'pointHeight', 'pointCornerRadius', 'polygonCornerRadius', 'starRadius', 'pathSpacing', 'pathSpacingIncrement', 'pathOffset', 'pathCopyOffset', 'pathCopyShift', 'spiralRadius', 'spiralInnerRadius', 'concentricSpacing', 'concentricRingSpacing', 'fibDensity', 'crossLeftSpacing', 'crossRightSpacing', 'voronoiCellSize', 'voronoiGap', 'voronoiCornerRadius', 'flowLineSpacing', 'flowLineThickness', 'flowLineCornerRadius', 'offset', 'boundaryCornerRadius', 'controlInfluence', 'spacingControlInfluence', 'angleControlInfluence', 'morphStrength', 'imgOffX', 'imgOffY', 'imgScale'];
+const MM = ['faixaLargura', 'faixaPasso', 'spacingX', 'spacingZ', 'gridOffsetX', 'gridOffsetZ', 'minDistance', 'pointSize', 'pointWidth', 'pointHeight', 'pointCornerRadius', 'polygonCornerRadius', 'starRadius', 'pathSpacing', 'pathSpacingIncrement', 'pathOffset', 'pathCopyOffset', 'pathCopyShift', 'spiralRadius', 'spiralInnerRadius', 'concentricSpacing', 'concentricRingSpacing', 'fibDensity', 'crossLeftSpacing', 'crossRightSpacing', 'voronoiCellSize', 'voronoiGap', 'voronoiCornerRadius', 'flowLineSpacing', 'flowLineThickness', 'flowLineCornerRadius', 'offset', 'boundaryCornerRadius', 'controlInfluence', 'spacingControlInfluence', 'angleControlInfluence', 'morphStrength', 'imgOffX', 'imgOffY', 'imgScale'];
 function escalarEstado(e, W, H) {
   if (!(e.width > 0 && e.height > 0 && W > 0 && H > 0)) return e;
   const r = Math.min(W / e.width, H / e.height), area = W * H / (e.width * e.height * r * r);
@@ -144,7 +150,7 @@ function mudou(reconstruir = false) {
 function tudo() { montar(); gerar(); botoesHist(); }
 
 // ---------------------------------------------------------------- motor (worker)
-const worker = new Worker('motor.js?v=11');
+const worker = new Worker('motor.js?v=13');
 let ocupado = false, pendente = false, lumMsg;
 function estadoMotor() { return { ...S, bgImageSrc: IMG ? 'imagem' : null }; }
 function gerar() {
@@ -274,6 +280,7 @@ function iconeCanvas(desenha, w = 44, hh = 30) {
 }
 const bola = (x, px, pz, r) => { x.beginPath(); x.arc(px, pz, r, 0, Math.PI * 2); x.fill(); };
 const ICONES_PADRAO = {
+  faixas: (x, w, hh) => { for (let j = 0; j < 3; j++) for (let i = -1; i < 7; i++) { const t = (i + 1) / 8, e = 1.2 + t * 4.2, sh = 3.2 - t * 2.6, x0 = 4 + i * 6 + (j % 2) * 3, y0 = 2 + j * 9; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x0 + e, y0); x.lineTo(x0 + e + sh, y0 + 8.4); x.lineTo(x0 + sh, y0 + 8.4); x.closePath(); x.fill(); } },
   random: (x, w, hh) => { let s = 7; const R = () => ((s = (s * 9301 + 49297) % 233280) / 233280); for (let i = 0; i < 26; i++) bola(x, 3 + R() * (w - 6), 3 + R() * (hh - 6), 1.1 + R() * 0.8); },
   array: (x) => { for (let i = 0; i < 7; i++) for (let j = 0; j < 4; j++) bola(x, 6 + i * 5.3, 6 + j * 6, 1.7); },
   path: (x, w, hh) => { for (let i = 0; i < 14; i++) { const t = i / 13; bola(x, 4 + t * (w - 8), hh / 2 + Math.sin(t * Math.PI * 2) * 9, 1.6); } },
@@ -310,6 +317,12 @@ function camadasDeSVG(texto, { unitario = false, lado = 400 } = {}) {
   if (!out.length) throw new Error('O SVG não tem caminhos.');
   return out;
 }
+// logos do hub (o do Edson primeiro; os que você sobe em qualquer ferramenta aparecem aqui)
+function gradeLogos(aoUsar) {
+  return h('div', { class: 'k-logos-vz' }, [...LOGOS.EXEMPLOS, ...LOGOS.salvos()].map((it) => h('button', { type: 'button', title: 'Usar ' + it.nome + ' como contorno',
+    onclick: async () => { const t = it.svg || await LOGOS.svgDe(it.id); if (t) { LOGOS.definirAtual(it.id); aoUsar(t); } } },
+    h('img', { alt: it.nome, src: it.arquivo || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(it.svg) }))));
+}
 function soltarSVG(texto, aoReceber) {
   const inp = h('input', { type: 'file', accept: '.svg,image/svg+xml', hidden: true });
   const z = h('button', { class: 'soltar', type: 'button', onclick: () => inp.click() }, h('b', {}, 'Enviar SVG'), h('span', {}, texto));
@@ -331,22 +344,6 @@ function ajustaTela(k, v, ant) {
 }
 function montarEsq() {
   const el = $('#esq'), rolagem = el.scrollTop; el.replaceChildren();
-  // Repositório
-  const oficiais = h('div', { class: 'presets' });
-  for (const p of DADOS.repositorio) oficiais.append(cartao(p, () => aplicarPreset(p)));
-  const salvos = mem.get('repo', []), grade = h('div', { class: 'salvos' });
-  for (const s of salvos) grade.append(h('div', { class: 'salvo' }, cartao({ nome: s.nome, estado: s.estado }, () => { carregarEstado(s.estado); aviso('“' + s.nome + '” aberto.'); }),
-    h('button', { type: 'button', class: 'x', title: 'Excluir', onclick: () => { if (!confirm('Excluir “' + s.nome + '”?')) return; mem.set('repo', mem.get('repo', []).filter((q) => q.id !== s.id)); montarEsq(); } }, '×')));
-  grade.append(h('button', { type: 'button', class: 'mais-tile', title: 'Salvar o design atual', onclick: () => {
-    const n = prompt('Nome do design', 'Design ' + (salvos.length + 1)); if (n == null) return;
-    const r = mem.get('repo', []); r.push({ id: uid(), nome: n.trim() || 'Design ' + (salvos.length + 1), estado: clone(S), data: Date.now() }); mem.set('repo', r); aviso('Salvo neste navegador.'); montarEsq();
-  } }, ico('mais', 18)));
-  el.append(card('repo', 'Repositório', 'repo',
-    h('div', { class: 'repo-topo' }, h('span', {}, 'Presets padrão'), h('button', { class: 'bmk', type: 'button', onclick: abrirMarketplace }, ico('loja', 12), 'Mais opções')),
-    oficiais,
-    h('div', { class: 'pasta-t' }, ico('pasta', 13), h('span', {}, 'Meus designs'), h('span', { class: 'esp' }),
-      h('button', { class: 'ib', type: 'button', title: 'Importar .json', onclick: importarJSON }, ico('subir', 14)), h('button', { class: 'ib', type: 'button', title: 'Exportar .json', onclick: exportarJSON }, ico('baixar', 14))),
-    grade));
   // Configurações da Tela
   campoW = num('Largura', S, 'width', { un: UN(), passo: passoUn(), min: 0.1, aoMudar: (v, a) => ajustaTela('width', v, a) });
   campoH = num('Altura', S, 'height', { un: UN(), passo: passoUn(), min: 0.1, aoMudar: (v, a) => ajustaTela('height', v, a) });
@@ -364,7 +361,10 @@ function montarEsq() {
     cont.push(selecao('Método de Determinação', S, 'boundaryMethod', [['center', 'Ponto Central'], ['strict', 'Área Completa'], ['clip', 'Recorte de Contorno']]));
     cont.push(g2(S.shape !== 'custom' ? num('Escala', S, 'scale', { passo: 0.01, min: 0.01 }) : null, num('Deslocamento', S, 'offset', { un: UN(), passo: passoUn(), min: 0 })));
     if (S.shape === 'rounded_rectangle') cont.push(g2(num('Raio do Canto', S, 'boundaryCornerRadius', { un: UN(), passo: passoUn(), min: 0 }), num('Rotação', S, 'boundaryRotation', { un: '°', passo: 1 })));
-    if (S.shape === 'custom') cont.push(soltarSVG(S.customBoundaryShape.length ? 'Trocar o contorno (ajusta a 90% da tela)' : 'Arraste o contorno da peça (ajusta a 90% da tela)', (t) => { S.customBoundaryShape = camadasDeSVG(t, { lado: 0.9 * Math.min(S.width, S.height) }); mudou(true); }));
+    if (S.shape === 'custom') {
+      const usar = (t) => { S.customBoundaryShape = camadasDeSVG(t, { lado: 0.9 * Math.min(S.width, S.height) }); mudou(true); };
+      cont.push(gradeLogos(usar), soltarSVG(S.customBoundaryShape.length ? 'Trocar o contorno (ajusta a 90% da tela)' : 'Arraste o contorno da peça (ajusta a 90% da tela)', (t) => { LOGOS.adicionar('Contorno', t); usar(t); }));
+    }
   } else if (!fluxo()) cont.push(selecao('Furos na borda da tela', S, 'canvasEdgeMethod', [['clip', 'Recortar na borda'], ['strict', 'Só os inteiros'], ['center', 'Pelo centro']]));
   el.append(card('contorno', 'Contorno', 'contorno', ...cont));
   // Imagem de fundo
@@ -407,17 +407,20 @@ function carregarImagem(src, manter = false) {
 // ---------------------------------------------------------------- painel direito
 function montarDir() {
   const el = $('#dir'), rolagem = el.scrollTop; el.replaceChildren();
+  if (S.pattern === 'faixas') { el.append(painelPadrao(), ...painelFaixas(), card('ponto', 'Cores', 'estilo', g2(rotuloCor(), rotuloFundo()), faixaCores({ aoUsar: (c) => { if (!usarNoCampo(c)) { S.color = c; mudou(true); } } }))); el.scrollTop = rolagem; return; }
   el.append(painelGradiente());
   if (!celulas() && !fluxo()) el.append(painelPonto());
-  else el.append(card('ponto', 'Estilo', 'estilo', rotuloCor()));
+  else el.append(card('ponto', 'Estilo', 'estilo', rotuloCor(), g2(rotuloFundo()), faixaCores({ aoUsar: (c) => { if (!usarNoCampo(c)) { S.color = c; mudou(true); } } })));
   el.append(painelPadrao());
   el.scrollTop = rolagem;
 }
 function rotuloCor() { return h('div', { class: 'f' }, h('div', { class: 'rot', style: { cursor: 'default' } }, h('span', {}, 'Cor')), corCampo()); }
-function corCampo() {
-  const c = h('input', { type: 'color', value: S.color }), t = h('input', { class: 'hex', value: S.color.toUpperCase(), spellcheck: 'false' }), am = h('span', { class: 'amostra', style: { background: S.color } });
-  c.oninput = () => { S.color = c.value; t.value = c.value.toUpperCase(); am.style.background = c.value; mudou(); };
-  t.onchange = () => { let v = t.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) { S.color = v.toLowerCase(); c.value = S.color; am.style.background = v; mudou(); } else t.value = S.color.toUpperCase(); };
+function rotuloFundo() { return h('div', { class: 'f' }, h('div', { class: 'rot', style: { cursor: 'default' } }, h('span', {}, 'Fundo')), corCampo('fundo', '#262626')); }
+function corCampo(k = 'color', pad = '#f7c53b') {
+  const val = () => S[k] || pad;
+  const c = h('input', { type: 'color', value: val() }), t = h('input', { class: 'hex', value: val().toUpperCase(), spellcheck: 'false' }), am = h('span', { class: 'amostra', style: { background: val() } });
+  c.oninput = () => { S[k] = c.value; t.value = c.value.toUpperCase(); am.style.background = c.value; mudou(); };
+  t.onchange = () => { let v = t.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) { S[k] = v.toLowerCase(); c.value = S[k]; am.style.background = v; mudou(); } else t.value = val().toUpperCase(); };
   return h('label', { class: 'cor' }, c, am, t);
 }
 const infDe = (c, A = ABAS[aba]) => (S[A.uniInf] ? S[A.inf] : c.influence ?? S[A.inf]);
@@ -515,6 +518,7 @@ function painelPonto() {
       nota(S.customShape.length ? Mo.expande(S.customShape).length + ' camada(s). Formas brancas do SVG viram recortes.' : 'Sem forma: escolha uma pronta ou envie um SVG.'));
   }
   f.push(g2(num('Rotação', S, 'pointRotation', { un: '°', passo: 1 }), rotuloCor()));
+  f.push(g2(rotuloFundo()), faixaCores({ aoUsar: (c) => { if (!usarNoCampo(c)) { S.color = c; mudou(true); } } }));
   return card('ponto', 'Estilo de Ponto', 'estilo', ...f);
 }
 
@@ -556,6 +560,29 @@ function painelPadrao() {
   return card('padrao', 'Modo de Padrão', 'modo', ...f);
 }
 
+const PECAS_FX = [
+  ['faixa', 'Faixa', 'M-.45-1H.15L.45 1H-.15Z'], ['arredondada', 'Cápsula', 'M-.35-1H.35A.35.35 0 0 1 .7-.65V.65A.35.35 0 0 1 .35 1H-.35A.35.35 0 0 1-.7.65V-.65A.35.35 0 0 1-.35-1Z'],
+  ['elipse', 'Elipse', 'M0-1A.6 1 0 1 1 0 1A.6 1 0 1 1 0-1Z'], ['losango', 'Losango', 'M0-1L.7 0L0 1L-.7 0Z'],
+  ['triangulo', 'Triângulo', 'M-.8.8H.8L0-.9Z'], ['chevron', 'Chevron', 'M-1-.1L0-.9L1-.1V.6L0-.2L-1 .6Z'],
+];
+function painelFaixas() {
+  const U = UN(), pu = passoUn();
+  return [
+    card('faixas', 'Peça', 'modo',
+      h('div', { class: 'pecas-fx' }, ...PECAS_FX.map(([k, n, d]) => h('button', { type: 'button', class: (S.faixaPeca || 'faixa') === k ? 'on' : '', title: n, onclick: () => { S.faixaPeca = k; mudou(true); } },
+        Object.assign(h('span', { class: 'ic' }), { innerHTML: '<svg viewBox="-1.2 -1.2 2.4 2.4" width="22" height="22"><path d="' + d + '" fill="currentColor"/></svg>' }), h('small', {}, n)))),
+      g2(num('Largura da peça', S, 'faixaLargura', { un: U, passo: pu, min: 1 }), num('Altura da fileira', S, 'faixaPasso', { un: U, passo: pu, min: 1 })),
+      deslize('Espessura', S, 'faixaEsp', 0, 1, 0.01), deslize('Inclinação', S, 'faixaInc', -60, 60, 1, { un: '°' }),
+      deslize('Desencontro entre fileiras', S, 'faixaDesl', 0, 1, 0.05),
+      av('Ajuste fino', deslize('Comprimento', S, 'faixaComp', 0.1, 1.2, 0.01), num('Rotação', S, 'angle', { un: '°', passo: 1 }))),
+    card('faixas-campo', 'Variação', 'gradiente',
+      nota('Um degradê cruza a chapa: de um lado as peças ficam finas e deitadas, do outro grossas e em pé.'),
+      deslize('Direção', S, 'faixaCampoAng', 0, 360, 1, { un: '°' }),
+      deslize('Varia a espessura', S, 'faixaVarEsp', -1.5, 1.5, 0.01), deslize('Varia a inclinação', S, 'faixaVarInc', -80, 80, 1, { un: '°' }),
+      av('Ajuste fino', deslize('Suavidade', S, 'faixaCampoAlc', 0.2, 3, 0.05), deslize('Posição', S, 'faixaCampoPos', -1.5, 1.5, 0.01))),
+  ];
+}
+
 function painelRegra() {
   const r = S.aiRule, f = [];
   const ex = h('div', { class: 'formas' });
@@ -587,6 +614,7 @@ function barra() {
   const ib = (id, n, t, on, fn, tecla) => h('button', { type: 'button', class: 'ib' + (on ? ' on' : ''), id, title: t, onclick: fn }, ico(n, 16), tecla ? h('span', { class: 'tec' }, tecla) : null);
   b.append(ib('bRestaurar', 'restaurar', 'Restaurar padrões', false, restaurar), ib('bAleatorio', 'dado', 'Aleatorizar', false, aleatorizar),
     h('span', { class: 'vsep' }),
+    ib('bMover', 'mover', 'Selecionar e mover (V) · sai das ferramentas de desenho', !ferr, () => escolherFerr(null), 'V'),
     ib('bRegua', 'regua', 'Régua (R) · Shift trava 45°', ferr === 'regua', () => escolherFerr(ferr === 'regua' ? null : 'regua'), 'R'),
     ib('bZoom', 'ajustar', 'Ajustar à janela (Z) · ' + Math.round(vista.z * 100) + '%', false, () => { vista = { z: 1, x: 0, y: 0 }; desenhar(); barra(); }, 'Z'),
     ib('bVer', 'olho', S?.showControls === false ? 'Mostrar controles' : 'Esconder controles', S?.showControls !== false, () => { S.showControls = S.showControls === false; barra(); desenhar(); }),
@@ -610,12 +638,15 @@ function dica() {
     else if (ferr === 'regua') t = 'Arraste para medir · Shift trava 45°';
     else if (sel != null) { const c = lista()[sel]; t = c?.type === 'point' ? 'Arraste o ponto para mover · arraste a borda do círculo para mudar o alcance' : 'Arraste a borda da faixa para mudar o alcance · botão direito na linha adiciona vértice'; }
   }
-  el.textContent = t;
+  el.replaceChildren();
+  if (!t) return;
+  el.append(h('span', {}, t));
+  if (ferr) el.append(h('button', { type: 'button', class: 'sair', onclick: () => { rascunho = null; escolherFerr(null); } }, 'Parar de desenhar', h('kbd', {}, 'Esc')));
 }
 
 // ---------------------------------------------------------------- canvas
 const area = $('#area'), cv = $('#cena'), ctx = cv.getContext('2d');
-const ov = document.createElement('canvas'), octx = ov.getContext('2d');
+const ov = document.createElement('canvas'), octx = ov.getContext('2d'); ov.className = 'vz-ov'; // alças e guias (some no Apresentar)
 let dpr = 1, CW = 0, CH = 0;
 function dimensionar() { const r = area.getBoundingClientRect(); dpr = window.devicePixelRatio || 1; CW = r.width; CH = r.height; cv.width = ov.width = Math.round(CW * dpr); cv.height = ov.height = Math.round(CH * dpr); cv.style.width = CW + 'px'; cv.style.height = CH + 'px'; desenhar(); }
 new ResizeObserver(dimensionar).observe(area);
@@ -673,10 +704,11 @@ function desenhar() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
   ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * cX(), dpr * cY());
   // chapa
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 24 * dpr; ctx.shadowOffsetY = 8 * dpr; ctx.fillStyle = '#262626'; ctx.fillRect(-W / 2, -H / 2, W, H); ctx.restore();
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 24 * dpr; ctx.shadowOffsetY = 8 * dpr; ctx.fillStyle = S.fundo || '#262626'; ctx.fillRect(-W / 2, -H / 2, W, H); ctx.restore();
   if (IMG) { const nw = IMG.w * S.imgScale, nh = IMG.h * S.imgScale; ctx.save(); ctx.beginPath(); ctx.rect(-W / 2, -H / 2, W, H); ctx.clip(); ctx.globalAlpha = S.imgAlpha; ctx.drawImage(IMG.el, S.imgOffX - nw / 2, S.imgOffY - nh / 2, nw, nh); ctx.restore(); }
   if (S.shape !== 'none') { ctx.save(); ctx.beginPath(); ctx.rect(-W / 2, -H / 2, W, H); Dz.caminhoContorno(ctx, S); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fill('evenodd'); ctx.restore(); }
   try { Dz.desenhaPadrao(ctx, S, res); } catch (e) { console.error(e); }
+  if (document.body.classList.contains('k-apresentando')) return; // Apresentar: só a peça, sem guias nem alças
   if (S.shape !== 'none') { ctx.save(); ctx.beginPath(); Dz.caminhoContorno(ctx, S); ctx.setLineDash([5 / k, 4 / k]); ctx.lineWidth = 1 / k; ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.stroke(); ctx.restore(); }
   ctx.save(); ctx.setLineDash([4 / k, 4 / k]); ctx.lineWidth = 1 / k; ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.strokeRect(-W / 2, -H / 2, W, H); ctx.restore();
   // controles
@@ -896,7 +928,9 @@ cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('wheel', (e) => {
   e.preventDefault(); if (!S || fixo) return;
   const { X, Y } = pos(e), p = mundo(X, Y), f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018));
-  vista.z = Math.max(0.1, Math.min(40, vista.z * f));
+  // a chapa nunca fica menor que a área (igual ao Compasso): o zoom só aproxima; no mínimo volta ao enquadramento
+  vista.z = Math.max(1, Math.min(40, vista.z * f));
+  if (vista.z <= 1.001) { vista = { z: 1, x: 0, y: 0 }; desenhar(); barra(); return; }
   const q = tela(p.x, p.z); vista.x += X - q.X; vista.y += Y - q.Y; desenhar(); barra();
 }, { passive: false });
 
@@ -932,10 +966,10 @@ function carregarEstado(e, { ajustar = false } = {}) {
 function aplicarPreset(p, ajustar = false) { carregarEstado(p.estado, { ajustar }); aviso('Preset “' + p.nome + '” carregado.'); }
 
 // miniaturas: geradas num worker próprio (a página nunca trava esperando um preset pesado) e guardadas para as próximas aberturas
-const wMini = new Worker('motor.js?v=11'), esperaMini = new Map(), cacheMini = new WeakMap(); let idMini = 0;
+const wMini = new Worker('motor.js?v=13'), esperaMini = new Map(), cacheMini = new WeakMap(); let idMini = 0;
 function pintaMini(c, s, r) {
-  const x = c.getContext('2d'), k = Math.min(c.width / s.width, c.height / s.height);
-  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#262626'; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, k, c.width / 2, c.height / 2);
+  const x = c.getContext('2d'), k = Math.max(c.width / s.width, c.height / s.height);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = s.fundo || '#262626'; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, k, c.width / 2, c.height / 2);
   try { Dz.desenhaPadrao(x, s, r); } catch (e) { console.warn('miniatura', e); } x.setTransform(1, 0, 0, 1, 0, 0);
 }
 wMini.onmessage = (e) => {
@@ -954,6 +988,61 @@ function miniatura(estado, lado = 120) {
 }
 function cartao(p, aoClicar, extra) {
   return h('button', { type: 'button', class: 'cartao', title: p.nome, onclick: aoClicar }, h('span', { class: 'mini' }, miniatura(p.estado)), h('span', { class: 'cartao-nome' }, p.nome), extra ? h('small', {}, extra) : null);
+}
+
+const FAIXA = (nome, fundo, color, o = {}) => ({ nome, estado: { pattern: 'faixas', width: 800, height: 1000, shape: 'none', canvasEdgeMethod: 'clip', angle: 0, color, fundo,
+  controlElements: [], spacingControlElements: [], angleControlElements: [], morphControls: [], sizeNoise: 0, spacingNoise: 0, angleNoise: 0,
+  faixaLargura: 100, faixaPasso: 98, faixaEsp: 0.5, faixaComp: 1, faixaInc: 20, faixaDesl: 0.25, faixaCampoAng: 35, faixaCampoAlc: 1.1, faixaCampoPos: 0, faixaVarEsp: -0.82, faixaVarInc: -34, faixaPeca: 'faixa', ...o } });
+const MODELOS = [
+  FAIXA('Diagonal', '#095650', '#ff8337'),
+  FAIXA('Diagonal clara', '#feffff', '#095650'),
+  FAIXA('Diagonal invertida', '#ff8337', '#095650'),
+  FAIXA('Rampa fina', '#0c1f1d', '#ff8337', { faixaLargura: 60, faixaPasso: 60, faixaVarEsp: -0.9, faixaVarInc: -40, faixaCampoAng: 120 }),
+  FAIXA('Losangos', '#0c1f1d', '#ff8337', { faixaPeca: 'losango', faixaLargura: 70, faixaPasso: 90, faixaInc: 0, faixaVarInc: 0, faixaDesl: 0.5, faixaEsp: 0.55, faixaVarEsp: -0.9, faixaCampoAng: 60 }),
+  FAIXA('Cápsulas', '#feffff', '#095650', { faixaPeca: 'arredondada', faixaLargura: 80, faixaPasso: 110, faixaComp: 0.82, faixaInc: 18, faixaVarInc: -36, faixaVarEsp: -0.75 }),
+  FAIXA('Triângulos', '#f3eee4', '#095650', { faixaPeca: 'triangulo', faixaLargura: 60, faixaPasso: 100, faixaInc: 0, faixaVarInc: 0, faixaDesl: 0, faixaEsp: 0.6, faixaVarEsp: 1, faixaCampoAng: 90 }),
+  FAIXA('Chevrons', '#095650', '#ff8337', { faixaPeca: 'chevron', faixaLargura: 110, faixaPasso: 70, faixaInc: 0, faixaVarInc: 0, faixaDesl: 0, faixaEsp: 0.5, faixaVarEsp: -0.85, faixaCampoAng: 0 }),
+  FAIXA('Pontos', '#ff8337', '#0c1f1d', { faixaPeca: 'elipse', faixaLargura: 52, faixaPasso: 52, faixaComp: 0.9, faixaInc: 0, faixaVarInc: 0, faixaDesl: 0.5, faixaEsp: 0.5, faixaVarEsp: -0.95, faixaCampoAng: 45 }),
+  FAIXA('Escamas', '#0c1f1d', '#feffff', { faixaPeca: 'elipse', faixaLargura: 90, faixaPasso: 120, faixaComp: 1, faixaInc: 25, faixaVarInc: -50, faixaDesl: 0.5, faixaEsp: 0.7, faixaVarEsp: -0.6, faixaCampoAng: 120 }),
+  FAIXA('Leque', '#095650', '#feffff', { faixaLargura: 80, faixaPasso: 125, faixaInc: -10, faixaVarInc: 60, faixaVarEsp: -0.6, faixaCampoAng: 0, faixaDesl: 0 }),
+];
+// modelos no topo, como no Chanfro: tudo numa janela só, com filtro por tipo
+function abrirModelos(cat = 'Todos') {
+  const fechar = () => modal.remove();
+  const tipo = (e) => { const c = comPadroes(e); if (c.pattern === 'faixas') return 'Faixas'; if (c.pattern === 'flow_lines') return 'Linhas'; if (c.pattern === 'voronoi') return 'Fissuras'; if (c.pattern === 'ai_custom') return 'Regras';
+    if (c.sizeImageEnabled) return 'Meio-tom'; if (c.pattern === 'free_canvas' || c.pointShape === 'custom') return 'Formas'; return 'Geométricos'; };
+  const nomeTipo = (e) => PADROES.find((q) => q[0] === comPadroes(e).pattern)?.[1] || 'Design';
+  const itens = [...MODELOS.map((p) => ({ ...p, tipo: 'Faixas' })),
+    ...DADOS.repositorio.map((p) => ({ ...p, tipo: tipo(p.estado) })),
+    ...(DADOS.recriados || []).map((p) => ({ ...p, tipo: tipo(p.estado) })),
+    ...DADOS.oficiais.map((p) => ({ ...p, tipo: tipo(p.estado) })),
+    ...DADOS.comunidade.map((p) => ({ nome: nomeTipo(p.estado) + ' de ' + p.autor, estado: p.estado, tipo: tipo(p.estado) }))];
+  const ORDEM = ['Faixas', 'Geométricos', 'Formas', 'Linhas', 'Fissuras', 'Meio-tom', 'Regras'];
+  const tipos = ['Todos', ...[...new Set(itens.map((p) => p.tipo))].sort((a, b) => (ORDEM.indexOf(a) + 1 || 99) - (ORDEM.indexOf(b) + 1 || 99)), 'Meus designs'];
+  const salvos = mem.get('repo', []);
+  const filtros = h('div', { class: 'chips' }), grade = h('div', { class: 'mk-grade' });
+  const pinta = () => {
+    filtros.replaceChildren(...tipos.map((t) => h('button', { type: 'button', class: 'chip' + (t === cat ? ' on' : ''), onclick: () => { cat = t; pinta(); } }, t)));
+    grade.replaceChildren();
+    if (cat === 'Meus designs') {
+      for (const q of salvos) grade.append(h('div', { class: 'salvo' }, cartao({ nome: q.nome, estado: q.estado }, () => { carregarEstado(q.estado); aviso('“' + q.nome + '” aberto.'); fechar(); }),
+        h('button', { type: 'button', class: 'x', title: 'Excluir', onclick: () => { if (!confirm('Excluir “' + q.nome + '”?')) return; mem.set('repo', mem.get('repo', []).filter((z) => z.id !== q.id)); fechar(); abrirModelos('Meus designs'); } }, '×')));
+      grade.append(h('button', { type: 'button', class: 'mais-tile', title: 'Salvar o design atual', onclick: () => {
+        const n = prompt('Nome do design', 'Design ' + (salvos.length + 1)); if (n == null) return;
+        const r = mem.get('repo', []); r.push({ id: uid(), nome: n.trim() || 'Design ' + (salvos.length + 1), estado: clone(S), data: Date.now() }); mem.set('repo', r); aviso('Salvo neste navegador.'); fechar(); abrirModelos('Meus designs');
+      } }, ico('mais', 18), h('span', {}, 'Salvar o atual')));
+      return;
+    }
+    for (const p of itens.filter((q) => cat === 'Todos' || q.tipo === cat)) grade.append(cartao(p, () => { aplicarPreset(p); fechar(); }, cat === 'Todos' ? p.tipo : null));
+  };
+  const modal = h('div', { class: 'modal', onclick: (e) => { if (e.target === modal) fechar(); } },
+    h('div', { class: 'folha larga modelos-vz' }, h('h2', {}, 'Modelos', h('button', { type: 'button', onclick: fechar, 'aria-label': 'Fechar' }, '✕')),
+      filtros,
+      h('div', { class: 'mod-corpo' }, grade,
+        h('div', { class: 'mod-rodape' },
+          h('button', { class: 'k-pilula', type: 'button', onclick: importarJSON }, 'Importar .json'),
+          h('button', { class: 'k-pilula', type: 'button', onclick: exportarJSON }, 'Exportar .json')))));
+  document.body.append(modal); pinta();
 }
 
 function abrirMarketplace() {
@@ -1012,7 +1101,7 @@ function restaurar() { if (!confirm('Restaurar todos os parâmetros para o padr�
 
 // ---------------------------------------------------------------- JSON
 function estadoExportavel() { const e = clone(S); e.bgImageSrc = IMG ? IMG.src : null; return e; }
-function exportarJSON() { baixar(new Blob([JSON.stringify(estadoExportavel(), null, 1)], { type: 'application/json' }), 'vazado-' + S.pattern + '.json'); }
+function exportarJSON() { baixar(new Blob([JSON.stringify(estadoExportavel(), null, 1)], { type: 'application/json' }), 'padrao-' + S.pattern + '.json'); }
 function importarJSON() {
   const inp = h('input', { type: 'file', accept: '.json,application/json' });
   inp.onchange = async () => { try { const e = JSON.parse(await inp.files[0].text()); carregarEstado(e.state || e.estado || e); aviso('Design importado.'); } catch (err) { aviso('JSON inválido: ' + err.message); } };
@@ -1055,13 +1144,13 @@ function tamPNG() {
   return { k, w: Math.round(S.width * k), h: Math.round(S.height * k) };
 }
 async function exportar(f) {
-  const s = clone(S); s.bgImageSrc = IMG ? 'imagem' : null; const r = res, nome = 'vazado-' + s.pattern;
+  const s = clone(S); s.bgImageSrc = IMG ? 'imagem' : null; const r = res, nome = 'padrao-' + s.pattern;
   if (f === 'json') return exportarJSON();
   if (f === 'svg') return baixar(new Blob([Dz.svg(s, r)], { type: 'image/svg+xml' }), nome + '.svg');
   if (f === 'dxf') return baixar(new Blob([Dz.dxf(s, r)], { type: 'application/dxf' }), nome + '.dxf');
   if (f === 'png') {
     const { k } = tamPNG(), c = document.createElement('canvas'); c.width = Math.round(s.width * k); c.height = Math.round(s.height * k);
-    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, k, c.width / 2, c.height / 2); Dz.desenhaPadrao(x, s, r);
+    const x = c.getContext('2d'); x.fillStyle = s.fundo || '#fff'; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, k, c.width / 2, c.height / 2); Dz.desenhaPadrao(x, s, r);
     return new Promise((ok) => c.toBlob((b) => { baixar(b, nome + '.png'); ok(); }, 'image/png'));
   }
   const partes = [];
@@ -1079,6 +1168,7 @@ async function exportar(f) {
 // ---------------------------------------------------------------- topo
 function topo() {
   $('#bExportar').onclick = abrirExportar;
+  $('#bModelos').onclick = () => abrirModelos();
   $('#bAjuda').onclick = () => {
     const fechar = () => m.remove();
     const m = h('div', { class: 'modal', onclick: (e) => { if (e.target === m) fechar(); } }, h('div', { class: 'folha' }, h('h2', {}, 'Como usar', h('button', { type: 'button', onclick: fechar }, '✕')),
@@ -1097,7 +1187,7 @@ function topo() {
   try { DADOS = await carregarDados(); } catch (e) { aviso('Não carreguei os presets: ' + e.message); DADOS = { padroes: {}, repositorio: [], comunidade: [], oficiais: [], recriados: [] }; }
   D = sanear(clone(DADOS.padroes)); D.unidade = 'px'; D.canvasEdgeMethod = 'clip';
   const r = mem.get('rascunho', null);
-  S = r ? sanear(Object.assign(clone(D), r)) : clone(D);
+  S = r ? sanear(Object.assign(clone(D), r)) : comPadroes(MODELOS[0].estado);
   const src = mem.get('imagem', null);
   ultimo = foto();
   topo(); dimensionar(); tudo();

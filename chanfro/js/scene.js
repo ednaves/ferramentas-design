@@ -72,13 +72,48 @@ export const LUZES = {
     luzes: [{ cor: '#ff8a3d', int: 3.8, pos: [6, 1.6, 3], sombra: true }, { cor: '#7a5cff', int: 1.1, pos: [-5, 2, 2] }, { cor: '#ff5c8a', int: 2, pos: [-2, 3, -5] }] },
 };
 
+// Vistas prontas (as 9 primeiras têm tecla 1–9). z < 1 aproxima (Detalhe).
 export const VISTAS = {
-  frente: { nome: 'Frente', az: 0, el: 0 },
+  frente: { nome: 'De frente', az: 0, el: 0 },
+  acima: { nome: 'Pouco acima', az: 0, el: 22 },
+  topo: { nome: 'De cima', az: 0, el: 88 },
+  esquerda: { nome: 'Da esquerda', az: -38, el: 8 },
+  direita: { nome: 'Da direita', az: 38, el: 8 },
+  baixo: { nome: 'De baixo', az: 0, el: -60 },
+  iso: { nome: 'Isométrica', az: 45, el: 35 },
+  lateral: { nome: 'De lado', az: 90, el: 0 },
+  detalhe: { nome: 'Detalhe', az: 24, el: 10, z: 0.55 },
   34: { nome: '3/4', az: 35, el: 16 },
-  lateral: { nome: 'Lateral', az: 90, el: 0 },
-  topo: { nome: 'Topo', az: 0, el: 88 },
-  baixo: { nome: 'Baixo', az: 0, el: -88 },
 };
+
+// Desfoque de lente como numa câmera de verdade (mesma ideia do Metal 3D do Rafael):
+// parado/exportando = a cena é fotografada várias vezes com a câmera andando dentro do disco da lente,
+// sempre mirando o mesmo plano de foco, e as fotos são somadas; mexendo = um passe rápido pela profundidade
+// com o MESMO tamanho de borrão (círculo de confusão de lente fina), para a prévia não pular.
+const halton = (i, b) => { let f = 1, r = 0; for (let s = i; s > 0; s = Math.floor(s / b)) { f /= b; r += f * (s % b); } return r; };
+const discoLente = (i) => { const r = Math.sqrt(halton(i + 1, 5)), a = 2 * Math.PI * halton(i + 1, 7); return [r * Math.cos(a), r * Math.sin(a)]; };
+const QUAD_VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const SOMA_FRAG = 'uniform sampler2D tCor; uniform float uPeso; varying vec2 vUv; void main() { gl_FragColor = texture2D(tCor, vUv) * uPeso; }';
+const SAIDA_FRAG = `uniform sampler2D tCor; varying vec2 vUv;
+void main() { gl_FragColor = texture2D(tCor, vUv); }`;
+const RAPIDO_FRAG = `
+uniform sampler2D tCor; uniform sampler2D tProf; uniform vec2 uRes; uniform float uNear, uFar, uInvF, uRaio, uMax;
+varying vec2 vUv;
+float linear(float d) { float z = d * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
+float coc(vec2 uv) { return min(uMax, uRaio * abs(uInvF - 1.0 / linear(texture2D(tProf, uv).x))); }
+void main() {
+  float c0 = coc(vUv);
+  vec4 soma = texture2D(tCor, vUv); float peso = 1.0;
+  if (c0 > 0.6) {
+    for (int i = 1; i < 64; i++) {
+      float r = sqrt(float(i) / 64.0) * c0, a = float(i) * 2.39996;
+      vec2 uv = vUv + vec2(cos(a), sin(a)) * r / uRes;
+      float ci = coc(uv), w = clamp(ci - r + 1.0, 0.0, 1.0);   // só entra quem também está borrado até aqui
+      soma += texture2D(tCor, uv) * w; peso += w;
+    }
+  }
+  gl_FragColor = soma / peso;
+}`;
 
 const RAIO_ENQUADRE = 2.05;
 
@@ -395,7 +430,7 @@ export class Estudio {
   posicaoVista(nome, dist) {
     const vista = VISTAS[nome] || VISTAS['34'];
     const az = THREE.MathUtils.degToRad(vista.az), el = THREE.MathUtils.degToRad(vista.el);
-    return new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).multiplyScalar(dist).add(this.alvo);
+    return new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).multiplyScalar(dist * (vista.z || 1)).add(this.alvo);
   }
   definirVista(nome, animar = true) {
     const destino = this.posicaoVista(nome, this.distanciaEnquadre());
@@ -481,10 +516,94 @@ export class Estudio {
     this.preenchimento.scale.set(tp, tp, 1);
   }
 
-  render() {
+  render(amostras = 1) {
     this.prepararQuadro(this.tamanho.w, this.tamanho.h);
     if (this.estilo.id === 'pontilhado') this.renderPixelado(this.tamanho.w, this.tamanho.h, this.camera);
-    else this.renderer.render(this.scene, this.camera);
+    else this.renderCena(this.camera, this.tamanho.w, this.tamanho.h, 1, amostras);
+  }
+
+  // ---------- desfoque de lente. dof: { forca 0–2, foco 0–1 (frente → fundo da peça) }
+  definirDesfoque(dof) { this.dof = dof; }
+  // plano de foco e raio da lente para esta câmera (null = tudo nítido)
+  lente(camera) {
+    const d = this.dof; if (!d || !(d.forca > 0.005)) return null;
+    const caixa = new THREE.Box3().setFromObject(this.mesh); if (caixa.isEmpty()) return null;
+    const esf = caixa.getBoundingSphere(new THREE.Sphere()), R = Math.max(0.05, esf.radius);
+    const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+    const [perto, longe] = this.faixaFoco(camera, caixa, dir);
+    const F = Math.max(camera.near * 2, perto + Math.min(1, Math.max(0, d.foco ?? 0.5)) * (longe - perto));
+    // abertura normalizada: na borda de trás da peça o borrão tem forca × 3,5% da altura do quadro, em qualquer zoom
+    const O = 1 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), dif = Math.max(1e-4, 1 / F - 1 / (F + R));
+    return { F, a: d.forca * 0.035 / (O * 0.5 * dif) };
+  }
+  // profundidade da frente e do fundo da peça vistos desta câmera (o "Distância do foco" vai de um ao outro)
+  faixaFoco(camera, caixa = new THREE.Box3().setFromObject(this.mesh), dir = camera.getWorldDirection(new THREE.Vector3())) {
+    let a = Infinity, b = -Infinity; const p = new THREE.Vector3();
+    for (let i = 0; i < 8; i++) {
+      p.set(i & 1 ? caixa.max.x : caixa.min.x, i & 2 ? caixa.max.y : caixa.min.y, i & 4 ? caixa.max.z : caixa.min.z);
+      const d = p.sub(camera.position).dot(dir); a = Math.min(a, d); b = Math.max(b, d);
+    }
+    const m = (a + b) / 2, meia = Math.max((b - a) / 2, caixa.getSize(p).length() * 0.06);
+    return [m - meia, m + meia];
+  }
+  renderCena(camera, w, h, escala = 1, amostras = 1) {
+    const r = this.renderer, L = this.lente(camera);
+    if (!L) { r.render(this.scene, camera); return; }
+    if (!this.rtLente) {
+      this.rtLente = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+      this.rtLente.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
+      // cada foto sai já com tom e cor finais, idêntica ao render normal na tela (o three trata como a tela)
+      this.rtLente.isXRRenderTarget = true; this.rtLente.texture.colorSpace = THREE.SRGBColorSpace;
+      this.rtSoma = new THREE.WebGLRenderTarget(1, 1, { type: THREE.FloatType, depthBuffer: false });
+      const quad = (mat) => { const c = new THREE.Scene(); c.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat)); return c; };
+      this.matSoma = new THREE.ShaderMaterial({ vertexShader: QUAD_VERT, fragmentShader: SOMA_FRAG, depthTest: false, depthWrite: false, toneMapped: false, transparent: true,
+        blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+        blendEquationAlpha: THREE.AddEquation, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
+        uniforms: { tCor: { value: null }, uPeso: { value: 1 } } });
+      this.matSaida = new THREE.ShaderMaterial({ vertexShader: QUAD_VERT, fragmentShader: SAIDA_FRAG, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { tCor: { value: null } } });
+      this.matRapido = new THREE.ShaderMaterial({ vertexShader: QUAD_VERT, fragmentShader: RAPIDO_FRAG, depthTest: false, depthWrite: false, toneMapped: false,
+        uniforms: { tCor: { value: null }, tProf: { value: null }, uRes: { value: new THREE.Vector2() }, uNear: { value: 0 }, uFar: { value: 1 }, uInvF: { value: 1 }, uRaio: { value: 0 }, uMax: { value: 0 } } });
+      this.cenaSoma = quad(this.matSoma); this.cenaSaida = quad(this.matSaida); this.cenaRapido = quad(this.matRapido);
+    }
+    this.rtLente.setSize(w, h);
+    const ac = r.autoClear;
+    if (amostras <= 1) { // prévia em movimento
+      r.setRenderTarget(this.rtLente); r.clear(); r.render(this.scene, camera); r.setRenderTarget(null);
+      const u = this.matRapido.uniforms, P = camera.projectionMatrix.elements;
+      u.tCor.value = this.rtLente.texture; u.tProf.value = this.rtLente.depthTexture; u.uRes.value.set(w, h);
+      u.uNear.value = camera.near; u.uFar.value = camera.far; u.uInvF.value = 1 / L.F;
+      u.uRaio.value = P[5] * 0.5 * h * L.a; u.uMax.value = 0.14 * h * escala;
+      r.render(this.cenaRapido, this.camComp);
+      return;
+    }
+    this.rtSoma.setSize(w, h);
+    const P0 = camera.projectionMatrix.clone(), pos = camera.position.clone();
+    camera.updateMatrixWorld();
+    const dirX = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), dirY = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    const cor = new THREE.Color(), alfa = r.getClearAlpha(); r.getClearColor(cor);
+    r.setRenderTarget(this.rtSoma); r.setClearColor(0, 0); r.clear(); r.setClearColor(cor, alfa);
+    const sombra = r.shadowMap.autoUpdate, E = camera.projectionMatrix.elements;
+    try {
+      for (let i = 0; i < amostras; i++) {
+        const [q, s] = discoLente(i).map((v) => v * L.a), jx = halton(i + 1, 2) - 0.5, jy = halton(i + 1, 3) - 0.5;
+        camera.position.copy(pos).addScaledVector(dirX, q).addScaledVector(dirY, s); camera.updateMatrixWorld();
+        camera.projectionMatrix.copy(P0);
+        E[8] += 2 * jx / w - P0.elements[0] * q / L.F;   // desloca o quadro para o plano de foco ficar parado
+        E[9] += 2 * jy / h - P0.elements[5] * s / L.F;
+        camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+        r.autoClear = true; r.setRenderTarget(this.rtLente); r.render(this.scene, camera);
+        r.shadowMap.autoUpdate = false;
+        this.matSoma.uniforms.tCor.value = this.rtLente.texture; this.matSoma.uniforms.uPeso.value = 1 / amostras;
+        r.autoClear = false; r.setRenderTarget(this.rtSoma); r.render(this.cenaSoma, this.camComp);
+      }
+    } finally {
+      r.shadowMap.autoUpdate = sombra; r.autoClear = ac;
+      camera.position.copy(pos); camera.updateMatrixWorld();
+      camera.projectionMatrix.copy(P0); camera.projectionMatrixInverse.copy(P0).invert();
+    }
+    r.setRenderTarget(null);
+    this.matSaida.uniforms.tCor.value = this.rtSoma.texture;
+    r.render(this.cenaSaida, this.camComp);
   }
 
   // Fundo em resolução cheia + objeto (e reflexo) renderizado em blocos de N px com pontilhado ordenado.
@@ -550,7 +669,7 @@ export class Estudio {
         if (tex) { tex.repeat.set(w / W, h / H); tex.offset.set(x / W, 1 - (y + h) / H); }
         this.prepararQuadro(W, H, x, H - y - h);
         if (this.estilo.id === 'pontilhado') this.renderPixelado(w, h, camera, x, H - y - h);
-        else this.renderer.render(this.scene, camera);
+        else this.renderCena(camera, w, h, Math.min(W, H) / Math.min(w, h), this.lente(camera) ? 64 : 1);
         ctx.drawImage(this.canvas, 0, 0, w, h, x, y, w, h);
       }
     }

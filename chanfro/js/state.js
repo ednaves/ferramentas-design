@@ -26,7 +26,7 @@ export function estadoPadrao() {
     light: { preset: 'f_estudio', envIntensity: 1, exposure: 1, shadow: true, shadowOpacity: 0.32, shadowSoftness: 12,
       envRotation: 0, bgMode: 'nao', bgBlur: 0.35, bgIntensity: 1,
       glow: false, glowColor: '#ffb36b', glowIntensity: 1.6, glowSize: 0.8, glowX: 0, glowY: -0.15, glowFill: 0.3, reflection: 0 },
-    camera: { view: '34', fov: 30 },
+    camera: { view: '34', fov: 30, lente: { forca: 0, foco: 0.5 } },
   };
 }
 

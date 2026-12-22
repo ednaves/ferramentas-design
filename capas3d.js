@@ -229,6 +229,14 @@
       linhas.push(L([[-1.35, 0.25, 0.17], [1.35, 0.25, 0.17]], { fraca: true }));
       return { linhas, pitch: 0.12, yaw: 0.6, escala: 0.95 };
     },
+    // uma lupa com o visto dentro
+    verifica() {
+      const cx = -0.28, cy = 0.28, k = Math.SQRT1_2, linhas = [];
+      for (const z of [-0.12, 0.12]) linhas.push(L(circulo(cx, cy, z, 0.86)), L(circulo(cx, cy, z, 0.7)));
+      linhas.push(...prisma([cx + 0.86 * k, cy - 0.86 * k, 0], [1.18, -1.18, 0], 0.24));
+      linhas.push(L([[cx - 0.34, cy + 0.02, 0], [cx - 0.08, cy - 0.25, 0], [cx + 0.38, cy + 0.27, 0]], { acento: true }));
+      return { linhas, pitch: 0.12, yaw: 0.5, escala: 0.95 };
+    },
   };
 
   /* ---------- desenho ---------- */

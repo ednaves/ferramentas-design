@@ -1,6 +1,8 @@
+import { CORES, faixaCores } from './cores.js';
 // Peças de interface dos estúdios: seções, chips, miniaturas de logo, biblioteca (exemplos + logos salvos) e cores.
 import { h, aviso, lerArquivos, zonaDeSoltar, preencherRange } from './estudio.js';
 import { lerGeo, TelaGfx } from './motor.js';
+import { LOGOS } from './logos.js';
 
 export const guardado = (prefixo) => ({
   get: (k, d) => { try { const v = localStorage.getItem(prefixo + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -44,12 +46,12 @@ export const ligar = (rot, valor, aoMudar) => {
 };
 
 // desenha o logo preenchido num canvas pequeno
-export function miniatura(geo, { fundo = 'transparent', logo = '#111110' } = {}, lado = 120) {
-  const cv = h('canvas', { width: lado, height: lado }), ctx = cv.getContext('2d');
+export function miniatura(geo, { fundo = 'transparent', logo = '#111110' } = {}, lado = 120, alto = lado) {
+  const cv = h('canvas', { width: lado, height: alto }), ctx = cv.getContext('2d');
   if (!geo) return cv;
-  const g = new TelaGfx(ctx, lado, lado, 1), s = Math.min(lado * 0.72 / geo.bw, lado * 0.72 / geo.bh);
-  const ox = lado / 2 - (geo.bx + geo.bw / 2) * s, oy = lado / 2 - (geo.by + geo.bh / 2) * s, T = (p) => [ox + p[0] * s, oy + p[1] * s];
-  if (fundo !== 'transparent') g.begin(fundo); else g.cam(lado / 2, lado / 2, 1);
+  const g = new TelaGfx(ctx, lado, alto, 1), s = Math.min(lado * 0.84 / geo.bw, alto * 0.78 / geo.bh);
+  const ox = lado / 2 - (geo.bx + geo.bw / 2) * s, oy = alto / 2 - (geo.by + geo.bh / 2) * s, T = (p) => [ox + p[0] * s, oy + p[1] * s];
+  if (fundo !== 'transparent') g.begin(fundo); else g.cam(lado / 2, alto / 2, 1);
   for (const sh of geo.shapes) {
     const cmds = sh.subs.map((sp) => ({ start: T(sp.start), closed: sp.closed, segs: sp.segs.map((q) => { const a = T(q.c1), b = T(q.c2), c = T(q.p); return [a[0], a[1], b[0], b[1], c[0], c[1]]; }) }));
     g.fill(cmds, sh.knock ? (fundo === 'transparent' ? '#ffffff' : fundo) : logo, 1, sh.rule);
@@ -57,11 +59,13 @@ export function miniatura(geo, { fundo = 'transparent', logo = '#111110' } = {},
   return cv;
 }
 
-// Biblioteca de logos: exemplos fixos + logos enviados (salvos no navegador)
+// Biblioteca de logos: o logo do Edson + exemplos da ferramenta + logos enviados.
+// Os enviados ficam na biblioteca do hub (comum/logos.js): subiu numa ferramenta, aparece em todas.
 export class Biblioteca {
   constructor({ el, chave, exemplos, aoEscolher, max = 24 }) {
-    this.el = el; this.chave = chave; this.exemplos = exemplos; this.aoEscolher = aoEscolher; this.max = max;
-    this.salvos = guardado('').get(chave, []); this.geos = new Map(); this.atual = null;
+    this.el = el; this.chave = chave; this.exemplos = [...LOGOS.EXEMPLOS.map((e) => ({ ...e })), ...exemplos]; this.aoEscolher = aoEscolher; this.max = max;
+    this.salvos = LOGOS.salvos(); this.geos = new Map(); this.atual = null;
+    LOGOS.ouvir(() => { this.salvos = LOGOS.salvos(); this.desenhar(); });
   }
   async carregar() {
     for (const ex of this.exemplos) if (!ex.svg) { try { ex.svg = await (await fetch(ex.arquivo)).text(); } catch { ex.svg = ''; } }
@@ -72,22 +76,25 @@ export class Biblioteca {
     return this.geos.get(item.id);
   }
   item(id) { return this.todos().find((i) => i.id === id); }
-  escolher(id) { const it = this.item(id) || this.todos()[0]; if (!it) return; this.atual = it.id; this.desenhar(); this.aoEscolher(it, this.geo(it)); }
+  escolher(id) { const it = this.item(id) || this.todos()[0]; if (!it) return; this.atual = it.id; LOGOS.definirAtual(it.id); this.desenhar(); this.aoEscolher(it, this.geo(it)); }
+  // ao abrir: o último logo usado em qualquer ferramenta; senão o da ferramenta; senão o do Edson
+  inicial(daFerramenta) { const a = LOGOS.atual(); return this.item(a) ? a : this.item(daFerramenta) ? daFerramenta : this.todos()[0]?.id; }
   adicionar(nome, svg) {
     let geo; try { geo = lerGeo(svg); } catch (e) { aviso(e.message); return null; }
-    const it = { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nome: nome || 'Logo', svg };
-    this.geos.set(it.id, geo); this.salvos.unshift(it); this.salvos = this.salvos.slice(0, this.max);
-    guardado('').set(this.chave, this.salvos); this.escolher(it.id);
+    const it = LOGOS.adicionar(nome, svg); if (!it) { aviso('Sem espaço para salvar no navegador.'); return null; }
+    this.geos.set(it.id, geo); this.salvos = LOGOS.salvos(); this.escolher(it.id);
     return it;
   }
   remover(id) {
-    this.salvos = this.salvos.filter((s) => s.id !== id); guardado('').set(this.chave, this.salvos);
+    LOGOS.remover(id); this.salvos = LOGOS.salvos();
     if (this.atual === id) this.escolher(this.todos()[0]?.id); else this.desenhar();
   }
   desenhar() {
     this.el.replaceChildren(...this.todos().map((it) => {
-      const b = h('button', { type: 'button', class: 'logo-item' + (it.id === this.atual ? ' on' : ''), title: it.nome, onclick: () => this.escolher(it.id) },
-        miniatura(this.geo(it), { logo: getComputedStyle(document.documentElement).getPropertyValue('--texto').trim() || '#111110', fundo: 'transparent' }, 120), h('span', { class: 'nome' }, it.nome));
+      // logos bem largos (assinaturas) ocupam duas casas para dar para ler
+      const geo = this.geo(it), largo = geo && geo.bw / geo.bh > 2.2;
+      const b = h('button', { type: 'button', class: 'logo-item' + (largo ? ' largo' : '') + (it.id === this.atual ? ' on' : ''), title: it.nome, onclick: () => this.escolher(it.id) },
+        miniatura(geo, { logo: getComputedStyle(document.documentElement).getPropertyValue('--texto').trim() || '#111110', fundo: 'transparent' }, largo ? 240 : 120, 120), h('span', { class: 'nome' }, it.nome));
       if (!it.ex) b.append(h('span', { class: 'x', role: 'button', title: 'Remover da biblioteca', onclick: (e) => { e.stopPropagation(); this.remover(it.id); } }, '✕'));
       return b;
     }));
@@ -121,24 +128,18 @@ export function gradePaletas(paletas, atual, aoEscolher) {
 }
 
 // editor de cores por "vaga" (Fundo, Logo, Traço…) com campo hex e cores da marca
-export function editorCores({ vagas, cores, marca, aoMudar, aoMarca }) {
+export function editorCores({ vagas, cores, aoMudar }) {
+  // as "cores da marca" agora são as do hub (comum/cores.js): as mesmas em todas as ferramentas
   let sel = vagas[0][0];
   const slots = h('div', { class: 'slots' }), cor = h('input', { type: 'color', 'aria-label': 'Cor' }), hex = h('input', { class: 'entrada', maxlength: 7, 'aria-label': 'Código da cor' });
-  const btMarca = h('button', { class: 'btn peq', title: 'Guardar esta cor nas cores da marca', onclick: () => { if (marca.length >= 15) { aviso('Até 15 cores da marca.'); return; } if (!marca.includes(cores[sel])) { marca.push(cores[sel]); aoMarca(); el.atualizar(); } } }, '+ Marca');
-  const sw = h('div', { class: 'amostras' });
+  const btMarca = h('button', { class: 'btn peq', title: 'Guardar esta cor nas cores da marca (valem em todas as ferramentas)', onclick: () => { if (!CORES.adicionar(cores[sel])) aviso('Até ' + CORES.MAX + ' cores da marca.'); } }, '+ Marca');
   const desenharSlots = () => slots.replaceChildren(...vagas.map(([k, rot]) => h('button', { type: 'button', class: 'slot' + (k === sel ? ' on' : ''), onclick: () => { sel = k; sincronizar(); } }, h('i', { style: { background: cores[k] } }), rot)));
-  const desenharMarca = () => {
-    sw.replaceChildren(...marca.map((c, i) => h('button', { type: 'button', class: 'amostra', style: { background: c }, title: c + ' · clique para usar, botão direito remove', onclick: () => definir(c),
-      oncontextmenu: (e) => { e.preventDefault(); marca.splice(i, 1); aoMarca(); el.atualizar(); } })));
-  };
   const definir = (c) => { if (!/^#[0-9a-f]{6}$/i.test(c)) return; cores[sel] = c.toLowerCase(); sincronizar(); aoMudar(sel); };
   const sincronizar = () => { cor.value = cores[sel]; hex.value = cores[sel].toUpperCase(); desenharSlots(); };
   cor.addEventListener('input', () => definir(cor.value));
   hex.addEventListener('change', () => { let v = hex.value.trim(); if (!v.startsWith('#')) v = '#' + v; definir(v); });
-  sincronizar(); desenharMarca();
-  const el = h('div', { class: 'campo' }, slots, h('div', { class: 'editor-cor' }, cor, hex, btMarca),
-    h('label', {}, 'cores da marca', h('output', {}, '')), sw);
-  el.atualizar = () => { sincronizar(); desenharMarca(); el.querySelector('output').textContent = `${marca.length} / 15`; };
-  el.atualizar();
+  sincronizar();
+  const el = h('div', { class: 'campo' }, slots, h('div', { class: 'editor-cor' }, cor, hex, btMarca), faixaCores({ aoUsar: (c) => { definir(c); return true; }, atual: () => cores[sel] }));
+  el.atualizar = () => sincronizar();
   return el;
 }

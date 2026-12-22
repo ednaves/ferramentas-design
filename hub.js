@@ -18,33 +18,30 @@
  */
 (function () {
   const FERRAMENTAS = [
-    { id: 'grafo', nome: 'Grafo', tag: '2D', tipo: 'Grafismos', cor: '#ff8a1f', url: '/grafo/', capa: { tipo: 'imagem', src: '/hub-img/grafo-textura.jpg', alt: 'Textura topográfica laranja gerada no Grafo' },
+    { id: 'grafo', nome: 'Grafismos', tag: '2D', tipo: 'Listras, pontos e op art', cor: '#ff8a1f', url: '/grafo/', capa: { tipo: 'imagem', src: '/hub-img/grafo-textura.jpg', alt: 'Textura topográfica laranja gerada no Grafo' },
       desc: 'Texto, SVG, imagem ou desenho viram listras, pontos, op art e mais efeitos, com movimento. Exporta SVG, PNG e vídeo.' },
-    { id: 'chanfro', nome: 'Chanfro', tag: '3D', tipo: 'Logos 3D', cor: '#d8f400', url: '/chanfro/', capa: { tipo: 'imagem', src: '/hub-img/chanfro-vidro.jpg', alt: 'Logo 051 em vidro com dispersão, renderizado no Chanfro', escuro: true },
+    { id: 'chanfro', nome: 'Efeito 3D', tag: '3D', tipo: 'Chanfro, vidro e metal', cor: '#d8f400', url: '/chanfro/', capa: { tipo: 'imagem', src: '/hub-img/chanfro-vidro.jpg', alt: 'Logo 051 em vidro com dispersão, renderizado no Chanfro', escuro: true },
       desc: 'O logo vira peça 3D com chanfro, relevo em chapa, vidro, metal e estilos gráficos como pontilhado e retícula. Exporta imagem e vídeo.' },
-    { id: 'brandox', nome: 'Brandox', tag: 'PACK', tipo: 'Pacote de marca', cor: '#b06cff', url: '/brandox/', capa: { tipo: 'pasta' },
+    { id: 'brandox', nome: 'Pacote de marca', tag: 'PACK', tipo: 'Logos prontos para o cliente', cor: '#b06cff', url: '/brandox/', capa: { tipo: 'pasta' },
       desc: 'Seus SVGs viram um pacote de logos organizado: variações de cor, formatos (SVG, PNG, PDF) e guia de uso, prontos para o cliente.' },
-    { id: 'color-match', nome: 'Color match', tag: 'COR', tipo: 'Cor de fotos', cor: '#22e5c4', url: 'http://127.0.0.1:4840/', capa: { tipo: 'antes-depois', antes: '/hub-img/colormatch-antes.jpg', depois: '/hub-img/colormatch-depois.jpg', alt: 'Mockup antes e depois do Color match' },
+    { id: 'color-match', nome: 'Cor de fotos', tag: 'COR', tipo: 'Iguala fotos e mockups', cor: '#22e5c4', url: 'http://127.0.0.1:4840/', capa: { tipo: 'antes-depois', antes: '/hub-img/colormatch-antes.jpg', depois: '/hub-img/colormatch-depois.jpg', alt: 'Mockup antes e depois do Color match' },
       desc: 'Iguala fotos e mockups a uma referência (cor, tom e grão) sem mexer na cor da marca. Processa em resolução total.',
       servidor: 'Precisa do servidor do color-match (porta 4840).' },
-    { id: 'compasso', nome: 'Compasso', tag: 'GRID', tipo: 'Construção do logo', cor: '#2fb8ff', url: '/compasso/', 
+    { id: 'compasso', nome: 'Construção do logo', tag: 'GRID', tipo: 'Grid e guias em movimento', cor: '#2fb8ff', url: '/compasso/', 
       capa: { tipo: 'imagem', src: '/hub-img/compasso.jpg', alt: 'Linhas de construção animadas sobre o logo 051' },
-      desc: 'Estúdio completo da construção do logo: 6 estilos, guias, alças, medidas, cores da marca e câmera. Exporta MP4, GIF e SVG.' },
-    { id: 'malha', nome: 'Malha', tag: 'LOGO', tipo: 'Grid rápido do logo', cor: '#ff4fd8', url: '/malha/',
-      capa: { tipo: 'imagem', src: '/hub-img/malha.jpg', alt: 'Grid de construção sobre um logo' },
-      desc: 'O jeito rápido de animar o grid do logo: biblioteca de logos, estilos prontos e vídeo, GIF ou SVG.' },
-    { id: 'virada', nome: 'Virada', tag: 'A→B', tipo: 'Antes e depois do logo', cor: '#ffd60a', url: '/virada/', 
+      desc: 'O grid e a construção do logo em movimento: 6 aplicações, guias, medidas, cores da marca e câmera. Exporta MP4, GIF e SVG.' },
+    { id: 'virada', nome: 'Antes e depois', tag: 'A→B', tipo: 'O logo antigo vira o novo', cor: '#ffd60a', url: '/virada/', 
       capa: { tipo: 'imagem', src: '/hub-img/virada.jpg', alt: 'Logo antigo virando o novo' },
       desc: 'O logo antigo vira o novo âncora por âncora, com a câmera entrando em cada letra que mudou.' },
-    { id: 'trama', nome: 'Trama', tag: 'PATTERN', tipo: 'Padrões do logo', cor: '#ff4545', url: '/trama/', soLocal: true,
-      capa: { tipo: 'imagem', src: '/hub-img/trama.jpg', alt: 'Padrão de traços que segue a curva do A do logo' },
-      desc: 'Padrões dinâmicos com as curvas, o ângulo e a espessura do logo. Exporta SVG e PNG sem fundo, e vídeo em ciclo.' },
-    { id: 'vazado', nome: 'Vazado', tag: 'CNC', tipo: 'Chapas perfuradas', cor: '#3ddc68', url: '/vazado/',
+    { id: 'vazado', nome: 'Padrão', tag: 'PATTERN', tipo: 'Faixas, furos e chapas', cor: '#3ddc68', url: '/vazado/',
       capa: { tipo: 'imagem', src: '/hub-img/vazado.jpg', alt: 'Chapa vazada com furos que mudam de tamanho perto de uma linha de controle' },
-      desc: 'Padrões de furos para chapas, brises e painéis: 11 modos, gradientes de tamanho, espaçamento, ângulo e forma. Exporta SVG, DXF, PNG, STL e STEP.' },
-    { id: 'fontes', nome: 'Fontes', tag: 'TYPE', tipo: 'Ferramentas de fontes', cor: '#5c7cff', url: 'http://127.0.0.1:4880/',
+      desc: 'Padrões de faixas inclinadas e de furos: modelos prontos, degradês de espessura e inclinação, 12 modos. Exporta SVG, PNG, DXF, STL e STEP.' },
+    { id: 'fontes', nome: 'Fontes', tag: 'TYPE', tipo: 'Converter e organizar fontes', cor: '#5c7cff', url: 'http://127.0.0.1:4880/',
       desc: 'Converte formatos (TTF, OTF, WOFF, WOFF2), normaliza nomes, unifica famílias e extrai as estáticas de uma variable.',
       servidor: 'Liga junto com o hub (porta 4880).' },
+    { id: 'verifica', nome: 'Verificar nome', tag: 'INPI', tipo: 'Chance de registro da marca', cor: '#ff4fd8', url: 'http://localhost:4890/',
+      desc: 'Procura marcas iguais e parecidas no INPI, estima a chance de registro e confere o domínio. Exporta o relatório em PDF.',
+      servidor: 'Liga junto com o hub (porta 4890).' },
   ].filter((f) => !f.soLocal || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
 
   const script = document.currentScript;
@@ -81,6 +78,12 @@
   const def = FERRAMENTAS.find((f) => f.id === atual);
   if (def) { raiz.style.setProperty('--hub-acento', def.cor); raiz.dataset.ferramenta = atual; }
 
+  // ---------------- uso recente: a home mostra primeiro a ferramenta usada por último
+  const USO = 'hub.usadas';
+  const usadas = () => { try { return JSON.parse(localStorage.getItem(USO)) || {}; } catch { return {}; } };
+  function marcarUso(id) { if (!id) return; const u = usadas(); u[id] = Date.now(); try { localStorage.setItem(USO, JSON.stringify(u)); } catch {} }
+  if (def) marcarUso(atual);
+
   const endereco = (f) => /^https?:/.test(f.url) ? f.url : ORIGEM + f.url;
   // links para outro servidor levam o tema junto (o navegador separa o armazenamento por endereço)
   function ajustarLink(a) {
@@ -105,6 +108,13 @@
     const b = document.createElement('span');
     b.className = 'tema-btn'; b.hidden = true;
     return b;
+  }
+
+  // favicon do hub nas ferramentas que não têm um próprio
+  if (!document.querySelector('link[rel~="icon"]')) {
+    const l = document.createElement('link');
+    l.rel = 'icon'; l.type = 'image/svg+xml'; l.href = ORIGEM + '/hub-img/favicon.svg';
+    (document.head || raiz).appendChild(l);
   }
 
   // fonte do site (DM Sans) em todas as ferramentas
@@ -159,7 +169,8 @@
   // Padrão único de layout (padrao.css, por último no <head>) + símbolo do Edson antes do seletor
   function aplicarPadrao() {
     if (!def) return;
-    if (!document.querySelector('link[data-hub-padrao]')) {
+    // páginas no kit novo (body.kit, comum/kit.css) já seguem o padrão: não carregam o padrao.css antigo
+    if (!document.body?.classList.contains('kit') && !document.querySelector('link[data-hub-padrao]')) {
       const l = document.createElement('link');
       l.rel = 'stylesheet'; l.dataset.hubPadrao = '1'; l.href = ORIGEM + '/padrao.css';
       l.onload = () => window.dispatchEvent(new CustomEvent('hub-tema', { detail: tema }));
@@ -185,6 +196,6 @@
   }
 
   aplicarTema(tema); // já no <head>, antes de pintar a página
-  window.HUB = { FERRAMENTAS, ORIGEM, LOCAL, caminho, endereco, iniciar, montarSeletor, get tema() { return tema; }, definirTema, alternarTema, botaoTema };
+  window.HUB = { usadas, marcarUso, FERRAMENTAS, ORIGEM, LOCAL, caminho, endereco, iniciar, montarSeletor, get tema() { return tema; }, definirTema, alternarTema, botaoTema };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

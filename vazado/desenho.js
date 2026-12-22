@@ -330,6 +330,7 @@
     partes.push(`<?xml version="1.0" encoding="UTF-8"?>`);
     partes.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${f3(W)}${sufixo}" height="${f3(Hh)}${sufixo}" viewBox="${f3(-W / 2)} ${f3(-Hh / 2)} ${f3(W)} ${f3(Hh)}">`);
     if (clip) partes.push(`<defs><clipPath id="contorno"><path d="${dContorno(s)}"/></clipPath></defs>`);
+    if (!opc.fundo && s.fundo && s.pattern === 'faixas') opc = { ...opc, fundo: s.fundo };
     if (opc.fundo) partes.push(`<rect x="${-W / 2}" y="${-Hh / 2}" width="${W}" height="${Hh}" fill="${opc.fundo}"/>`);
     if (opc.contorno !== false) partes.push(`<path id="contorno-peca" d="${dContorno(s)}" fill="none" stroke="#888" stroke-width="0.2"/>`);
     partes.push(`<g id="furos" fill="${s.color}"${clip ? ' clip-path="url(#contorno)"' : ''}>`, corpo, `</g>`, `</svg>`);

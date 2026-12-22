@@ -1,0 +1,59 @@
+/* Grafo no padrão do kit (2026-12-15): mesmo motor, casca e cores do hub. */
+body.kit {
+  --bg: #040404; --panel: #0b0b0b; --panel2: #161616; --line: #1d1d1d; --text: #f2f2f2; --mute: #8d8d8d;
+  --acc: var(--hub-acento, #f2f2f2); --acc2: #f2f2f2; --ink: #f2f2f2; --on-acc: #040404;
+  font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px;
+}
+body.kit button, body.kit input, body.kit select, body.kit textarea { font-family: inherit; }
+body.kit button:not(.k-ico):not(.k-pilula) { background: #161616; border: 1px solid transparent; border-radius: 10px; padding: 7px 11px; }
+body.kit button:not(.k-ico):not(.k-pilula):hover { background: #1f1f1f; border-color: #2a2a2a; }
+body.kit button.primary { background: #f2f2f2 !important; color: #040404; font-weight: 500; }
+body.kit button.primary:hover { background: var(--acc) !important; }
+body.kit button.on:not(.k-pilula) { background: #f2f2f2 !important; color: #040404 !important; border-color: #f2f2f2; }
+body.kit .style.on span, body.kit .recipe.on span { background: #f2f2f2; color: #040404; }
+body.kit input[type=text], body.kit input[type=number], body.kit select, body.kit textarea { background: #121212; border: 1px solid transparent; border-radius: 9px; padding: 6px 8px; }
+body.kit input:focus, body.kit select:focus, body.kit textarea:focus { border-color: #3a3a3a; }
+body.kit input[type=range] { accent-color: #f2f2f2; }
+
+/* palco */
+body.kit .stage { position: relative; overflow: hidden; background: radial-gradient(#1a1a1a 1px, transparent 1px) 0 0 / 22px 22px, #0b0b0b; }
+body.kit .viewport { inset: 0 0 52px 0; }
+body.kit .board { box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
+body.kit .status { left: 12px; right: 12px; bottom: 12px; height: 36px; border: 0; border-radius: 999px; background: rgba(18, 18, 18, .92); padding: 0 6px 0 16px; }
+body.kit .zoom button { border-radius: 999px !important; background: transparent !important; }
+body.kit .zoom button:hover { background: #1f1f1f !important; }
+
+/* painel único */
+body.kit #painel .panel { background: transparent; overflow: visible; border: 0; }
+body.kit #painel .rtabs { display: none; }
+body.kit .sec { border-bottom: 0; border-top: 1px solid var(--line); padding: 0 0 14px; }
+body.kit .k-aba > .panel > .sec:first-child { border-top: 0; }
+body.kit .sec > h3 { height: 52px; margin: 0; font: 500 14px var(--k-fonte, 'DM Sans'); letter-spacing: 0; text-transform: none; color: var(--text); }
+body.kit .sec > h3::after { content: ''; width: 7px; height: 7px; border-right: 1.5px solid var(--mute); border-bottom: 1.5px solid var(--mute); transform: rotate(45deg) translate(-2px, -2px); margin-right: 4px; }
+body.kit .sec.closed > h3::after { content: ''; transform: rotate(-45deg); }
+body.kit .sec.closed { padding-bottom: 0; }
+body.kit .row { grid-template-columns: 92px 1fr; margin: 8px 0; }
+body.kit .row.slider { grid-template-columns: 92px 1fr 54px; }
+body.kit .row > label, body.kit .chk, body.kit .hint { color: var(--mute); }
+body.kit .tabs { background: #121212; border-radius: 999px; padding: 3px; }
+body.kit .tabs button { border-radius: 999px !important; background: transparent !important; color: var(--mute); }
+body.kit .tabs button.on { background: #f2f2f2 !important; color: #040404 !important; }
+body.kit .chips button { border-radius: 999px !important; }
+body.kit .layer { background: #121212; border-radius: 10px; }
+body.kit .layer.on { border-color: #f2f2f2; background: #161616; }
+body.kit .style, body.kit .recipe, body.kit .effects.thumbs button { border-radius: 10px; border-color: transparent; }
+body.kit .effects.thumbs button.on, body.kit .recipe.on { outline-color: #f2f2f2; }
+body.kit .style:hover { border-color: #3a3a3a; }
+body.kit .fxitem, body.kit .exp section { background: #121212; border-color: transparent; border-radius: 12px; }
+body.kit .sw.sel { outline-color: #f2f2f2; }
+body.kit .sheet { background: #0b0b0b; border-color: #1d1d1d; border-radius: 16px; }
+body.kit .progress i { background: #f2f2f2; }
+body.kit .rtabs .badge { background: var(--acc); }
+
+/* biblioteca de logos compartilhada (origem: Logo) */
+body.kit .g-logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 8px; }
+body.kit .g-logos button { aspect-ratio: 1; padding: 8px !important; display: grid; place-items: center; background: #121212 !important; }
+body.kit .g-logos button img { width: 100%; height: 100%; object-fit: contain; filter: invert(1); }
+body.kit .g-logos button.on { outline: 1.5px solid #f2f2f2; background: #121212 !important; }
+body.kit .layer .nm { color: var(--text); } body.kit .layer .eff, body.kit .layer button { color: var(--mute) !important; background: transparent !important; }
+body.kit .effects.thumbs button.on span { background: #f2f2f2; color: #040404; }

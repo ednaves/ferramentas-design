@@ -3,38 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vazado · padrões de furos para chapas</title>
+<title>Padrão · faixas, furos e chapas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../apps.css?v=20261201a">
-<link rel="stylesheet" href="vazado.css?v=4">
-<script src="../hub.js?v=20261202a" data-ferramenta="vazado"></script>
+<link rel="stylesheet" href="../apps.css?v=20261215">
+<link rel="stylesheet" href="vazado.css?v=5">
+<link rel="stylesheet" href="../comum/kit.css?v=6">
+<link rel="stylesheet" href="kit-vazado.css?v=5">
+<script src="../hub.js?v=20261215b" data-ferramenta="vazado"></script>
 </head>
-<body class="vz">
-<header class="vtopo">
-  <a class="vmarca" href="../" title="Todas as ferramentas"><i></i>Vazado</a>
+<body class="kit vz">
+<header class="k-cab" id="cab">
   <nav class="apps" data-atual="vazado"></nav>
-  <div class="meio" id="meio"></div>
-  <span class="esp"></span>
-  <button class="bsec" id="bAjuda" title="Como usar">Ajuda</button>
-  <button class="bexp" id="bExportar" title="Exportar (⌘E)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Exportar</button>
+  <span class="k-desc">Padrões de faixas e furos para peças e chapas</span>
+  <span class="k-esp"></span>
+  <button class="k-ico" id="bAjuda" title="Como usar"></button>
+  <button class="k-pilula" id="bModelos" title="Modelos prontos"></button>
+  <button class="k-pilula prim" id="bExportar" title="Exportar (⌘E)"></button>
 </header>
-<div class="vapp">
-  <aside class="vlado esq" id="esq"></aside>
-  <main class="vmain">
+<div class="k-corpo">
+  <main class="k-cartao k-palco">
     <div class="vpalco" id="area">
       <canvas id="cena" aria-label="Prévia do padrão de furos"></canvas>
+      <div class="k-flutua k-se meio" id="meio"></div>
       <div class="pilula p-dica" id="dica"></div>
       <div class="pilula p-erro" id="erro"></div>
       <div class="pilula p-met" id="rodape"></div>
     </div>
   </main>
-  <aside class="vlado dir" id="dir"></aside>
+  <aside class="k-cartao" id="painel">
+    <div class="vlado dir" id="dir"></div>
+    <div class="vlado esq" id="esq"></div>
+  </aside>
 </div>
+<script type="module" src="kit-vazado.js?v=2"></script>
 <script src="lib/clipper.js"></script>
-<script src="motor.js?v=11"></script>
-<script src="desenho.js?v=14"></script>
-<script type="module" src="app.js?v=26x"></script>
+<script src="motor.js?v=13"></script>
+<script src="desenho.js?v=15"></script>
+<script type="module" src="app.js?v=30"></script>
+<script type="module" src="../comum/foco.js?v=3"></script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+/* Vazado no padrão do kit (2026-12-15) */
+body.kit.vz { height: 100vh; }
+body.kit.vz .vpalco { position: absolute; inset: 0; border: 0; border-radius: 16px; box-shadow: none; }
+body.kit.vz #painel .vlado { background: transparent; padding: 0; overflow: visible; border: 0; }
+body.kit.vz #meio.k-flutua { position: absolute; top: 12px; left: 12px; transform: none; display: flex; z-index: 4; }
+body.kit.vz #meio .ib { border-radius: 999px; }
+body.kit.vz .k-logos-vz { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+body.kit.vz .k-logos-vz button { aspect-ratio: 1; padding: 8px; border: 1px solid transparent; border-radius: 10px; background: #151515; display: grid; place-items: center; }
+body.kit.vz .k-logos-vz button:hover { border-color: #3a3a3a; }
+body.kit.vz .k-logos-vz img { width: 100%; height: 100%; object-fit: contain; filter: invert(1); }
+body.kit.vz .segs button.on, body.kit.vz .tg.on { background: #f2f2f2; color: #040404; }
+body.kit.vz .menu .lista button.on { background: #f2f2f2; color: #040404; border-color: #f2f2f2; }
+body.kit.vz .modelos-vz { width: min(980px, 94vw); max-height: 86vh; display: grid; grid-template-rows: auto 1fr; }
+body.kit.vz .modelos-vz .mod-corpo { overflow: auto; display: grid; gap: 10px; align-content: start; padding-right: 4px; }
+body.kit.vz .modelos-vz .mod-tit { font-size: 12px; color: #8d8d8d; margin-top: 8px; }
+body.kit.vz .modelos-vz .mk-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+body.kit.vz .modelos-vz .mais-tile { display: grid; place-items: center; gap: 6px; min-height: 150px; border: 1px dashed #2a2a2a; border-radius: 12px; background: transparent; color: #8d8d8d; }
+body.kit.vz .modelos-vz .mais-tile:hover { border-color: #f2f2f2; color: #f2f2f2; }
+body.kit.vz .modelos-vz .mod-rodape { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+/* dica no topo, centralizada (antes ficava escondida atrás das ferramentas) e com saída clara */
+body.kit.vz .p-dica { left: 12px; right: auto; top: 60px; transform: none; pointer-events: auto; color: #f2f2f2; background: rgba(11,11,11,.92); border-color: #2a2a2a; padding: 4px 4px 4px 14px; gap: 10px; white-space: nowrap; z-index: 5; }
+body.kit.vz .p-dica .sair { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: #f2f2f2; color: #040404; font: 500 12px var(--k-fonte, inherit); cursor: pointer; }
+body.kit.vz .p-dica kbd { font: 500 10px var(--k-fonte, inherit); padding: 1px 5px; border-radius: 4px; background: #d8d8d8; color: #040404; }
+body.kit.vz .pecas-fx { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+body.kit.vz .pecas-fx button { display: grid; justify-items: center; gap: 4px; padding: 8px 2px 6px; border: 1px solid transparent; border-radius: 10px; background: #151515; color: #bdbdbd; cursor: pointer; }
+body.kit.vz .pecas-fx button small { font-size: 10px; }
+body.kit.vz .pecas-fx button:hover { color: #f2f2f2; }
+body.kit.vz .pecas-fx button.on { background: #f2f2f2; color: #040404; }
+body.kit.vz .modelos-vz > .chips { margin: 4px 0 8px; }
+body.kit.vz .modelos-vz .cartao .mini canvas { width: 100%; height: 100%; object-fit: cover; display: block; }

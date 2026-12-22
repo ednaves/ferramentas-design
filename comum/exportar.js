@@ -179,7 +179,10 @@ export function abrirExportacao(cfg) {
     h('div', { class: 'folha', role: 'dialog', 'aria-label': 'Exportar' },
       h('h2', {}, 'Exportar', h('button', { title: 'Fechar (Esc)', onclick: fechar }, '✕')), abas, corpo, resumo, barra, msg, btIr));
   function montar() {
-    abas.replaceChildren(...[['imagem', 'Imagem'], ['video', 'Vídeo'], ['gif', 'GIF'], ['svg', 'SVG']].map(([v, r]) =>
+    // parado (sem animação): só imagem e SVG
+    const ABAS = cfg.parado ? [['imagem', 'Imagem'], ['svg', 'SVG']] : [['imagem', 'Imagem'], ['video', 'Vídeo'], ['gif', 'GIF'], ['svg', 'SVG']];
+    if (!ABAS.some(([v]) => v === st.aba)) st.aba = 'imagem';
+    abas.replaceChildren(...ABAS.map(([v, r]) =>
       h('button', { type: 'button', class: st.aba === v ? 'on' : '', onclick: () => { st.aba = v; salvar(); montar(); } }, r)));
     corpo.replaceChildren();
     let dims = '';

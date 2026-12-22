@@ -232,6 +232,15 @@ export function montarCena(geo, W, H, op = {}) {
 }
 
 // ---------------------------------------------------------------- pincéis (Canvas e SVG)
+// formato do marcador: true/'c' círculo · 'x' cruz · 'l' losango · senão quadrado
+const formaNo = (f) => (f === true ? 'c' : f || 'q');
+// linhas paralelas que cobrem a caixa bb, com ângulo em graus e espaçamento sp
+function linhasHachura(bb, sp, ang) {
+  const a = ang * Math.PI / 180, dx = Math.cos(a), dy = -Math.sin(a), nx = -dy, ny = dx;
+  const cx = bb.x + bb.w / 2, cy = bb.y + bb.h / 2, R = Math.hypot(bb.w, bb.h) / 2 + sp, out = [];
+  for (let d = -R; d <= R; d += sp) out.push([cx + nx * d - dx * R, cy + ny * d - dy * R, cx + nx * d + dx * R, cy + ny * d + dy * R]);
+  return out;
+}
 const TXT = '"JetBrains Mono", ui-monospace, Menlo, monospace';
 export class TelaGfx {
   constructor(ctx, W, H, k) { this.c = ctx; this.W = W; this.H = H; this.k = k; this.z = 1; }
@@ -246,16 +255,20 @@ export class TelaGfx {
   _p(cmds) { const p = new Path2D(); for (const s of cmds) { p.moveTo(s.start[0], s.start[1]); for (const g of s.segs) p.bezierCurveTo(g[0], g[1], g[2], g[3], g[4], g[5]); if (s.closed) p.closePath(); } return p; }
   fill(cmds, col, a, rule) { if (a <= 0.003) return; const c = this.c; c.globalAlpha = Math.min(1, a); c.fillStyle = col; c.fill(this._p(cmds), rule || 'nonzero'); }
   stroke(cmds, col, a, w, dash) { if (a <= 0.003) return; const c = this.c; this._traco(col, a, w, dash); c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(this._p(cmds)); c.setLineDash([]); }
-  hatch(cmds, rule, col, a, sp, w, bb) {
+  hatch(cmds, rule, col, a, sp, w, bb, ang = 45) {
     if (a <= 0.003) return; const c = this.c; c.save(); c.clip(this._p(cmds), rule || 'nonzero'); this._traco(col, a, w);
-    c.beginPath(); for (let d = -bb.h; d <= bb.w; d += sp) { c.moveTo(bb.x + d, bb.y + bb.h); c.lineTo(bb.x + d + bb.h, bb.y); } c.stroke(); c.restore();
+    c.beginPath(); for (const l of linhasHachura(bb, sp, ang)) { c.moveTo(l[0], l[1]); c.lineTo(l[2], l[3]); } c.stroke(); c.restore();
   }
   node(x, y, sz, fillCol, strokeCol, a, w, redondo) {
     if (a <= 0.003) return; const c = this.c, h = sz / this.z / 2; c.globalAlpha = Math.min(1, a); c.fillStyle = fillCol; c.strokeStyle = strokeCol; c.lineWidth = w / this.z; c.setLineDash([]);
-    if (redondo) { c.beginPath(); c.arc(x, y, h, 0, Math.PI * 2); c.fill(); c.stroke(); } else { c.fillRect(x - h, y - h, 2 * h, 2 * h); c.strokeRect(x - h, y - h, 2 * h, 2 * h); }
+    const f = formaNo(redondo);
+    if (f === 'c') { c.beginPath(); c.arc(x, y, h, 0, Math.PI * 2); c.fill(); c.stroke(); }
+    else if (f === 'x') { c.lineWidth = Math.max(w, 1.2) / this.z; c.beginPath(); c.moveTo(x - h, y - h); c.lineTo(x + h, y + h); c.moveTo(x + h, y - h); c.lineTo(x - h, y + h); c.stroke(); }
+    else if (f === 'l') { c.beginPath(); c.moveTo(x, y - h * 1.25); c.lineTo(x + h * 1.25, y); c.lineTo(x, y + h * 1.25); c.lineTo(x - h * 1.25, y); c.closePath(); c.fill(); c.stroke(); }
+    else { c.fillRect(x - h, y - h, 2 * h, 2 * h); c.strokeRect(x - h, y - h, 2 * h, 2 * h); }
   }
   rect(x, y, w, h, col, a) { if (a <= 0.003) return; const c = this.c; c.globalAlpha = Math.min(1, a); c.fillStyle = col; c.fillRect(x, y, w, h); }
-  frame(x, y, w, h, col, a, lw) { if (a <= 0.003) return; const c = this.c; this._traco(col, a, lw); c.strokeRect(x, y, w, h); }
+  frame(x, y, w, h, col, a, lw, dash) { if (a <= 0.003) return; const c = this.c; this._traco(col, a, lw, dash); c.strokeRect(x, y, w, h); c.setLineDash([]); }
   text(x, y, str, col, a, size, align) { if (a <= 0.003) return; const c = this.c; c.globalAlpha = Math.min(1, a); c.fillStyle = col; c.font = `500 ${size / this.z}px ${TXT}`; c.textAlign = align || 'center'; c.textBaseline = 'middle'; c.fillText(str, x, y); }
   end() {}
 }
@@ -279,18 +292,21 @@ export class SvgGfx {
   d(cmds) { const n = this.n.bind(this); let s = ''; for (const sp of cmds) { s += `M${n(sp.start[0])} ${n(sp.start[1])}`; for (const g of sp.segs) s += `C${n(g[0])} ${n(g[1])} ${n(g[2])} ${n(g[3])} ${n(g[4])} ${n(g[5])}`; if (sp.closed) s += 'Z'; } return s; }
   fill(cmds, col, a, rule) { if (a <= 0.003) return; this.o.push(`<path d="${this.d(cmds)}" fill="${col}" fill-opacity="${this.n(Math.min(1, a))}" fill-rule="${rule || 'nonzero'}"${this.bl}/>`); }
   stroke(cmds, col, a, w, dash) { if (a <= 0.003) return; this.o.push(`<path d="${this.d(cmds)}" fill="none" ${this._st(col, a, w, dash)} stroke-linejoin="round" stroke-linecap="round"/>`); }
-  hatch(cmds, rule, col, a, sp, w, bb) {
+  hatch(cmds, rule, col, a, sp, w, bb, ang = 45) {
     if (a <= 0.003) return; const n = this.n.bind(this), id = 'h' + this.id++;
-    let L = ''; for (let d = -bb.h; d <= bb.w; d += sp) L += `M${n(bb.x + d)} ${n(bb.y + bb.h)}L${n(bb.x + d + bb.h)} ${n(bb.y)}`;
+    let L = ''; for (const l of linhasHachura(bb, sp, ang)) L += `M${n(l[0])} ${n(l[1])}L${n(l[2])} ${n(l[3])}`;
     this.o.push(`<clipPath id="${id}"><path d="${this.d(cmds)}" clip-rule="${rule || 'nonzero'}"/></clipPath><path d="${L}" clip-path="url(#${id})" fill="none" ${this._st(col, a, w)}/>`);
   }
   node(x, y, sz, fc, sc, a, w, redondo) {
     if (a <= 0.003) return; const n = this.n.bind(this), h = sz / this.z / 2;
-    this.o.push(redondo ? `<circle cx="${n(x)}" cy="${n(y)}" r="${n(h)}" fill="${fc}" stroke="${sc}" stroke-width="${n(w / this.z)}" opacity="${n(a)}"/>`
-      : `<rect x="${n(x - h)}" y="${n(y - h)}" width="${n(2 * h)}" height="${n(2 * h)}" fill="${fc}" stroke="${sc}" stroke-width="${n(w / this.z)}" opacity="${n(a)}"/>`);
+    const f = formaNo(redondo), st = `fill="${fc}" stroke="${sc}" stroke-width="${n(w / this.z)}" opacity="${n(a)}"`, q = h * 1.25;
+    this.o.push(f === 'c' ? `<circle cx="${n(x)}" cy="${n(y)}" r="${n(h)}" ${st}/>`
+      : f === 'x' ? `<path d="M${n(x - h)} ${n(y - h)}L${n(x + h)} ${n(y + h)}M${n(x + h)} ${n(y - h)}L${n(x - h)} ${n(y + h)}" fill="none" stroke="${sc}" stroke-width="${n(Math.max(w, 1.2) / this.z)}" opacity="${n(a)}"/>`
+      : f === 'l' ? `<path d="M${n(x)} ${n(y - q)}L${n(x + q)} ${n(y)}L${n(x)} ${n(y + q)}L${n(x - q)} ${n(y)}Z" ${st}/>`
+      : `<rect x="${n(x - h)}" y="${n(y - h)}" width="${n(2 * h)}" height="${n(2 * h)}" ${st}/>`);
   }
   rect(x, y, w, h, col, a) { if (a <= 0.003) return; const n = this.n.bind(this); this.o.push(`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${col}" fill-opacity="${n(a)}"/>`); }
-  frame(x, y, w, h, col, a, lw) { if (a <= 0.003) return; const n = this.n.bind(this); this.o.push(`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="none" ${this._st(col, a, lw)}/>`); }
+  frame(x, y, w, h, col, a, lw, dash) { if (a <= 0.003) return; const n = this.n.bind(this); this.o.push(`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="none" ${this._st(col, a, lw, dash)}/>`); }
   text(x, y, str, col, a, size, align) {
     if (a <= 0.003) return; const n = this.n.bind(this), anc = align === 'left' ? 'start' : align === 'right' ? 'end' : 'middle';
     this.o.push(`<text x="${n(x)}" y="${n(y)}" fill="${col}" fill-opacity="${n(a)}" font-family="JetBrains Mono, Menlo, monospace" font-weight="500" font-size="${n(size / this.z)}" text-anchor="${anc}" dominant-baseline="central">${String(str).replace(/[<&]/g, '')}</text>`);
@@ -369,6 +385,14 @@ MODOS.pentool.prog = (p, sc, op = {}) => {
   return { cam, morph, handleA, dots: 0, grid: 0, strong: 0.6, hv: 0.6, diag: 0, circ: 0, tan: 0, cA: 0.6 * (1 - es(p, 0.86, 0.95)),
     ghost: 1 - es(p, 0.84, 0.92), outlineFull: 1 - es(p, 0.86, 0.93), fill: es(p, 0.84, 0.92), anchors: 1 - es(p, 0.9, 0.98) };
 };
+// Quadro parado: tudo o que está ligado aparece por inteiro (criar primeiro, animar depois).
+// op.logoParado: 'cheio' | 'contorno' | 'nenhum'
+MODOS.estatico = { nome: 'Parado', base: 1, oculto: true, nota: '', marcas: [],
+  prog: (p, sc, op = {}) => {
+    const lg = op.logoParado || 'cheio';
+    return { dots: 1, grid: 1, strong: 1, hv: 1, diag: 1, circ: 1, tan: 1, cA: 1, labels: 1, anchors: 1, bars: 0,
+      fill: lg === 'cheio' ? 1 : 0, outlineFull: lg === 'contorno' ? 1 : 0, ghost: lg === 'contorno' ? 1 : 0, hatch: 0 };
+  } };
 export const marcasDoModo = (modo, sc) => (MODOS[modo].marcasDe && sc ? MODOS[modo].marcasDe(sc) : MODOS[modo].marcas || []);
 
 // ---------------------------------------------------------------- desenho de um quadro
@@ -376,9 +400,10 @@ export const OPCOES_PADRAO = {
   circles: true, destaques: true, horizontals: true, verticals: true, diagonals: true, tangents: false, grid: false, hatch: true, dots: true, labels: true,
   anchorsAll: false, handles: true, circA: 0.6, shade: 0.2, hatchA: 0.2, lw: 1.4, gw: 0.8, no: 5, noRedondo: false,
   linhas: 'solida', circulos: 'solido', atraso: 1, originais: false, pontos: 'originais',
+  estrutura: 'nenhuma', estDiv: 8, estGiro: 0, estArea: 'quadro', estA: 0.35, estAng: 30, protecao: 0, cantos: false, cotas: false, reguas: false, hatchAng: 45, hatchEsp: 1,
   camadas: { hachura: true, guias: true, ancoras: true, alcas: true, contorno: true, preenchimento: true },
 };
-const TRACOS = { 'traco-ponto': [7, 3, 1.5, 3], tracejada: [5, 4], solida: null };
+const TRACOS = { 'traco-ponto': [7, 3, 1.5, 3], tracejada: [5, 4], pontilhada: [1.2, 3.2], solida: null };
 
 // estágio escalonado: cada elemento i de n entra um pouco depois do anterior
 const etapa = (P, i, n, k = 1) => { const a = 0.6 * k; return clamp(P * (1 + a) - a * (n > 1 ? i / (n - 1) : 0)); };
@@ -440,6 +465,116 @@ export function desenharConstrucao(g, sc, pr, cr, o) {
   void W; void R;
 }
 
+// ---------------------------------------------------------------- estruturas de construção
+// Sistemas de grid clássicos por baixo do desenho: modular, isométrico, radial, proporção áurea, terços e linha de base.
+export const ESTRUTURAS = { nenhuma: 'Nenhuma', modular: 'Modular', isometrica: 'Isométrica', radial: 'Radial', aurea: 'Proporção áurea', tercos: 'Terços', base: 'Linha de base' };
+function geometriaEstrutura(sc, o) {
+  const tipo = o.estrutura || 'nenhuma'; if (tipo === 'nenhuma') return null;
+  const bb = sc.bb, logo = o.estArea === 'logo';
+  const B = logo ? [bb.x, bb.y, bb.x + bb.w, bb.y + bb.h] : [0, 0, sc.W, sc.H];
+  const bw = B[2] - B[0], bh = B[3] - B[1], cx = (B[0] + B[2]) / 2, cy = (B[1] + B[3]) / 2;
+  const n = Math.round(clamp(o.estDiv ?? 8, 2, 24)), giro = (o.estGiro || 0) * Math.PI / 180;
+  const linhas = [], circ = [], curvas = [];
+  // reta pelo ponto (px,py) na direção ang (rad), girada em volta do centro e cortada na caixa
+  const reta = (px, py, ang) => {
+    const c = Math.cos(giro), s = Math.sin(giro), x = cx + (px - cx) * c - (py - cy) * s, y = cy + (px - cx) * s + (py - cy) * c;
+    const l = recortar(x, y, Math.cos(ang + giro), Math.sin(ang + giro), B); if (l) linhas.push(l);
+  };
+  if (tipo === 'modular' || tipo === 'tercos' || tipo === 'base') {
+    const lin = tipo === 'tercos' ? 3 : tipo === 'base' ? n * 2 : n, col = tipo === 'tercos' ? 3 : tipo === 'base' ? Math.max(2, Math.round(n / 2)) : n;
+    for (let i = 0; i <= lin; i++) reta(cx, B[1] + bh * i / lin, 0);
+    for (let i = 0; i <= col; i++) reta(B[0] + bw * i / col, cy, Math.PI / 2);
+  }
+  if (tipo === 'isometrica') {
+    const passo = Math.min(bw, bh) / n, R = Math.hypot(bw, bh), ang = clamp(o.estAng ?? 30, 10, 80) * Math.PI / 180;
+    for (const a of [Math.PI / 2, ang, -ang]) { const nx = -Math.sin(a), ny = Math.cos(a); for (let i = -Math.ceil(R / passo); i <= Math.ceil(R / passo); i++) reta(cx + nx * i * passo, cy + ny * i * passo, a); }
+  }
+  if (tipo === 'radial') {
+    const R = (logo ? Math.max(bw, bh) : Math.hypot(bw, bh)) / 2;
+    for (let i = 0; i < n; i++) reta(cx, cy, i * Math.PI / n);
+    for (let i = 1; i <= n; i++) circ.push([cx, cy, R * i / n]);
+  }
+  if (tipo === 'aurea') {
+    const phi = (1 + Math.sqrt(5)) / 2;
+    for (const r of [0, 1 / (phi * phi), 1 / phi, 1]) { reta(B[0] + bw * r, cy, Math.PI / 2); reta(cx, B[1] + bh * r, 0); }
+    // espiral áurea (logarítmica), girada junto
+    const voltas = Math.min(5, n / 2), Rm = Math.min(bw, bh) * 0.48, pts = [], c = Math.cos(giro), s = Math.sin(giro);
+    for (let i = 0; i <= 240; i++) { const t = i / 240 * voltas * Math.PI * 2, r = Rm * Math.pow(phi, (t - voltas * Math.PI * 2) / (Math.PI / 2)), x = r * Math.cos(t), y = r * Math.sin(t); pts.push([cx + x * c - y * s, cy + x * s + y * c]); }
+    curvas.push(pts);
+    const k = Math.min(n, 6); for (let i = 1; i <= k; i++) circ.push([cx, cy, Math.min(bw, bh) * 0.5 * i / k]);
+  }
+  return { linhas, circ, curvas, B };
+}
+function desenharEstrutura(g, sc, pr, cr, o) {
+  const geo = geometriaEstrutura(sc, o); if (!geo) return;
+  const e = suave(clamp(pr.estr ?? pr.grid ?? pr.hv ?? 1)); if (e <= 0) return;
+  const a = (o.estA ?? 0.35) * (pr.cA ?? 1), w = 0.7 * (o.gw ?? 0.8), dash = TRACOS[o.linhas] || null, n = geo.linhas.length;
+  geo.linhas.forEach((l, i) => { const t = suave(etapa(e, i, n, 0.8)); if (t <= 0) return; const mx = (l[0] + l[2]) / 2, my = (l[1] + l[3]) / 2; g.line([lerp(mx, l[0], t), lerp(my, l[1], t), lerp(mx, l[2], t), lerp(my, l[3], t)], cr.guias, a, w, dash); });
+  geo.circ.forEach(([x, y, r]) => g.arc(x, y, r, cr.guias, a, w, -Math.PI / 2, Math.PI * 2 * e, dash));
+  for (const pts of geo.curvas) { const m = Math.max(2, Math.round(pts.length * e)); for (let i = 1; i < m; i++) g.line([pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]], cr.forte || cr.guias, Math.min(1, a * 1.8), w * 1.3); }
+}
+
+// área de proteção (margem em volta do logo, em unidades ×), marcadores nos cantos e cotas de largura e altura
+function desenharMedicao(g, sc, pr, cr, o) {
+  const e = suave(clamp(pr.medir ?? pr.hv ?? 1)); if (e <= 0) return;
+  const bb = sc.bb, a = (pr.cA ?? 1) * e, w = 0.9 * (o.gw ?? 0.8), cor = cr.destaque || cr.pontos;
+  if (o.protecao > 0) {
+    const m = o.protecao * sc.u;
+    g.frame(bb.x - m, bb.y - m, bb.w + 2 * m, bb.h + 2 * m, cor, 0.85 * a, w, [5, 4]);
+    g.frame(bb.x, bb.y, bb.w, bb.h, cr.guias, 0.35 * a, w * 0.8);
+    // a margem em cada lado, como um quadradinho de 1 unidade
+    for (const [x, y] of [[bb.x - m, bb.y - m], [bb.x + bb.w, bb.y - m], [bb.x - m, bb.y + bb.h], [bb.x + bb.w, bb.y + bb.h]]) { g.rect(x, y, m, m, cor, 0.12 * a); g.frame(x, y, m, m, cor, 0.6 * a, w * 0.8); }
+    if (o.labels) g.text(bb.x - m / 2, bb.y - m / 2, fmtX(o.protecao), cr.guias, 0.9 * a, 11);
+  }
+  if (o.cantos) {
+    const m = (o.protecao || 0) * sc.u, t = Math.max(8, sc.size * 0.05);
+    for (const [x, y, sx, sy] of [[bb.x - m, bb.y - m, 1, 1], [bb.x + bb.w + m, bb.y - m, -1, 1], [bb.x - m, bb.y + bb.h + m, 1, -1], [bb.x + bb.w + m, bb.y + bb.h + m, -1, -1]]) {
+      g.line([x, y, x + sx * t, y], cor, a, w * 1.6); g.line([x, y, x, y + sy * t], cor, a, w * 1.6);
+      g.node(x, y, (o.no ?? 5) * 0.9, cr.fundo, cor, a, 1.1, o.noRedondo);
+    }
+  }
+  if (o.cotas) {
+    const m = (o.protecao || 0) * sc.u, gap = m + Math.max(14, sc.size * 0.07), tk = Math.max(5, sc.size * 0.02);
+    // largura embaixo (ou em cima) e altura à direita (ou à esquerda): fica do lado que cabe no quadro
+    const folga = Math.max(60, sc.size * 0.2), emCima = bb.y + bb.h + gap + 24 > sc.H && bb.y - gap - 24 > 0, aEsq = bb.x + bb.w + gap + folga > sc.W && bb.x > sc.W - bb.x - bb.w;
+    const yb = emCima ? bb.y - gap : bb.y + bb.h + gap, xr = aEsq ? Math.max(tk + 4, bb.x - gap) : Math.min(sc.W - tk - 4, bb.x + bb.w + gap), L = (x1, y1, x2, y2) => g.line([x1, y1, x2, y2], cr.guias, 0.8 * a, w);
+    const yBase = emCima ? bb.y : bb.y + bb.h, xBase = aEsq ? bb.x : bb.x + bb.w, sy = emCima ? -1 : 1, sx = aEsq ? -1 : 1;
+    L(bb.x, yBase, bb.x, yb + sy * tk); L(bb.x + bb.w, yBase, bb.x + bb.w, yb + sy * tk); L(bb.x, yb, bb.x + bb.w * e, yb);
+    L(xBase, bb.y, xr + sx * tk, bb.y); L(xBase, bb.y + bb.h, xr + sx * tk, bb.y + bb.h); L(xr, bb.y, xr, bb.y + bb.h * e);
+    for (const [x, y] of [[bb.x, yb], [bb.x + bb.w, yb], [xr, bb.y], [xr, bb.y + bb.h]]) g.line([x - tk * 0.7, y + tk * 0.7, x + tk * 0.7, y - tk * 0.7], cr.guias, a, w * 1.3);
+    const fmt = (v) => fmtX(v / sc.u) + '  ·  ' + Math.round(v / sc.s) + ' px';
+    g.text(bb.x + bb.w / 2, yb + sy * 13, fmt(bb.w), cr.guias, 0.9 * a, 11);
+    const fora = aEsq ? xr > 110 : xr < sc.W - 110; // o número fica do lado de fora da cota quando cabe
+    g.text(xr + (fora ? sx : -sx) * 10, bb.y + bb.h / 2, fmt(bb.h), cr.guias, 0.9 * a, 11, (aEsq === fora) ? 'right' : 'left');
+  }
+}
+
+// réguas no topo e à esquerda do quadro (ficam presas ao quadro, mas a numeração acompanha a câmera)
+function desenharReguas(g, sc, pr, cr, o, cam) {
+  const a = clamp(pr.reguas ?? pr.grid ?? pr.hv ?? 1); if (a <= 0) return;
+  const W = sc.W, H = sc.H, T = Math.max(16, Math.min(W, H) * 0.028), [cx, cy, z] = cam || [W / 2, H / 2, 1];
+  g.cam(W / 2, H / 2, 1);
+  g.rect(0, 0, W, T, cr.fundo, 0.92 * a); g.rect(0, 0, T, H, cr.fundo, 0.92 * a);
+  g.line([0, T, W, T], cr.guias, 0.5 * a, 0.8); g.line([T, 0, T, H], cr.guias, 0.5 * a, 0.8);
+  // passo "redondo" em unidades do logo (px do original), de modo que caiba um número a cada ~70 px
+  const pxU = sc.s * z, alvo = 70 / pxU, base = Math.pow(10, Math.floor(Math.log10(alvo))), passo = [1, 2, 5, 10].map((k) => k * base).find((v) => v >= alvo) || base * 10;
+  const ox = sc.bb.x, oy = sc.bb.y; // zero no canto do logo
+  const tela = (wx, wy) => [W / 2 + (wx - cx) * z, H / 2 + (wy - cy) * z];
+  const u0 = Math.floor(((cx - W / 2 / z) - ox) / sc.s / passo) * passo, u1 = ((cx + W / 2 / z) - ox) / sc.s;
+  for (let u = u0; u <= u1; u += passo / 5) {
+    const x = tela(ox + u * sc.s, 0)[0]; if (x < T) continue; const grande = Math.abs(u / passo - Math.round(u / passo)) < 1e-6;
+    g.line([x, T, x, T - (grande ? T * 0.55 : T * 0.25)], cr.guias, 0.7 * a, 0.8);
+    if (grande) g.text(x + 3, T * 0.32, String(Math.round(u)), cr.guias, 0.75 * a, Math.max(8, T * 0.42), 'left');
+  }
+  const v0 = Math.floor(((cy - H / 2 / z) - oy) / sc.s / passo) * passo, v1 = ((cy + H / 2 / z) - oy) / sc.s;
+  for (let v = v0; v <= v1; v += passo / 5) {
+    const y = tela(0, oy + v * sc.s)[1]; if (y < T) continue; const grande = Math.abs(v / passo - Math.round(v / passo)) < 1e-6;
+    g.line([T, y, T - (grande ? T * 0.55 : T * 0.25), y], cr.guias, 0.7 * a, 0.8);
+    if (grande) g.text(T * 0.42, y + 3, String(Math.round(v)), cr.guias, 0.75 * a, Math.max(8, T * 0.42), 'left');
+  }
+  g.rect(0, 0, T, T, cr.fundo, a);
+}
+
 // Desenha o quadro p (0–1) da cena no pincel g.
 // cfg: { modo, cores, op, camera(p) → [x,y,z] | null }
 export function desenharQuadro(g, p, sc, cfg) {
@@ -448,6 +583,7 @@ export function desenharQuadro(g, p, sc, cfg) {
   g.begin(cr.fundo);
   if (o.dots && pr.dots > 0) g.dots(pontosDoFundo(sc.W, sc.H), Math.min(sc.W, sc.H) / 900, cr.guias, (cr.escuro ? 0.24 : 0.17) * pr.dots);
   const c = cam || pr.cam; if (c) g.cam(c[0], c[1], c[2]);
+  if (o.camadas?.guias !== false) desenharEstrutura(g, sc, pr, cr, o);
   if (!pr.porCima) desenharConstrucao(g, sc, pr, cr, o);
   const morph = pr.morph || null;
   const todas = sc.shapes.map((sh) => ({ sh, cmds: cmdsDaForma(sc, sh, morph) }));
@@ -455,7 +591,7 @@ export function desenharQuadro(g, p, sc, cfg) {
   const pintar = (alpha, modo) => {
     for (const { sh, cmds } of todas) {
       if (modo === 'fill') g.fill(cmds, corDe(sh), alpha, sh.rule);
-      else if (!sh.knock) g.hatch(cmds, sh.rule, corDe(sh), alpha, Math.max(4, sc.size / 70), 0.8, sc.bb);
+      else if (!sh.knock) g.hatch(cmds, sh.rule, corDe(sh), alpha, Math.max(2, sc.size / 70 * (o.hatchEsp ?? 1)), 0.8, sc.bb, o.hatchAng ?? 45);
     }
   };
   const preenche = C.preenchimento !== false;
@@ -499,11 +635,13 @@ export function desenharQuadro(g, p, sc, cfg) {
     if (o.circles) sc.circles.forEach((c) => por(c.x, c.y, fmtX(c.r / sc.u)));
     g.blend();
   }
+  if (o.camadas?.guias !== false && (o.protecao > 0 || o.cantos || o.cotas)) desenharMedicao(g, sc, pr, cr, o);
   if (pr.bars > 0) {
     const bb = sc.bb, gap = Math.max(18, sc.size * 0.09), e = suave(pr.bars);
     g.rect(bb.x, bb.y - gap, bb.w * e, 4, cr.destaque || cr.pontos, 1); g.rect(bb.x - gap, bb.y, 4, bb.h * e, cr.destaque || cr.pontos, 1);
     if (o.labels) { g.text(bb.x + bb.w / 2, bb.y - gap - 13, fmtX(bb.w / sc.u), cr.guias, pr.bars, 12); g.text(bb.x - gap - 14, bb.y + bb.h / 2, fmtX(bb.h / sc.u), cr.guias, pr.bars, 12, 'right'); }
   }
+  if (o.reguas) desenharReguas(g, sc, pr, cr, o, c);
   return g.end();
 }
 
@@ -511,9 +649,13 @@ export function desenharQuadro(g, p, sc, cfg) {
 export function svgLimpo(sc, cfg) {
   const g = new SvgGfx(sc.W, sc.H), cr = cfg.cores, o = cfg.op;
   g.begin(cr.fundo);
-  desenharConstrucao(g, sc, { grid: 1, strong: 1, hv: 1, diag: 1, circ: 1, tan: 1, cA: 1 }, cr, o);
+  const tudo = { grid: 1, strong: 1, hv: 1, diag: 1, circ: 1, tan: 1, cA: 1 };
+  desenharEstrutura(g, sc, tudo, cr, o);
+  desenharConstrucao(g, sc, tudo, cr, o);
   for (const sh of sc.shapes) g.fill(cmdsDaForma(sc, sh, null), sh.knock ? cr.fundo : o.originais ? sh.cor : cr.logo, 1, sh.rule);
   if (o.anchorsAll || o.camadas?.ancoras !== false) for (const a of sc.anchors) g.node(a.x, a.y, o.no ?? 5, cr.fundo, cr.pontos, 1, 1.1, o.noRedondo);
+  if (o.protecao > 0 || o.cantos || o.cotas) desenharMedicao(g, sc, tudo, cr, o);
+  if (o.reguas) desenharReguas(g, sc, tudo, cr, o, null);
   return g.end();
 }
 

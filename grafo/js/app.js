@@ -2,6 +2,9 @@ import { FONTS, SHAPES, DISTORTS, buildMask, normalizeSVG, loadImage, imageToInk
 import { EFFECTS, STYLES, defaultParams, randomizeParams } from './effects.js';
 import { Builder, drawItems, itemsToSVG, AESTHETICS, COLOR_MODES, BLENDS, rng } from './render.js';
 import { FX, RECIPES, FxRenderer } from './fx2d.js';
+import { painel, svg as icone, abrirModelos } from '../../comum/kit.js';
+import { LOGOS } from '../../comum/logos.js';
+import { CORES, faixaCores } from '../../comum/cores.js';
 
 const TAU = Math.PI * 2;
 const $ = (s) => document.querySelector(s);
@@ -70,7 +73,7 @@ const memFiles = {};
 async function onFile(file) {
   if (!file) return;
   let url, svg = false;
-  if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) { const txt = normalizeSVG(await file.text()); url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(txt); svg = true; }
+  if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) { const bruto = await file.text(); if (!file.daBiblioteca) { const it = LOGOS.adicionar(file.name.replace(/\.svg$/i, ''), bruto); if (it) LS.set('logo', it.id); } const txt = normalizeSVG(bruto); url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(txt); svg = true; }
   else url = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); });
   const id = 'f' + Date.now(); memFiles[id] = { url, svg };
   LS.set('file.' + id, { url, svg });
@@ -151,7 +154,8 @@ function fitBoard() {
 }
 function setZoom(z, anchor) {
   const vp = $('#viewport'), before = zoom ?? fitScale();
-  zoom = z == null ? null : Math.min(8, Math.max(0.05, z));
+  // nunca menor que a tela: no mínimo volta a ajustar (igual ao Compasso)
+  zoom = z == null || z <= fitScale() * 1.001 ? null : Math.min(8, z);
   const after = zoom ?? fitScale();
   // mantém o ponto sob o cursor (ou o centro) no lugar
   const r = vp.getBoundingClientRect(), ax = anchor ? anchor[0] - r.left : r.width / 2, ay = anchor ? anchor[1] - r.top : r.height / 2;
@@ -181,7 +185,7 @@ function loop(now) {
   renderNow(curT).then(() => { rafId = requestAnimationFrame(loop); });
 }
 function setPlaying(v) {
-  playing = v; $('#play').textContent = v ? '❚❚ Pausar' : '▶ Animar'; $('#play').classList.toggle('on', v);
+  playing = v; $('#play').replaceChildren(icone(v ? 'parado' : 'play'), v ? 'Deixar parado' : 'Animar'); $('#play').classList.toggle('on', v);
   if (v) { if (S.motion.type === 'nenhum' && !S.fx.on) { S.motion.type = 'deslizar'; buildRight(); } t0 = performance.now() - curT * S.motion.dur * 1000; rafId = requestAnimationFrame(loop); }
   else { cancelAnimationFrame(rafId); curT = 0; invalidate(); }
 }
@@ -227,7 +231,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = fal
 function buildLeft() {
   const el = $('#left'), keep = el.scrollTop; el.innerHTML = '';
   const src = S.src;
-  const tabs = h('div', { class: 'tabs' }, Object.entries({ texto: 'Texto', arquivo: 'Arquivo', desenho: 'Desenho', forma: 'Forma' }).map(([k, v]) => h('button', { class: src.type === k ? 'on' : '', onclick: () => { src.type = k; commit(true); buildLeft(); invalidate(); updateDrawMode(); } }, v)));
+  const tabs = h('div', { class: 'tabs' }, Object.entries({ arquivo: 'Logo', texto: 'Texto', desenho: 'Desenho', forma: 'Forma' }).map(([k, v]) => h('button', { class: src.type === k ? 'on' : '', onclick: () => { src.type = k; commit(true); buildLeft(); invalidate(); updateDrawMode(); } }, v)));
   let body;
   if (src.type === 'texto') {
     const ta = h('textarea', { rows: 2, oninput: () => { src.text = ta.value; invalidate(); commit(); } }); ta.value = src.text;
@@ -239,8 +243,8 @@ function buildLeft() {
       h('p', { class: 'hint' }, 'Use Enter para quebrar linha.')];
   } else if (src.type === 'arquivo') {
     const inp = h('input', { type: 'file', accept: '.svg,image/svg+xml,image/png,image/jpeg,image/webp', hidden: true, onchange: () => onFile(inp.files[0]) });
-    body = [h('button', { class: 'primary', onclick: () => inp.click() }, 'Enviar SVG ou imagem'), inp,
-      h('p', { class: 'hint' }, src.fileName ? 'Arquivo: ' + src.fileName : 'SVG do símbolo, PNG, JPG ou WebP. Também dá para arrastar e soltar na prancheta.'),
+    body = [gradeLogos(), h('button', { class: 'primary', onclick: () => inp.click() }, 'Subir SVG ou imagem'), inp,
+      h('p', { class: 'hint' }, (src.fileName ? 'Agora: ' + src.fileName + '. ' : '') + 'Os SVGs que você sobe aparecem em todas as ferramentas. Também dá para arrastar na prancheta.'),
       !assets.isSvg && src.fileId ? check('Usar claro/escuro (imagem sem transparência)', () => src.lum, (v) => { src.lum = v; loadAsset().then(invalidate); }) : null,
       !assets.isSvg && src.fileId ? slider('Limiar', () => src.threshold, (v) => { src.threshold = v; clearTimeout(buildLeft.lt); buildLeft.lt = setTimeout(() => loadAsset().then(() => { maskKey = ''; invalidate(); }), 120); }, 0.05, 0.95, 0.01) : null];
   } else if (src.type === 'desenho') {
@@ -291,7 +295,10 @@ function buildPalette() {
     }),
     S.palette.length < 12 ? h('div', { class: 'sw add', title: 'Adicionar cor', onclick: () => { S.palette.push('#888888'); commit(true); buildUI(); } }, '+') : null);
   const ta = h('textarea', { rows: 2, placeholder: 'Cole os HEX do cliente: #1a1a1a #ff5b2e …' });
-  return sec('paleta', 'Paleta da marca', sw,
+  const hubCores = h('div', { class: 'chips' },
+    h('button', { title: 'Troca a paleta desta arte pelas cores da marca do hub', onclick: () => { const l = CORES.lista(); if (l.length < 2) return toast('Guarde pelo menos 2 cores da marca'); S.palette = l.slice(0, 12); S.paletteName = 'Marca'; fixColorRefs(); commit(true); buildUI(); invalidate(); } }, 'Usar cores da marca'),
+    h('button', { title: 'Guarda esta paleta como cores da marca (valem em todas as ferramentas)', onclick: () => { CORES.definir(S.palette); toast('Cores da marca atualizadas'); } }, 'Guardar como cores da marca'));
+  return sec('paleta', 'Paleta da marca', sw, faixaCores(), hubCores,
     h('div', { class: 'row' }, h('label', {}, 'Paletas'), select(null, { '': '—', ...Object.fromEntries(Object.keys(all).map((k) => [k, k])) }, () => '', (v) => { if (all[v]) { S.palette = all[v].slice(); S.paletteName = v; fixColorRefs(); } }, () => buildUI())),
     h('div', { class: 'row full' }, ta),
     h('div', { class: 'chips' },
@@ -653,7 +660,20 @@ $('#stage').addEventListener('drop', (e) => { e.preventDefault(); const f = e.da
 $('#undo').onclick = undo; $('#redo').onclick = redo;
 $('#play').onclick = () => setPlaying(!playing);
 $('#random').onclick = () => { const l = L(); l.params = randomizeParams(l.effect, l.params, rng(Date.now() & 0xffffff)); l.seed = 1 + Math.floor(Math.random() * 9999); commit(true); buildRight(); invalidate(); };
-$('#explore').onclick = explore; $('#exMore').onclick = explore; $('#exBoard').onclick = downloadBoard;
+// Modelos: todos os estilos prontos de todos os efeitos, desenhados com o seu logo (mesma janela das outras ferramentas)
+async function modelos() {
+  await ensureMask();
+  const base = L(), W = S.board.w, H = S.board.h;
+  const mine = LS.get('estilos', []).map((x) => ({ ...x, tipo: 'Meus estilos' }));
+  const itens = [...mine, ...STYLES.map((x) => ({ ...x, tipo: EFFECTS[x.e].nome }))].filter((x) => EFFECTS[x.e]).map((st) => {
+    const v = { ...JSON.parse(JSON.stringify(base)), effect: st.e, name: EFFECTS[st.e].nome, params: { ...defaultParams(st.e), ...st.p }, styleName: st.n, ...(st.x || {}) };
+    return { nome: EFFECTS[st.e].nome + ' ' + st.n, tipo: st.tipo, v, desenhar: (c) => composite(c.getContext('2d'), 0, c.width / W, S.layers.map((l, j) => (j === S.active ? v : l))) };
+  });
+  const varia = document.createElement('button'); varia.className = 'k-pilula'; varia.textContent = 'Gerar variações do atual';
+  const fechar = abrirModelos({ itens, proporcao: W / H, rodape: [varia], aoEscolher: (it) => { S.layers[S.active] = { ...it.v, id: base.id }; commit(true); buildRight(); invalidate(); } });
+  varia.onclick = () => { fechar(); explore(); };
+}
+$('#explore').onclick = modelos; $('#exMore').onclick = explore; $('#exBoard').onclick = downloadBoard;
 $('#exportBtn').onclick = () => {
   $('#exportModal').hidden = false;
   const k = +$('#expScale').value; $('#expPngInfo').textContent = `${S.board.w * k} × ${S.board.h * k} px`;
@@ -677,7 +697,7 @@ $('#helpBtn').onclick = () => ($('#helpModal').hidden = false);
 $('#guiaBtn').onclick = () => { $('#helpModal').hidden = true; guiaInicio(); };
 $('#zIn').onclick = () => setZoom((zoom ?? fitScale()) * 1.25);
 $('#zOut').onclick = () => setZoom((zoom ?? fitScale()) / 1.25);
-$('#zPct').onclick = () => setZoom(zoom == null ? 1 : null);
+$('#zPct').onclick = () => setZoom(zoom == null ? Math.max(1, fitScale() * 2) : null);
 $('#viewport').addEventListener('wheel', (e) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); setZoom((zoom ?? fitScale()) * Math.exp(-e.deltaY * 0.0025), [e.clientX, e.clientY]); }, { passive: false });
 document.addEventListener('keydown', (e) => {
   const ae = document.activeElement;
@@ -692,18 +712,49 @@ document.addEventListener('keydown', (e) => {
   if (modalOpen && k !== '?') return;
   const keys = Object.keys(EFFECTS), l = L();
   const act = {
-    ' ': () => setPlaying(!playing), r: () => $('#random').click(), e: () => explore(), '?': () => ($('#helpModal').hidden = !$('#helpModal').hidden),
+    ' ': () => setPlaying(!playing), r: () => $('#random').click(), e: () => modelos(), '?': () => ($('#helpModal').hidden = !$('#helpModal').hidden),
     '[': () => stepStyle(-1), ']': () => stepStyle(1),
     ArrowRight: () => setEffect(keys[(keys.indexOf(l.effect) + 1) % keys.length]), ArrowLeft: () => setEffect(keys[(keys.indexOf(l.effect) - 1 + keys.length) % keys.length]),
     ArrowUp: () => { if (S.active < S.layers.length - 1) { S.active++; buildRight(); } }, ArrowDown: () => { if (S.active > 0) { S.active--; buildRight(); } },
     n: addLayer, d: dupLayer, Delete: delLayer, Backspace: delLayer, h: () => { l.visible = !l.visible; commit(true); buildRight(); invalidate(); },
     f: () => setZoom(null), '+': () => $('#zIn').click(), '=': () => $('#zIn').click(), '-': () => $('#zOut').click(), 0: () => setZoom(1),
-    t: () => { rightTab = rightTab === 'grafismo' ? 'mov' : 'grafismo'; buildRight(); },
+    t: () => { const k = rightTab === 'grafismo' ? 'mov' : 'grafismo'; P.mostrar(k); irAba(k); },
   };
   const fn = act[k] || act[k.toLowerCase()];
   if (fn) { e.preventDefault(); fn(); return; }
   if (/^[1-9]$/.test(k)) { const list = [...LS.get('estilos', []).filter((s) => s.e === l.effect), ...STYLES.filter((s) => s.e === l.effect)]; const st = list[+k - 1]; if (st) { e.preventDefault(); applyStyle(st); toast(`${EFFECTS[st.e].nome} ${st.n}`); } }
 });
+
+
+// ---------------- Logos compartilhados (o do Edson vem primeiro) ----------------
+async function usarLogo(it) {
+  const txt = it.svg || await LOGOS.svgDe(it.id); if (!txt) return;
+  const f = new File([txt], it.nome + '.svg', { type: 'image/svg+xml' }); f.daBiblioteca = true;
+  LOGOS.definirAtual(it.id); LS.set('logo', it.id); await onFile(f);
+}
+function gradeLogos() {
+  const itens = [...LOGOS.EXEMPLOS, ...LOGOS.salvos()];
+  return h('div', { class: 'g-logos' }, itens.map((it) => {
+    const src = it.arquivo || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(it.svg);
+    return h('button', { class: S.src.fileName === it.nome + '.svg' ? 'on' : '', title: it.nome, onclick: () => usarLogo(it) }, h('img', { src, alt: it.nome }));
+  }));
+}
+LOGOS.ouvir(() => { if (S.src.type === 'arquivo') buildLeft(); });
+
+// ---------------- Cabeçalho e painel único ----------------
+$('#undo').append(icone('desfazer')); $('#redo').append(icone('refazer')); $('#helpBtn').append(icone('ajuda'));
+$('#random').append(icone('sortear'), 'Aleatório'); $('#explore').append(icone('grade'), 'Modelos'); $('#exportBtn').append(icone('baixar'), 'Exportar');
+$('#play').append(icone('play'), 'Animar');
+const elEsq = $('#left'), elDir = $('#right');
+const P = painel($('#painel'), { chave: 'grafo', abas: [['origem', 'Origem'], ['grafismo', 'Grafismo'], ['mov', 'Movimento']], busca: false });
+P.aba('origem').append(elEsq); P.aba('grafismo').append(elDir);
+function irAba(k) {
+  if (k === 'origem') return;
+  P.aba(k).append(elDir);
+  if (rightTab !== k) { rightTab = k; buildRight(); }
+}
+$('#painel .k-abas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) irAba(b.dataset.k); });
+const abaInicial = $('#painel .k-abas button.on')?.dataset.k; if (abaInicial && abaInicial !== 'origem') { P.aba(abaInicial).append(elDir); rightTab = abaInicial; }
 
 function buildUI() { $('#projName').value = S.name; buildLeft(); buildRight(); fitBoard(); updateDrawMode(); }
 
@@ -727,12 +778,18 @@ function guiaInicio() {
   const passo = (n, t, d, ir) => h('button', { class: 'guia-passo', onclick: ir }, h('i', {}, n), h('span', {}, h('b', {}, t), h('small', {}, d)));
   const g = h('div', { class: 'guia', id: 'guia', role: 'dialog', 'aria-label': 'Como começar' },
     h('div', { class: 'guia-t' }, h('b', {}, 'Comece por aqui'), h('button', { class: 'guia-x', title: 'Fechar', onclick: fechar }, '✕')),
-    passo('1', 'Escreva ou envie o logo', 'Conteúdo: texto, arquivo, desenho ou forma', () => destacar(abrirSec('conteudo'))),
-    passo('2', 'Escolha um efeito', 'Clique numa prévia; ajuste em “Ajustes”', () => { if (rightTab !== 'grafismo') { rightTab = 'grafismo'; buildRight(); } destacar(abrirSec('efeito')); }),
+    passo('1', 'Escolha o logo', 'Aba Origem: logo, texto, desenho ou forma', () => { P.mostrar('origem'); destacar(abrirSec('conteudo')); }),
+    passo('2', 'Escolha um efeito', 'Na aba Grafismo, clique numa prévia', () => { P.mostrar('grafismo'); irAba('grafismo'); destacar(abrirSec('efeito')); }),
     passo('3', 'Exporte', 'SVG editável, PNG em alta ou vídeo', () => destacar($('#exportBtn'))),
-    h('div', { class: 'guia-r' }, h('span', { class: 'hint' }, 'Dica: ⚄ Aleatório e ✦ Explorar dão ideias prontas.'), h('button', { class: 'primary', onclick: fechar }, 'Entendi')));
+    h('div', { class: 'guia-r' }, h('span', { class: 'hint' }, 'Dica: Aleatório e Modelos dão ideias prontas.'), h('button', { class: 'primary', onclick: fechar }, 'Entendi')));
   function fechar() { g.remove(); LS.set('guia', 1); }
   $('#stage').append(g);
 }
 
-(async () => { await loadAsset(); buildUI(); updateUndo(); invalidate(); if (!LS.get('guia', 0)) guiaInicio(); })();
+(async () => {
+  const novo = !LS.get('projeto', null);
+  await loadAsset(); buildUI(); updateUndo(); invalidate();
+  // abre com o logo escolhido ou subido por último em qualquer ferramenta do hub
+  if (novo || (LOGOS.atual() && LOGOS.atual() !== LS.get('logo', null))) { const it = LOGOS.salvos().find((x) => x.id === LOGOS.atual()) || LOGOS.EXEMPLOS.find((x) => x.id === LOGOS.atual()) || LOGOS.EXEMPLOS[0]; await usarLogo(it); hist.past = []; updateUndo(); }
+  if (!LS.get('guia', 0)) guiaInicio();
+})();
