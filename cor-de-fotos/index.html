@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cor de fotos · Ferramentas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='9' fill='%23c9a27e'/%3E%3Ccircle cx='20' cy='16' r='9' fill='%23e8e8e8' fill-opacity='.85'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=20261127g">
+<!-- hub de ferramentas: seletor no topo (registro em ~/ferramentas-design/hub.js) -->
+<link rel="stylesheet" href="../apps.css?v=20261215">
+<link rel="stylesheet" href="../comum/kit.css?v=5">
+<link rel="stylesheet" href="kit-cm.css?v=1">
+<script src="../hub.js?v=20261215" data-ferramenta="color-match"></script>
+<link rel="stylesheet" href="celular.css?v=7f7a279f95">
+</head>
+<body class="kit cm">
+<script>window.MOTOR = {'zip': 'motor.zip?v=7f7a279f95', 'v': '7f7a279f95', 'peso': 45, 'pacotes': ['numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl', 'scipy-1.18.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl', 'scikit_image-0.26.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl', 'opencv_python-4.11.0.86-cp314-cp314-pyemscripten_2026_0_wasm32.whl', 'pillow-12.2.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl', 'pywavelets-1.9.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl', 'markupsafe-3.0.3-cp314-cp314-pyemscripten_2026_0_wasm32.whl', 'jinja2-3.1.6-py3-none-any.whl', 'click-8.3.1-py3-none-any.whl', 'packaging-26.1-py3-none-any.whl']};</script>
+<script src="ponte.js?v=7f7a279f95"></script>
+<header class="k-cab topo">
+  <nav class="apps" data-atual="color-match"></nav>
+  <span class="k-desc">Cor de fotos e mockups igual à referência</span>
+  <span class="k-esp"></span>
+  <span id="status-fila" class="status-fila" hidden></span>
+  <button id="btn-nova" class="k-pilula" title="Começar do zero">Nova sessão</button>
+  <a id="btn-zip" class="k-pilula prim desativado" href="#" aria-disabled="true">Baixar aprovadas (.zip)</a>
+</header>
+
+<div class="layout">
+  <aside class="lateral">
+    <section class="bloco">
+      <h2>Referência</h2>
+      <div id="zona-ref" class="zona zona-ref" tabindex="0">
+        <div id="refs" class="refs"></div>
+        <div class="zona-vazia">
+          <strong>Escolha a imagem de referência</strong>
+          <span>toque aqui ou solte o arquivo</span>
+        </div>
+        <input id="input-ref" type="file" accept=".jpg,.jpeg,.png,.tif,.tiff" multiple hidden>
+      </div>
+    </section>
+
+    <section class="bloco">
+      <div class="bloco-titulo">
+        <h2>Ajustes</h2>
+        <button id="btn-padrao" class="link">restaurar padrão</button>
+      </div>
+      <div id="controles"></div>
+      <label class="check"><input type="checkbox" id="sem_grao"> Não mexer no grão</label>
+      <label class="check"><input type="checkbox" id="sem_nitidez"> Não mexer na nitidez</label>
+    </section>
+
+    <section class="bloco">
+      <h2>Proteção da marca</h2>
+      <div id="cores" class="cores"></div>
+      <div class="cor-nova">
+        <input id="cor-picker" type="color" value="#725543" aria-label="Escolher cor">
+        <input id="cor-texto" type="text" placeholder="#RRGGBB" maxlength="7" spellcheck="false" aria-label="Cor HEX">
+        <button id="cor-add" class="btn pequeno">Adicionar</button>
+      </div>
+      <div class="controle">
+        <div class="controle-topo"><label for="tolerancia">Tolerância (ΔE)</label><output id="tolerancia-v">5</output></div>
+        <input type="range" id="tolerancia" min="1" max="15" step="0.5" value="5">
+      </div>
+      <p class="dica">Para logo em tecido, em sombra ou cor creme/cinza, envie uma <b>máscara PNG</b> na própria foto (branco = protegido). Com máscara, as cores acima são ignoradas naquela foto.</p>
+    </section>
+
+    <div class="lateral-rodape">
+      <button id="btn-igualar" class="btn primario grande">Igualar todas</button>
+      <p class="dica">Processa cada foto em resolução total. O que aparece na tela é o próprio arquivo final: aprovou, baixou.</p>
+    </div>
+  </aside>
+
+  <main class="principal">
+    <div id="zona-fotos" class="zona zona-fotos" tabindex="0">
+      <strong>Escolha as fotos e mockups</strong>
+      <span>JPG, PNG ou TIFF (8 ou 16 bits) · máscaras com o nome <code>foto_mask.png</code> também</span>
+      <input id="input-fotos" type="file" accept=".jpg,.jpeg,.png,.tif,.tiff" multiple hidden>
+    </div>
+    <div id="envio" class="envio" hidden><div class="envio-barra"><i></i></div><span></span></div>
+    <div id="lista" class="lista"></div>
+    <ol id="vazio" class="guia-cm" aria-label="Como usar">
+      <li id="passo-ref"><i>1</i><span><b>Escolha a imagem de referência</b><small>Em “Referência”: a foto com a cor que você quer copiar.</small></span></li>
+      <li id="passo-fotos"><i>2</i><span><b>Escolha as fotos e mockups</b><small>Pode ser várias de uma vez.</small></span></li>
+      <li id="passo-igualar"><i>3</i><span><b>Clique em “Igualar todas” e aprove</b><small>Compare antes/depois em cada foto e baixe as aprovadas em .zip.</small></span></li>
+    </ol>
+  </main>
+</div>
+
+<div id="visor" class="visor" hidden>
+  <div class="visor-topo">
+    <span id="visor-nome"></span>
+    <div class="abas" id="visor-abas"></div>
+    <button class="btn fantasma" id="visor-fechar" aria-label="Fechar">Fechar (Esc)</button>
+  </div>
+  <div class="visor-corpo" id="visor-corpo"></div>
+</div>
+
+<div id="aviso" class="aviso" role="status" hidden></div>
+
+<template id="tpl-card">
+  <article class="card">
+    <header class="card-topo">
+      <h3 class="card-nome"></h3>
+      <span class="pilula"></span>
+      <button class="icone remover" title="Remover foto" aria-label="Remover foto">
+        <svg viewBox="0 0 24 24"><path d="M6 7h12M10 7V5h4v2M8 7l1 12h6l1-12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </header>
+    <div class="abas card-abas"></div>
+    <div class="palco">
+      <div class="vista"></div>
+      <div class="ocupado"><span class="giro"></span><span class="ocupado-txt"></span></div>
+      <button class="icone ampliar" title="Ampliar" aria-label="Ampliar">
+        <svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="card-info">
+      <p class="ajustes"></p>
+      <div class="metricas"></div>
+      <p class="alertas"></p>
+      <details class="relatorio"><summary>Relatório completo</summary><pre></pre></details>
+    </div>
+    <footer class="card-acoes">
+      <label class="btn pequeno mascara-btn"><input type="file" accept=".png,image/png" hidden><span>Máscara</span></label>
+      <button class="link remover-mascara" hidden>remover máscara</button>
+      <span class="espaco"></span>
+      <button class="btn pequeno refazer">Refazer</button>
+      <button class="btn pequeno primario aprovar">Aprovar e baixar</button>
+      <span class="downloads" hidden>
+        <a class="btn pequeno primario baixar-img">Baixar imagem</a>
+        <a class="link baixar-cube" download>.cube</a>
+        <a class="link baixar-rel" download>relatório</a>
+        <button class="link desaprovar">desfazer</button>
+      </span>
+    </footer>
+  </article>
+</template>
+
+<script src="app.js?v=7f7a279f95"></script>
+</body>
+</html>

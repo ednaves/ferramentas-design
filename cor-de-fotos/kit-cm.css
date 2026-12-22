@@ -1,0 +1,27 @@
+/* Color match no padrão do kit (2026-12-15). Continua neutro: nenhuma cor de destaque (julgar a cor das fotos). */
+body.kit.cm {
+  --k-ac: #f2f2f2;
+  --fundo: #040404; --painel: #0b0b0b; --painel-2: #161616; --linha: #1d1d1d; --linha-forte: #2a2a2a;
+  --texto: #f2f2f2; --suave: #8d8d8d; --fraco: #6a6a6a; --branco: #f2f2f2; --lima: #f2f2f2; --campo: #121212;
+  --raio: 12px; --fonte: 'DM Sans', system-ui, sans-serif; --mono: 'DM Sans', system-ui, sans-serif;
+  color-scheme: dark; background: #040404; height: 100vh;
+}
+body.kit.cm .topo { height: auto; background: transparent; border: 0; backdrop-filter: none; position: static; }
+body.kit.cm .k-pilula.desativado { opacity: .38; pointer-events: none; }
+body.kit.cm .layout { grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; padding: 0 20px 20px; min-height: 0; }
+body.kit.cm .lateral { order: 2; position: static; height: auto; border: 0; border-radius: 16px; background: #0b0b0b; }
+body.kit.cm .principal { order: 1; border-radius: 16px; background: #0b0b0b; overflow-y: auto; min-height: 0; }
+body.kit.cm .bloco { border-bottom-color: #1d1d1d; padding: 16px 18px; }
+body.kit.cm .bloco h2 { font: 500 14px var(--fonte); letter-spacing: 0; text-transform: none; color: #f2f2f2; }
+body.kit.cm .bloco h2::before { content: none; }
+body.kit.cm .lateral-rodape { background: #0b0b0b; border-top-color: #1d1d1d; border-radius: 0 0 16px 16px; }
+body.kit.cm .btn { border-radius: 999px; border-color: transparent; background: #161616; color: #f2f2f2; }
+body.kit.cm .btn:hover { background: #1f1f1f; }
+body.kit.cm .btn.primario { background: #f2f2f2; color: #040404; }
+body.kit.cm .card { background: #121212; border-color: #1d1d1d; border-radius: 14px; }
+body.kit.cm .pilula.aprov { background: #f2f2f2; color: #040404; box-shadow: none; }
+body.kit.cm .aba[aria-selected=true] { background: #f2f2f2; color: #040404; }
+body.kit.cm input[type=range]::-webkit-slider-thumb { background: #f2f2f2; box-shadow: none; }
+body.kit.cm .zona { border-color: #2a2a2a; }
+body.kit.cm .check input { accent-color: #f2f2f2; }
+body.kit.cm .envio-barra i { background: #f2f2f2; }

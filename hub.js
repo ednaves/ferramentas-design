@@ -10,6 +10,7 @@
  *   cor    cor de destaque da ferramenta (texto por cima dela é sempre preto, então use cores claras).
  *          Cada uma tem um matiz bem diferente: vermelho, laranja, amarelo, limão, verde, verde-água, ciano, azul, violeta, magenta.
  *   url    caminho dentro do hub (ex.: '/grafo/') ou endereço completo, se roda em outro servidor
+ *   local  no computador, usa este endereço no lugar de url (ex.: o servidor próprio da ferramenta); opcional
  *   desc   uma frase para o cartão da página inicial
  *   capa   imagem do cartão no hub: { tipo: 'imagem', src } · { tipo: 'antes-depois', antes, depois } · { tipo: 'pasta' }; opcional
  *   servidor  aviso de que a ferramenta precisa de um servidor próprio; opcional
@@ -25,9 +26,9 @@
       desc: 'O logo vira peça 3D com chanfro, relevo em chapa, vidro, metal e estilos gráficos como pontilhado e retícula. Exporta imagem e vídeo.' },
     { id: 'brandox', nome: 'Pacote de marca', tag: 'PACK', tipo: 'Logos prontos para o cliente', cor: '#b06cff', url: '/brandox/', capa: { tipo: 'pasta' },
       desc: 'Seus SVGs viram um pacote de logos organizado: variações de cor, formatos (SVG, PNG, PDF) e guia de uso, prontos para o cliente.' },
-    { id: 'color-match', nome: 'Cor de fotos', tag: 'COR', tipo: 'Iguala fotos e mockups', cor: '#22e5c4', url: 'http://127.0.0.1:4840/', capa: { tipo: 'antes-depois', antes: '/hub-img/colormatch-antes.jpg', depois: '/hub-img/colormatch-depois.jpg', alt: 'Mockup antes e depois do Color match' },
+    { id: 'color-match', nome: 'Cor de fotos', tag: 'COR', tipo: 'Iguala fotos e mockups', cor: '#22e5c4', url: '/cor-de-fotos/', local: 'http://127.0.0.1:4840/', capa: { tipo: 'antes-depois', antes: '/hub-img/colormatch-antes.jpg', depois: '/hub-img/colormatch-depois.jpg', alt: 'Mockup antes e depois do Color match' },
       desc: 'Iguala fotos e mockups a uma referência (cor, tom e grão) sem mexer na cor da marca. Processa em resolução total.',
-      servidor: 'Precisa do servidor do color-match (porta 4840).' },
+      aviso: 'As fotos não saem do seu aparelho.' },
     { id: 'compasso', nome: 'Construção do logo', tag: 'GRID', tipo: 'Grid e guias em movimento', cor: '#2fb8ff', url: '/compasso/', 
       capa: { tipo: 'imagem', src: '/hub-img/compasso.jpg', alt: 'Linhas de construção animadas sobre o logo 051' },
       desc: 'O grid e a construção do logo em movimento: 6 aplicações, guias, medidas, cores da marca e câmera. Exporta MP4, GIF e SVG.' },
@@ -37,9 +38,9 @@
     { id: 'vazado', nome: 'Padrão', tag: 'PATTERN', tipo: 'Faixas, furos e chapas', cor: '#3ddc68', url: '/vazado/',
       capa: { tipo: 'imagem', src: '/hub-img/vazado.jpg', alt: 'Chapa vazada com furos que mudam de tamanho perto de uma linha de controle' },
       desc: 'Padrões de faixas inclinadas e de furos: modelos prontos, degradês de espessura e inclinação, 12 modos. Exporta SVG, PNG, DXF, STL e STEP.' },
-    { id: 'fontes', nome: 'Fontes', tag: 'TYPE', tipo: 'Converter e organizar fontes', cor: '#5c7cff', url: 'http://127.0.0.1:4880/',
+    { id: 'fontes', nome: 'Fontes', tag: 'TYPE', tipo: 'Converter e organizar fontes', cor: '#5c7cff', url: 'https://verifica-nome.edsonnaves09.workers.dev/fontes/', local: 'http://127.0.0.1:4880/',
       desc: 'Converte formatos (TTF, OTF, WOFF, WOFF2), normaliza nomes, unifica famílias e extrai as estáticas de uma variable.',
-      servidor: 'Liga junto com o hub (porta 4880).' },
+      aviso: 'Na internet, com a mesma senha do Verificar nome.' },
     { id: 'verifica', nome: 'Verificar nome', tag: 'INPI', tipo: 'Chance de registro da marca', cor: '#ff4fd8', url: 'https://verifica-nome.edsonnaves09.workers.dev/',
       desc: 'Procura marcas iguais e parecidas no INPI, estima a chance de registro e confere o domínio. Exporta o relatório em PDF.',
       aviso: 'Na internet, com senha: abre de qualquer aparelho.' },
@@ -51,6 +52,7 @@
   const caminho = (p) => (p && p[0] === '/' ? ORIGEM + p : p);
   const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const raiz = document.documentElement;
+  if (LOCAL) for (const f of FERRAMENTAS) if (f.local) f.url = f.local;
 
   // ---------------- tema (claro / noturno)
   // Guardado no navegador; entre servidores diferentes (color-match) segue pelo link do seletor (?tema=).
@@ -116,6 +118,14 @@
     const l = document.createElement('link');
     l.rel = 'icon'; l.type = 'image/svg+xml'; l.href = ORIGEM + '/hub-img/favicon.svg';
     (document.head || raiz).appendChild(l);
+  }
+
+  // ajustes de tela estreita (celular), iguais para todas
+  if (def) {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.media = '(max-width: 760px)'; l.href = ORIGEM + '/comum/celular.css?v=2';
+    const por = () => document.head.appendChild(l);          // por último, para valer sobre o estilo de cada uma
+    por(); document.addEventListener('DOMContentLoaded', por);
   }
 
   // fonte do site (DM Sans) em todas as ferramentas

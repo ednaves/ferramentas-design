@@ -1,0 +1,24 @@
+/* Tela estreita (celular): o hub.js carrega este arquivo em todas as ferramentas, só até 760 px de largura.
+   Palco em cima, painel embaixo, cabeçalho que desliza de lado com o Exportar sempre à vista. */
+body.kit { height: 100dvh; grid-template-rows: 60px minmax(0, 1fr); }
+body.kit .k-cab, body.kit-chanfro .topo { padding: 0 12px !important; gap: 8px !important; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+body.kit .k-cab::-webkit-scrollbar, body.kit-chanfro .topo::-webkit-scrollbar { display: none; }
+body.kit .k-cab > *, body.kit-chanfro .topo > *, body.kit-chanfro .topo-acoes > * { flex: none; }
+body.kit .k-cab .k-esp { flex: 1 0 0; }
+body.kit .k-desc, body.kit .hub-sep, body.kit nav.apps .apps-atual small { display: none; }
+body.kit .k-cab .k-pilula:is(.prim, .k-prim), body.kit-chanfro #btnExportar { position: sticky; right: 0; z-index: 2; box-shadow: 0 0 0 6px var(--k-bg, #040404); }
+body.kit .k-corpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 46fr) minmax(0, 54fr); gap: 10px; padding: 0 10px 10px; }
+body.kit .k-flutua { max-width: calc(100% - 28px); overflow-x: auto; scrollbar-width: none; }
+body.kit input:not([type=range]):not([type=checkbox]):not([type=color]), body.kit select, body.kit textarea { font-size: 16px !important; } /* menor que isso o iPhone dá zoom sozinho */
+.apps-menu { max-width: calc(100vw - 20px); max-height: calc(100dvh - 80px); overflow-y: auto; }
+
+/* Efeito 3D */
+body.kit-chanfro .app { height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-template-rows: 60px minmax(0, 1fr); }
+body.kit-chanfro .area { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 46fr) minmax(0, 54fr); gap: 10px; padding: 0 10px 10px; min-width: 0; }
+body.kit-chanfro .palco, body.kit-chanfro .painel.dir { min-width: 0; min-height: 0; }
+body.kit-chanfro .topo-acoes { margin-left: auto; }
+body.kit-chanfro .barra { max-width: calc(100% - 20px); overflow-x: auto; scrollbar-width: none; }
+/* duas barrinhas no alto do palco: a da direita desce uma linha */
+body.kit .k-palco:has(.k-se) .k-sd { top: 62px; }
+/* Grafismos tinha uma regra própria para tela pequena, de antes do visual comum */
+body.kit .k-corpo > .stage { min-height: 0; height: auto; }
