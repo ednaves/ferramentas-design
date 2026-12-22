@@ -40,10 +40,10 @@
       desc: 'Padrões de faixas inclinadas e de furos: modelos prontos, degradês de espessura e inclinação, 12 modos. Exporta SVG, PNG, DXF, STL e STEP.' },
     { id: 'fontes', nome: 'Fontes', tag: 'TYPE', tipo: 'Converter e organizar fontes', cor: '#5c7cff', url: 'https://verifica-nome.edsonnaves09.workers.dev/fontes/', local: 'http://127.0.0.1:4880/',
       desc: 'Converte formatos (TTF, OTF, WOFF, WOFF2), normaliza nomes, unifica famílias e extrai as estáticas de uma variable.',
-      aviso: 'Na internet, com a mesma senha do Verificar nome.' },
+      aviso: 'As fontes não saem do seu aparelho.' },
     { id: 'verifica', nome: 'Verificar nome', tag: 'INPI', tipo: 'Chance de registro da marca', cor: '#ff4fd8', url: 'https://verifica-nome.edsonnaves09.workers.dev/',
       desc: 'Procura marcas iguais e parecidas no INPI, estima a chance de registro e confere o domínio. Exporta o relatório em PDF.',
-      aviso: 'Na internet, com senha: abre de qualquer aparelho.' },
+      aviso: 'Seu histórico só aparece no seu aparelho.' },
   ].filter((f) => !f.soLocal || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
 
   const script = document.currentScript;
