@@ -38,14 +38,30 @@ const btVoltar = botaoIcone('desfazer', 'Desfazer (⌘Z)', () => voltar(passado,
 const pintarHist = () => { btVoltar.disabled = !passado.length; btRefazer.disabled = !futuro.length; };
 
 // ---------------- família e desenho
-const lista = () => familias(st.base);
-const famDe = (id) => ({ ...(lista().find((x) => x.id === id) || lista()[0]).fam });
+// ---------------- meus estilos: guardados fora do histórico, para trocar de logo ou desfazer não levar embora
+const CHAVE_ME = 'icones.estilos', CORES_ME = ['cor', 'fundo', 'cor2', 'corCaixa', 'corDentro', 'corSombra'], hexOk = (v) => /^#[0-9a-f]{6}$/i.test(v);
+const CHAVES_ME = [...Object.keys(PADRAO), 'caixa', 'miolo', 'sombra', 'respiro', 'raioCaixa', 'tamCaixa', 'espCaixa'];
+// só entra o que a ferramenta conhece: vale para o navegador e para arquivo trazido de fora
+function limpo(e) {
+  if (!e || typeof e !== 'object' || !e.fam || typeof e.fam !== 'object') return null; const fam = {}, cores = {};
+  for (const k of CHAVES_ME) { const v = e.fam[k]; if (k in PADRAO ? typeof v === typeof PADRAO[k] : ['number', 'string'].includes(typeof v)) if (typeof v === 'number' ? Number.isFinite(v) : /^[a-z]+$/i.test(v)) fam[k] = v; }
+  if (!Object.keys(fam).length) return null; if (e.cores && ['cor', 'fundo', 'cor2'].every((k) => hexOk(e.cores[k]))) for (const k of CORES_ME) if (hexOk(e.cores[k])) cores[k] = e.cores[k].toLowerCase();
+  return { id: /^meu-[a-z0-9]+$/.test(e.id) ? e.id : novoId(), nome: String(e.nome || 'Meu estilo').trim().slice(0, 40) || 'Meu estilo', fam, ...(cores.cor ? { cores } : {}) };
+}
+const novoId = () => 'meu-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const lerMeus = () => { try { const v = JSON.parse(localStorage.getItem(CHAVE_ME) || '[]'); return Array.isArray(v) ? v.map(limpo).filter(Boolean) : []; } catch { return []; } };
+let meusEst = lerMeus(), salvando = null, mexendo = null;
+function gravarMeus(novo) { try { localStorage.setItem(CHAVE_ME, JSON.stringify(novo)); } catch { aviso('O navegador não deixou guardar. Verifique o espaço ou a navegação privada.'); return false; } meusEst = novo; return true; }
+const meuDe = (id) => meusEst.find((x) => x.id === id);
+const lista = () => [...meusEst.map((x) => ({ ...x, g: 'meus', fam: { ...PADRAO, ...x.fam } })), ...familias(st.base)];
+const TODOS_G = { meus: 'Meus estilos', ...GRUPOS };
+const famDe = (id) => ({ ...(lista().find((x) => x.id === id) || familias(st.base)[0]).fam });
 const atual = () => { const F = { ...PADRAO, ...(espia ? famDe(espia) : { ...famDe(st.fam), ...st.aj }) }; if (!espia) caber(F); return F; };
 // efeito ligado à mão que passaria da área do ícone: encolhe o desenho o bastante, a não ser que a pessoa já tenha escolhido o tamanho
 function caber(F) { const a = st.aj; if ('tamanho' in a || (F.caixa && F.caixa !== 'sem')) return; let t = F.tamanho; if ('volume' in a) t = Math.min(t, 100 - 5.3 * F.volume); if ('halo' in a) t = Math.min(t, 100 - 9 * F.halo); if ('desloca' in a && F.estilo === 'duotom') t = Math.min(t, 100 - 5 * F.desloca); if ('sombraX' in a || 'sombraY' in a) t = Math.min(t, 100 - 6 * Math.max(Math.abs(F.sombraX), Math.abs(F.sombraY))); F.tamanho = Math.round(t); }
 const item = (o) => o.m != null ? { nome: st.meus[o.m]?.nome || 'Ícone', formas: [st.meus[o.m]?.d || []] } : { nome: o.n, formas: MAPA.get(o.n)?.[3] || [[]] };
 const forma = (o) => { const i = item(o); return i.formas[o.f] || i.formas[0]; };
-const paleta = () => ({ cor: st.cor, fundo: st.fundo, cor2: st.cor2, caixa: st.corCaixa, dentro: st.corDentro, sombra: st.corSombra });
+const palDe = (c) => ({ cor: c.cor, fundo: c.fundo, cor2: c.cor2, caixa: c.corCaixa, dentro: c.corDentro, sombra: c.corSombra }), paleta = () => palDe((espia && meuDe(espia)?.cores) || st);
 const miolo = (o, fam, P = paleta(), contorno) => D.miolo(forma(o), fam, P, contorno);
 const svgIc = (o, fam, P) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${miolo(o, fam, P)}</svg>`;
 const arquivoSVG = (o, contorno, m = 0) => `<svg xmlns="http://www.w3.org/2000/svg" width="${24 + 2 * m}" height="${24 + 2 * m}" viewBox="${-m} ${-m} ${24 + 2 * m} ${24 + 2 * m}" fill="none">${miolo(o, atual(), paleta(), contorno)}</svg>\n`;
@@ -58,6 +74,7 @@ cartao.append(vistas); let barra2 = null;
 const irPara = (v) => { vista = v; vistas.definir(v); pintar(); };
 function pintar() {
   document.body.style.setProperty('--fundo-ic', st.fundo); document.body.style.setProperty('--cor-ic', st.cor);
+  { const p = paleta(); cartao.style.setProperty('--fundo-ic', p.fundo); cartao.style.setProperty('--cor-ic', p.cor); }
   barra2?.remove(); barra2 = null; vistas.hidden = vista === 'filme'; if (vista !== 'filme') cancelAnimationFrame(quadro);
   ({ conjunto: vConjunto, comparar: vComparar, prova: vProva, filme: vFilme, zoom: vZoom })[vista](); marcarFamilia();
 }
@@ -75,12 +92,14 @@ function vConjunto() {
 function cartaoFam(x, n) {
   const am = st.conj.length ? st.conj.slice(0, n) : doPacote('Site').slice(0, n), F = x.id === st.fam ? { ...x.fam, ...st.aj } : x.fam;
   const b = h('button', { type: 'button', class: 'ic-fam' + (x.id === st.fam ? ' on' : ''), 'data-f': x.id, 'aria-pressed': x.id === st.fam, onclick: () => escolher(x.id) });
-  b.innerHTML = `<i>${am.map((o) => `<span>${svgIc(o, F)}</span>`).join('')}</i><b><span>${x.nome}</span></b>`; return b;
+  const P = palDe(x.id !== st.fam && x.cores || st);
+  b.innerHTML = `<i style="background:${P.fundo}">${am.map((o) => `<span>${svgIc(o, F, P)}</span>`).join('')}</i><b><span></span></b>`; b.querySelector('b span').textContent = x.nome; return b;
 }
-function vComparar() { const L = lista(); palco.replaceChildren(h('div', { class: 'ic-comp' }, Object.entries(GRUPOS).flatMap(([g, nome]) => [h('p', {}, nome), ...L.filter((x) => x.g === g).map((x) => cartaoFam(x, 8))]))); }
-function escolher(id) { espia = null; gfam = null; st.fam = id; st.aj = {}; mudou(); pintarFamilias(); pintarAjustes(); pintarCor(); }
+function vComparar() { const L = lista(); palco.replaceChildren(h('div', { class: 'ic-comp' }, Object.entries(TODOS_G).filter(([g]) => g !== 'meus' || meusEst.length).flatMap(([g, nome]) => [h('p', {}, nome), ...L.filter((x) => x.g === g).map((x) => cartaoFam(x, 8))]))); }
+const usarCores = (c) => { for (const k of CORES_ME) st[k] = c[k]; };
+function escolher(id) { const c = meuDe(id)?.cores; espia = null; gfam = null; salvando = null; mexendo = null; st.fam = id; st.aj = {}; if (c) usarCores(c); mudou(); pintarFamilias(); pintarAjustes(); pintarCor(); }
 function vProva() {
-  const F = atual(), am = st.conj.slice(0, innerWidth <= 760 ? 5 : 8), inv = { cor: st.fundo, fundo: st.cor, cor2: st.cor2 };
+  const F = atual(), am = st.conj.slice(0, innerWidth <= 760 ? 5 : 8), pp = paleta(), inv = { cor: pp.fundo, fundo: pp.cor, cor2: pp.cor2 };
   const bloco = (P) => { const d = h('div', { style: `background:${P.fundo};color:${P.cor}` }); d.innerHTML = [16, 24, 32, 48].map((t) => `<p><span>${t} px</span>${am.map((o) => `<i style="width:${t}px;height:${t}px">${svgIc(o, F, P)}</i>`).join('')}</p>`).join(''); return d; };
   palco.replaceChildren(h('div', { class: 'ic-prova' }, bloco(paleta()), bloco(inv)));
 }
@@ -134,17 +153,53 @@ function miniaturas() { if (!minis.length || !minis[0].c.isConnected || minis[0]
 
 // ---------------- painel
 let pn, cxFam, cxAj, cxBib, cxCor, cxLogo, cxMov, busca = '';
-function mudou() { guardar(); pintar(); }
+function mudou() { guardar(); pintar(); if (cxAj) marcarSecoes(); }
 function marcarFamilia() { document.querySelectorAll('.ic-fam').forEach((b) => { b.classList.toggle('on', b.dataset.f === st.fam); b.setAttribute('aria-pressed', b.dataset.f === st.fam); }); }
 function pintarFamilias() {
   const L = lista(), g = gfam || L.find((x) => x.id === st.fam)?.g || 'linha';
-  cxFam.replaceChildren(h('div', { class: 'ic-gr' }, segmentado({ linha: 'Linha', cor: 'Cor', cheio: 'Cheio', caixa: 'Caixa' }, g, (v) => { gfam = v; pintarFamilias(); }), botaoIcone('sortear', 'Sortear um estilo', sortear)),
+  cxFam.replaceChildren(h('div', { class: 'ic-gr' }, segmentado({ meus: 'Meus', linha: 'Linha', cor: 'Cor', cheio: 'Cheio', caixa: 'Caixa' }, g, (v) => { gfam = v; mexendo = null; pintarFamilias(); }), botaoIcone('sortear', 'Sortear um estilo', sortear)),
     h('div', { class: 'ic-lista' }, L.filter((x) => x.g === g).map((x) => { const b = cartaoFam(x, 3); b.firstChild.style.gridTemplateColumns = 'repeat(3,1fr)';
     // passar o mouse já mostra no conjunto inteiro; o clique fixa
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && x.id !== st.fam && vista !== 'comparar') { espia = x.id; pintar(); } }); b.addEventListener('pointerleave', () => { if (espia) { espia = null; pintar(); } }); return b; })));
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && x.id !== st.fam && vista !== 'comparar') { espia = x.id; pintar(); } }); b.addEventListener('pointerleave', () => { if (espia) { espia = null; pintar(); } }); return g === 'meus' ? h('div', { class: 'ic-meu' }, b, acoesMeu(x)) : b; })), g === 'meus' ? peMeus() : null);
 }
+const refazMeus = () => { pintarFamilias(); pintarAjustes(); if (vista === 'comparar') pintar(); };
+// embaixo de cada estilo meu: renomear e apagar, sem janela por cima
+function acoesMeu(x) {
+  if (mexendo?.id === x.id && mexendo.o === 'nome') { const i = h('input', { type: 'text', class: 'ic-nome', maxlength: 40, value: x.nome, 'aria-label': 'Novo nome' }); let fim = false;
+    const ok = (vale) => { if (fim) return; fim = true; mexendo = null; const n = i.value.trim(); if (vale && n && n !== x.nome) gravarMeus(meusEst.map((e) => e.id === x.id ? { ...e, nome: n } : e)); refazMeus(); };
+    i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(true); if (e.key === 'Escape') { e.stopPropagation(); ok(false); } }); i.addEventListener('blur', () => ok(true)); requestAnimationFrame(() => { i.focus(); i.select(); }); return i; }
+  if (mexendo?.id === x.id) return h('div', { class: 'ic-meu-ac' }, h('span', {}, 'Apagar?'), h('button', { type: 'button', class: 'k-fino', onclick: () => apagarMeu(x.id) }, 'Sim'), h('button', { type: 'button', class: 'k-fino', onclick: () => { mexendo = null; pintarFamilias(); } }, 'Não'));
+  const ab = (o) => () => { mexendo = { id: x.id, o }; espia = null; pintarFamilias(); }; return h('div', { class: 'ic-meu-ac' }, h('button', { type: 'button', class: 'k-fino', 'aria-label': 'Renomear ' + x.nome, onclick: ab('nome') }, 'Renomear'), h('button', { type: 'button', class: 'k-fino', 'aria-label': 'Apagar ' + x.nome, onclick: ab('apagar') }, 'Apagar'));
+}
+function apagarMeu(id) {   // se estiver em uso, o desenho na tela continua igual
+  const e = meuDe(id); if (!e || !gravarMeus(meusEst.filter((x) => x.id !== id))) return; mexendo = null; espia = null; if (st.fam === id) { st.fam = 'fiel'; st.aj = { ...PADRAO, ...e.fam, ...st.aj }; gfam = 'meus'; mudou(); } refazMeus(); aviso(`${e.nome} foi apagado.`);
+}
+function peMeus() {
+  const f = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => { const a = f.files[0]; f.value = ''; if (!a) return; try { const v = JSON.parse(await a.text()), L = (Array.isArray(v) ? v : v.estilos).map(limpo).filter(Boolean); if (!L.length) throw 0; const ids = new Set(L.map((x) => x.id)); if (gravarMeus([...L, ...meusEst.filter((x) => !ids.has(x.id))])) { refazMeus(); aviso(L.length === 1 ? '1 estilo trazido.' : L.length + ' estilos trazidos.'); } } catch { aviso('Este arquivo não tem estilos salvos daqui.'); } } });
+  return h('div', { class: 'ic-pe-meus' }, meusEst.length ? null : h('p', { class: 'ic-sem' }, 'Você ainda não salvou nenhum estilo. Escolha um, mude o que quiser em Ajustar e toque em Salvar meu estilo.'),
+    nota('Ficam guardados neste navegador. Para usar em outro computador, leve o arquivo.'), h('div', { class: 'ic-outros' }, meusEst.length ? h('button', { type: 'button', class: 'k-fino', onclick: () => baixar(new Blob([JSON.stringify({ ferramenta: 'icones', estilos: meusEst }, null, 1)], { type: 'application/json' }), 'meus-estilos-de-icones.json') }, 'Baixar arquivo') : null, h('button', { type: 'button', class: 'k-fino', onclick: () => f.click() }, 'Abrir arquivo'), f));
+}
+// o que está na tela agora, inteiro: não muda quando o logo muda
+const fotoEstilo = (comCores) => { const F = atual(), fam = {}, cores = {}; for (const k of CHAVES_ME) if (F[k] != null) fam[k] = F[k]; for (const k of CORES_ME) if (st[k]) cores[k] = st[k]; return { fam, ...(comCores ? { cores } : {}) }; };
+function salvarNovo(nome, comCores) {
+  const id = novoId(); if (!gravarMeus([{ id, nome: nome.trim().slice(0, 40) || sugestao(), ...fotoEstilo(comCores) }, ...meusEst])) return; salvando = null; espia = null; gfam = null; st.fam = id; st.aj = {}; mudou(); refazMeus(); pintarCor(); aviso('Estilo salvo. Está em Estilo, na lista Meus.');
+}
+function atualizarMeu() { const e = meuDe(st.fam); if (!e || !gravarMeus(meusEst.map((x) => x.id === e.id ? { id: e.id, nome: e.nome, ...fotoEstilo(!!e.cores) } : x))) return; st.aj = {}; mudou(); refazMeus(); aviso(`${e.nome} foi atualizado.`); }
+const sugestao = () => { let n = 1; while (meusEst.some((x) => x.nome === 'Meu estilo ' + n)) n++; return 'Meu estilo ' + n; };
+const coresMudaram = (e) => !!e?.cores && CORES_ME.some((k) => (st[k] || '') !== (e.cores[k] || ''));
+function barraSalvar() {
+  const cx = h('div', { class: 'ic-salvar' }), meu = meuDe(st.fam), mudei = Object.keys(st.aj).length > 0 || coresMudaram(meu);
+  if (salvando) {
+    const i = h('input', { type: 'text', class: 'ic-nome', maxlength: 40, value: salvando.nome, 'aria-label': 'Nome do estilo', oninput: () => { salvando.nome = i.value; } }), sai = () => { salvando = null; pintarAjustes(); };
+    i.addEventListener('keydown', (e) => { if (e.key === 'Enter') salvarNovo(i.value, salvando.cores); if (e.key === 'Escape') { e.stopPropagation(); sai(); } }); if (salvando.novo) { salvando.novo = false; requestAnimationFrame(() => { i.focus(); i.select(); }); }
+    cx.append(i, h('label', { class: 'liga' }, h('input', { type: 'checkbox', checked: salvando.cores, onchange: (e) => { salvando.cores = e.target.checked; } }), 'Guardar também as cores'), h('div', { class: 'ic-outros' }, pilula('Salvar', { prim: true, aoClicar: () => salvarNovo(i.value, salvando.cores) }), pilula('Cancelar', { aoClicar: sai }))); return cx;
+  }
+  const abre = () => { salvando = { nome: sugestao(), cores: true, novo: true }; pintarAjustes(); };
+  cx.append(h('div', { class: 'ic-outros' }, meu && mudei ? pilula('Atualizar', { prim: true, titulo: 'Gravar as mudanças em ' + meu.nome, aoClicar: atualizarMeu }) : null, pilula(meu ? 'Salvar como novo' : 'Salvar meu estilo', { prim: !meu, aoClicar: abre }), Object.keys(st.aj).length ? h('button', { type: 'button', class: 'k-fino', title: 'Voltar tudo ao original', onclick: () => { st.aj = {}; mudou(); pintarAjustes(); pintarFamilias(); pintarCor(); } }, 'Desfazer ajustes') : null)); return cx;
+}
+addEventListener('storage', (e) => { if (e.key === CHAVE_ME) { meusEst = lerMeus(); refazMeus(); pintar(); } });   // outra aba aberta
 function sortear() {
-  const de = (a) => a[Math.floor(Math.random() * a.length)], x = de(lista().filter((v) => v.id !== st.fam)), aj = {}, cx = x.fam.caixa !== 'sem'; aj.raio = de([0, 1, 2, 3, 4]); aj.ponta = aj.raio < 1 ? 'butt' : 'round'; aj.esp = x.fam.dupla ? x.fam.esp : de([1.25, 1.5, 1.75, 2, 2.5]);
+  const de = (a) => a[Math.floor(Math.random() * a.length)], x = de(familias(st.base).filter((v) => v.id !== st.fam)), aj = {}, cx = x.fam.caixa !== 'sem'; aj.raio = de([0, 1, 2, 3, 4]); aj.ponta = aj.raio < 1 ? 'butt' : 'round'; aj.esp = x.fam.dupla ? x.fam.esp : de([1.25, 1.5, 1.75, 2, 2.5]);
   if (cx) aj.caixa = de(Object.keys(CAIXAS).slice(1)); if (x.fam.volume) aj.giroVol = de([45, 135, 90]); if (Math.random() < 0.25) aj.quadra = 80; st.fam = x.id; st.aj = aj; gfam = null; espia = null; mudou(); pintarFamilias(); pintarAjustes(); pintarCor();
 }
 // mexer num controle que depende de outro já liga o outro: nada fica parado sem explicação
@@ -183,7 +238,7 @@ const SECOES = {
   prop: ['Proporção', '<path d="M4 9V4h5M20 15v5h-5M4 4l16 16"/>', ['tamanho', 'largura', 'inclina', 'ponto']],
 };
 let secao = 'cantos'; try { const v = localStorage.getItem('icones.secao'); if (v in SECOES) secao = v; } catch {}
-const marcarSecoes = () => cxAj.querySelectorAll('.ic-sec button').forEach((b) => b.classList.toggle('mudou', SECOES[b.dataset.s][2].some((k) => k in st.aj)));
+let cxSalvar; const marcarSecoes = () => { if (cxSalvar?.isConnected && !salvando) { const n = barraSalvar(); cxSalvar.replaceWith(n); cxSalvar = n; } cxAj.querySelectorAll('.ic-sec button').forEach((b) => b.classList.toggle('mudou', SECOES[b.dataset.s][2].some((k) => k in st.aj))); };
 function pintarAjustes() {
   const foco = cxAj.contains(document.activeElement) && document.activeElement.matches('.ic-regua > input') ? document.activeElement.getAttribute('aria-label') : null;
   const F = atual(), em = F.caixa && F.caixa !== 'sem', cheio = F.estilo === 'cheio', R = (...a) => regua(...a), pon = (k) => (v) => ajuste(k, v, true);
@@ -210,7 +265,7 @@ function pintarAjustes() {
   const nav = h('div', { class: 'ic-sec', role: 'tablist', 'aria-label': 'O que ajustar' }, Object.entries(SECOES).map(([k, [n, d]]) => { const b = h('button', { type: 'button', role: 'tab', 'data-s': k, 'aria-selected': k === secao, class: k === secao ? 'on' : '', onclick: () => { secao = k; try { localStorage.setItem('icones.secao', k); } catch {} pintarAjustes(); } }); b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500">${d}</svg><span>${n}</span>`; return b; }));
   const mexeu = SECOES[secao][2].some((k) => k in st.aj), est = lista().find((x) => x.id === st.fam)?.nome || '';
   cxAj.replaceChildren(nav, h('div', { class: 'ic-secao', role: 'tabpanel' }, h('div', { class: 'ic-tit' }, h('b', {}, SECOES[secao][0]), mexeu ? h('button', { type: 'button', class: 'k-fino', onclick: () => { for (const k of SECOES[secao][2]) delete st.aj[k]; mudou(); pintarAjustes(); pintarCor(); } }, 'Restaurar') : null), ...partes[secao]().filter(Boolean)),
-    h('div', { class: 'ic-pe' }, nota(`Ajustando o estilo ${est}. O ponto marca onde você já mexeu.`), h('button', { type: 'button', class: 'k-fino', onclick: () => { st.aj = {}; mudou(); pintarAjustes(); pintarFamilias(); pintarCor(); } }, 'Voltar tudo ao original')));
+    nota(`Ajustando o estilo ${est}. O ponto marca onde você já mexeu.`), cxSalvar = barraSalvar());
   marcarSecoes(); if (foco) [...cxAj.querySelectorAll('[aria-label]')].find((x) => x.getAttribute('aria-label') === foco)?.focus({ preventScroll: true });
 }
 const irAba = (k) => document.querySelector(`#painel .k-abas [data-k=${k}]`)?.click();
