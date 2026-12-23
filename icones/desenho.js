@@ -1,5 +1,5 @@
 // Ícones: transforma forma + família + cores em SVG, canvas ou PDF. Uma conta só para todos os formatos.
-import { camadas, linhas, caixaD, recorte, longa, anel, ENCAIXE, RAIO_CAIXA } from './motor.js?v=12';
+import { camadas, linhas, caixaD, recorte, longa, anel, ENCAIXE, RAIO_CAIXA } from './motor.js?v=13';
 import { clamp01, suave } from '../comum/estudio.js';
 export const misturar = (a, b, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 const claro = (x) => [1, 3, 5].reduce((s, i, j) => s + parseInt(x.slice(i, i + 2), 16) / 255 * [0.3, 0.59, 0.11][j], 0);

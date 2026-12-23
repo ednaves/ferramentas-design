@@ -1,6 +1,6 @@
 // Ícones em movimento. Cada filme é uma função do tempo: o mesmo t dá sempre o mesmo quadro (prévia, MP4, GIF e PNG iguais).
-import { caixaDe, noCanvas, tracar, base, tintar, P2, degrade } from './desenho.js?v=8';
-import { linhas, amostrar, caixaD, PADRAO } from './motor.js?v=12';
+import { caixaDe, noCanvas, tracar, base, tintar, P2, degrade } from './desenho.js?v=9';
+import { linhas, amostrar, caixaD, PADRAO } from './motor.js?v=13';
 import { clamp01, mix, suave } from '../comum/estudio.js';
 
 const TAU = Math.PI * 2, pot = (t, n) => 1 - (1 - t) ** n;

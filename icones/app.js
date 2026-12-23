@@ -6,9 +6,9 @@ import { CORES } from '../comum/cores.js';
 import { zipar, video, gif, sequencia } from '../comum/exportar.js';
 import { lerD, dDoElemento } from '../comum/svg.js';
 import { ICONES } from './dados.js?v=5';
-import { PADRAO, familias, GRUPOS, CAIXAS, RAIO_CAIXA, caixaD, lerLogo } from './motor.js?v=12';
-import * as D from './desenho.js?v=8';
-import { FILMES, FILME, CURVAS, ORDENS, FUNDOS, PROP, ajustesDe, total, cena, cenaBorrada, marcas, svgAnimado } from './filmes.js?v=9';
+import { PADRAO, familias, GRUPOS, CAIXAS, RAIO_CAIXA, caixaD, lerLogo } from './motor.js?v=13';
+import * as D from './desenho.js?v=9';
+import { FILMES, FILME, CURVAS, ORDENS, FUNDOS, PROP, ajustesDe, total, cena, cenaBorrada, marcas, svgAnimado } from './filmes.js?v=10';
 
 const CHAVE = 'icones.estado', MAPA = new Map(ICONES.map((i) => [i[0], i]));
 const PACOTES = {
@@ -105,12 +105,19 @@ function vProva() {
 }
 let construcao = true;
 const copiaSVG = async (o, contorno) => { try { await navigator.clipboard.writeText(arquivoSVG(o, contorno)); aviso('SVG copiado. Cole no Figma ou no Illustrator.'); } catch { aviso('O navegador não deixou copiar.'); } };
+// o mesmo botão põe e tira; tirar a que está aberta passa para outra forma do mesmo ícone, se houver
+function trocaForma(o, i) {
+  const k = st.conj.findIndex((q) => q.n === o.n && q.m == null && (q.f || 0) === i);
+  if (k < 0) { st.conj.splice(aberto + 1, 0, { ...o, f: i }); aviso('Esta forma entrou no conjunto.'); }
+  else { const meu = k === aberto; st.conj.splice(k, 1); if (k < aberto) aberto--; else if (meu) { const j = st.conj.findIndex((q) => q.n === o.n); aberto = Math.max(0, j); if (j < 0) { vista = 'conjunto'; vistas.definir(vista); } } aviso('Esta forma saiu do conjunto.'); }
+  mudou(); pintarBib();
+}
 function vZoom() {
   const o = st.conj[aberto]; if (!o) return irPara('conjunto'); const it = item(o), F = atual();
   const guia = construcao ? `<svg viewBox="0 0 24 24" fill="none" stroke="${st.cor}" stroke-width=".03" opacity=".4">${Array.from({ length: 25 }, (_, i) => `<path d="M${i} 0V24M0 ${i}H24" opacity="${i % 12 ? 0.35 : 1}"/>`).join('')}<circle cx="12" cy="12" r="10"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M0 0L24 24M24 0L0 24" opacity=".6"/></svg>` : '';
   const folha = h('div', { class: 'ic-folha' }); folha.innerHTML = guia + svgIc(o, F);
   const formas = h('div', { class: 'ic-formas' }, it.formas.length > 1 ? it.formas.map((_, i) => { const b = h('button', { type: 'button', class: i === (o.f || 0) ? 'on' : '', title: 'Usar esta forma', 'aria-label': `Forma ${i + 1} de ${it.nome}`, onclick: () => { o.f = i; mudou(); pintarBib(); } }); b.innerHTML = svgIc({ ...o, f: i }, F);
-    const tem = st.conj.some((q) => q.n === o.n && (q.f || 0) === i); return h('div', {}, b, h('button', { type: 'button', class: 'mais', disabled: tem, title: tem ? 'Esta forma já está no conjunto' : 'Levar esta forma também', 'aria-label': `Levar também a forma ${i + 1}`, onclick: () => { st.conj.splice(aberto + 1, 0, { ...o, f: i }); mudou(); contar(); aviso('Esta forma entrou no conjunto.'); } }, tem ? '✓' : '+')); }) : null);
+    const tem = st.conj.some((q) => q.n === o.n && (q.f || 0) === i); return h('div', {}, b, h('button', { type: 'button', class: 'mais' + (tem ? ' tem' : ''), 'aria-pressed': String(tem), title: tem ? 'Tirar esta forma do conjunto' : 'Levar esta forma também', 'aria-label': `Forma ${i + 1} no conjunto`, onclick: () => trocaForma(o, i) }, tem ? '✓' : '+')); }) : null);
   palco.replaceChildren(h('div', { class: 'ic-zoom' }, folha, formas));
   const N = st.conj.length, anda = (d) => { aberto = (aberto + d + N) % N; pintar(); };
   const tirar = () => { st.conj.splice(aberto, 1); aberto = Math.max(0, Math.min(aberto, st.conj.length - 1)); mudou(); pintarBib(); };
