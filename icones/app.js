@@ -6,9 +6,9 @@ import { CORES } from '../comum/cores.js';
 import { zipar, video, gif, sequencia } from '../comum/exportar.js';
 import { lerD, dDoElemento } from '../comum/svg.js';
 import { ICONES } from './dados.js?v=5';
-import { PADRAO, familias, GRUPOS, CAIXAS, RAIO_CAIXA, caixaD, lerLogo } from './motor.js?v=13';
-import * as D from './desenho.js?v=9';
-import { FILMES, FILME, CURVAS, ORDENS, FUNDOS, PROP, ajustesDe, total, cena, cenaBorrada, marcas, svgAnimado } from './filmes.js?v=10';
+import { PADRAO, familias, GRUPOS, CAIXAS, RAIO_CAIXA, caixaD, lerLogo } from './motor.js?v=14';
+import * as D from './desenho.js?v=10';
+import { FILMES, FILME, CURVAS, ORDENS, FUNDOS, PROP, ajustesDe, total, cena, cenaBorrada, marcas, svgAnimado } from './filmes.js?v=11';
 
 const CHAVE = 'icones.estado', MAPA = new Map(ICONES.map((i) => [i[0], i]));
 const PACOTES = {

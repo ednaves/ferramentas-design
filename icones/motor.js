@@ -46,43 +46,43 @@ function unirArcos(segs, fechado) {
   return some.size ? segs.filter((g) => !some.has(g)).map((g) => troca.get(g) || g) : segs;
 }
 
-// o menor raio com que o canto cabe na área do ícone e não estica demais o desenho (ax,ay → bx,by: as duas direções)
-function raioMinimo(X, Y, ax, ay, bx, by, abs, r0, livre) {
-  const m = 1 / Math.cos(abs / 2), vx = ax - bx, vy = ay - by, l = Math.hypot(vx, vy) || 1, ux = vx / l, uy = vy / l; let r = Math.max(0, r0 - 1.8 / (m - 1));
-  if (livre) return Math.min(r, r0);
-  for (; r < r0; r += 0.1) { const d = (r > 0.05 ? 1 : m) - r * (m - 1), x = X + ux * d, y = Y + uy * d; if (x > -0.1 && y > -0.1 && x < 24.1 && y < 24.1) break; }
-  return Math.min(r, r0);
-}
-
-// ---- cantos: desfaz o arredondado do desenho e refaz com o raio pedido, na mesma proporção
-// ang: inclinação do corte em relação à horizontal; o lado esquerdo e o direito ficam espelhados
-// livre: não arredonda por falta de espaço (quem chama encolhe o desenho para caber)
-function cantos(s, raio, tipo, ang = 45, livre = false) {
+// ---- cantos: desfaz o arredondado do desenho e refaz com o raio pedido em todas as quinas entre duas retas
+// a força de cada quina vem do desenho (raio original / 2) ou, se era viva, do tamanho dos lados
+// ang: inclinação do corte nos cantos retos; toca(x, y): outra linha chega nessa quina, então ela fica no lugar
+// apoio(seg, x, y): até onde o canto pode comer a reta sem soltar a linha que encosta nela
+function cantos(s, raio, tipo, ang = 45, toca = null, apoio = null) {
   let segs = s.segs.filter((g) => g.reta ? dist(g.x0, g.y0, g.x3, g.y3) > 1e-4 : true).map((g) => ({ ...g })); const n0 = segs.length;
   if (n0 < 2) return s;
   segs = unirArcos(segs, s.fechado); const n1 = segs.length;
   const viz = (i) => s.fechado ? segs[(i + segs.length) % segs.length] : segs[i];
-  const marcas = new Map(), piso = new Map(), tirar = new Set(), quinas = []; let desigual = false;
+  const marcas = new Map(), piso = new Map(), t0 = new Map(), tirar = new Set(), lados = [];
   for (let i = 0; i < n1; i++) {
     const g = segs[i], a = viz(i - 1), b = viz(i + 1); if (g.reta || !a?.reta || !b?.reta || a === b) continue;
-    const [ax, ay] = direcao(a), [bx, by] = direcao(b), cr = ax * by - ay * bx, ang = Math.atan2(cr, ax * bx + ay * by), abs = Math.abs(ang);
+    const [ax, ay] = direcao(a), [bx, by] = direcao(b), cr = ax * by - ay * bx, abs = Math.abs(Math.atan2(cr, ax * bx + ay * by));
     if (abs < 0.35 || abs > 2.7) continue;
     const t = ((b.x0 - a.x3) * by - (b.y0 - a.y3) * bx) / cr, r0 = t / Math.tan(abs / 2);
     if (!(t > 0) || r0 > 3.3) continue;
     const X = a.x3 + ax * t, Y = a.y3 + ay * t; if (Math.abs(dist(X, Y, b.x0, b.y0) - t) > 0.15) continue;   // não é canto redondo
-    tirar.add(g); marcas.set(a, r0 / 2); quinas.push({ a, abs, r0, lado: cr > 0, p: raioMinimo(X, Y, ax, ay, bx, by, abs, r0, livre) }); Object.assign(a, reta(a.x0, a.y0, X, Y)); Object.assign(b, reta(X, Y, b.x3, b.y3));
+    tirar.add(g); marcas.set(a, r0 / 2); t0.set(a, t); piso.set(a, Math.max(0, r0 - 1.8 / (1 / Math.cos(abs / 2) - 1))); lados.push(Math.sign(cr)); Object.assign(a, reta(a.x0, a.y0, X, Y)); Object.assign(b, reta(X, Y, b.x3, b.y3));
   }
-  // pontas parecidas do mesmo contorno recebem o mesmo tratamento: ou todas vivas, ou todas redondas
-  for (const q of quinas) { let p = q.p; for (const o of quinas) if (o.lado === q.lado && Math.abs(o.abs - q.abs) < 0.35 && o.p > p) p = o.p; if (p > q.p + 0.05) desigual = true; piso.set(q.a, Math.min(p, Math.max(q.r0, 0.1))); }
   segs = segs.filter((g) => !tirar.has(g)); const N = segs.length, corte = new Map();
+  // estrela: pontas e vãos se alternam, e todos levam a mesma força
+  if (s.fechado && lados.length > 5 && lados.length === N && lados.every((v, i) => v === -lados[(i + 1) % N])) { const v = Math.exp([...marcas.values()].reduce((a, x) => a + Math.log(Math.max(x, 0.05)), 0) / N); for (const g of segs) marcas.set(g, v); }
+  // quina que já era viva no desenho
   for (let i = 0; i < N; i++) {
-    const a = segs[i], b = i + 1 < N ? segs[i + 1] : s.fechado ? segs[0] : null; if (!b || !marcas.has(a)) continue; const rr = Math.max(raio * marcas.get(a), piso.get(a)); if (rr <= 0.02) continue;
+    const a = segs[i], b = i + 1 < N ? segs[i + 1] : s.fechado ? segs[0] : null; if (!b || marcas.has(a) || !a.reta || !b.reta || dist(a.x3, a.y3, b.x0, b.y0) > 1e-3) continue;
+    const [ax, ay] = direcao(a), [bx, by] = direcao(b), abs = Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by)); if (abs < 0.35 || abs > 2.7 || toca?.(a.x3, a.y3)) continue;
+    marcas.set(a, Math.min(1, Math.min(compSeg(a), compSeg(b)) / 5) * Math.min(1, (1.3 / abs) ** 2));   // quanto mais aguda, menor
+  }
+  for (let i = 0; i < N; i++) {
+    const a = segs[i], b = i + 1 < N ? segs[i + 1] : s.fechado ? segs[0] : null; if (!b || !marcas.has(a)) continue; const rr = Math.max(raio * marcas.get(a), piso.get(a) || 0); if (rr <= 0.02) continue;   // piso: canto muito fechado não vira uma lança
     const [ax, ay] = direcao(a), [bx, by] = direcao(b), abs = Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by));
     if (!(abs > 0.05) || compSeg(a) < 1e-3 || compSeg(b) < 1e-3) continue;
-    const antes = marcas.has(segs[(i - 1 + N) % N]) && (i || s.fechado), depois = marcas.has(b);
-    const t = Math.min(rr * Math.tan(abs / 2), compSeg(a) * (antes ? 0.5 : 0.98), compSeg(b) * (depois ? 0.5 : 0.98));
+    const antes = marcas.has(segs[(i - 1 + N) % N]) && (i || s.fechado), depois = marcas.has(b), m = tipo === 'cortado' ? 0.3 : 0.5;
+    const t = Math.min(rr * Math.tan(abs / 2), compSeg(a) * (antes ? m : 0.6), compSeg(b) * (depois ? m : 0.6), apoio ? Math.max(t0.get(a) || 0, Math.min(apoio(a, a.x3, a.y3), apoio(b, a.x3, a.y3))) : 1e9);
     let ta = t, tb = t;
-    if (tipo === 'cortado' && ang !== 45) { const q = Math.sqrt(Math.tan(ang * Math.PI / 180) ** (Math.abs(ax) - Math.abs(bx))); ta = t / q; tb = t * q; const e = Math.min(1, compSeg(a) * (antes ? 0.5 : 0.98) / ta, compSeg(b) * (depois ? 0.5 : 0.98) / tb); ta *= e; tb *= e; }
+    if (tipo === 'cortado' && ang !== 45) { const H = (x, y) => Math.abs(y) < 0.02, V = (x, y) => Math.abs(x) < 0.02, q = Math.tan(ang * Math.PI / 180), h = t * Math.min(1, 1 / q), v = t * Math.min(1, q);
+      if (H(ax, ay) && V(bx, by)) { ta = h; tb = v; } else if (V(ax, ay) && H(bx, by)) { ta = v; tb = h; } }
     corte.set(a, { t, ta, tb, abs, ax, ay, bx, by, x: a.x3, y: a.y3, b });
   }
   const ini = new Map(); for (const c of corte.values()) ini.set(c.b, c);
@@ -97,18 +97,19 @@ function cantos(s, raio, tipo, ang = 45, livre = false) {
       else { const k = 4 / 3 * Math.tan(c.abs / 4) / Math.tan(c.abs / 2) * c.t; out.push({ x0: q[0], y0: q[1], x1: q[0] + c.ax * k, y1: q[1] + c.ay * k, x2: fx - c.bx * k, y2: fy - c.by * k, x3: fx, y3: fy, reta: false }); }
     }
   }
-  return { segs: out, fechado: s.fechado, desigual };
+  return { segs: out, fechado: s.fechado };
 }
-// quanto encolher e deslocar para as pontas vivas caberem na área; null = não compensa
-function encolher(L, esp) {
-  let a = 99, b = 99, c = -99, d = -99; const w = esp / 2, lados = [];   // cada ponto: centro + sobra que não encolhe
+// quina viva estica o desenho: encolhe e desloca o conjunto para continuar no tamanho original e dentro da área; null = já cabe
+function encolher(L, S0, esp, vivo) {
+  const w = esp / 2, lados = [], lim = (S) => caixa(S.flatMap((s) => pontos(s, 8))), o = lim(S0), v = lim(L);   // cada ponto: centro + sobra que não encolhe
   for (const s of L) { const S = s.segs, n = S.length; S.forEach((g, k) => { for (const t of [0, 0.25, 0.5, 0.75, 1]) { const [x, y] = ponto(g, t); lados.push([x, y, -w, -w, w, w]); }
-    const h = k + 1 < n ? S[k + 1] : s.fechado ? S[0] : null; if (!h) return; const p = ponto(g, 0.98), q = ponto(h, 0.02), x = g.x3, y = g.y3, la = dist(...p, x, y), lb = dist(x, y, ...q); if (la < 1e-5 || lb < 1e-5) return;
+    const h = k + 1 < n ? S[k + 1] : s.fechado ? S[0] : null; if (!h || !vivo) return; const p = ponto(g, 0.98), q = ponto(h, 0.02), x = g.x3, y = g.y3, la = dist(...p, x, y), lb = dist(x, y, ...q); if (la < 1e-5 || lb < 1e-5) return;
     const ax = (x - p[0]) / la, ay = (y - p[1]) / la, bx = (q[0] - x) / lb, by = (q[1] - y) / lb, m = 1 / Math.max(1e-6, Math.sqrt((1 + ax * bx + ay * by) / 2)); if (m > 4) return; const vx = ax - bx, vy = ay - by, l = Math.hypot(vx, vy) || 1, X = vx / l * m * w, Y = vy / l * m * w; lados.push([x, y, X, Y, X, Y]); }); }
-  // maior escala em que largura e altura cabem em 24, e o deslocamento mais perto do centro
-  const cabe = (k) => { a = b = 99; c = d = -99; for (const [x, y, p, q, u, v] of lados) { const X = 12 + (x - 12) * k, Y = 12 + (y - 12) * k; a = Math.min(a, X + p); b = Math.min(b, Y + q); c = Math.max(c, X + u); d = Math.max(d, Y + v); } return c - a <= 24 && d - b <= 24; };
-  for (let k = 1; k > 0.8; k -= 0.01) if (cabe(k)) return { k, x: a < 0 ? -a : c > 24 ? 24 - c : 0, y: b < 0 ? -b : d > 24 ? 24 - d : 0 };
-  return null;
+  const sobra = (k) => { let a = 99, b = 99, c = -99, d = -99; for (const [x, y, p, q, u, z] of lados) { const X = 12 + (x - 12) * k, Y = 12 + (y - 12) * k; a = Math.min(a, X + p); b = Math.min(b, Y + q); c = Math.max(c, X + u); d = Math.max(d, Y + z); } return [a, b, c, d]; };
+  let k = Math.min(1, (o.w + 0.7) / (v.w || 1), (o.h + 0.7) / (v.h || 1)), c = sobra(k); while (k > 0.75 && (c[2] - c[0] > 24 || c[3] - c[1] > 24)) c = sobra(k -= 0.005);
+  // o meio do desenho fica onde estava, desde que caiba
+  const mx = o.x + o.w / 2, my = o.y + o.h / 2, centra = (m, i) => { const p = i ? 12 + (v.y + v.h / 2 - 12) * k : 12 + (v.x + v.w / 2 - 12) * k; let d = k < 0.999 ? m - p : 0; if (c[i] + d < 0) d = -c[i]; if (c[i + 2] + d > 24) d = 24 - c[i + 2]; return d; };
+  const x = centra(mx, 0), y = centra(my, 1); return k > 0.999 && Math.abs(x) + Math.abs(y) < 1e-3 ? null : { k, x, y };
 }
 
 const dentroDe = (p, P) => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) d = !d; } return d; };
@@ -116,10 +117,13 @@ const area = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const p = 
 const caixa = (P) => { let a = 99, b = 99, c = -99, d = -99; for (const [x, y] of P) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return { x: a, y: b, w: c - a, h: d - b }; };
 const perto = (p, P) => { let m = 1e9; for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], [bx, by] = P[i], l = (bx - ax) ** 2 + (by - ay) ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - ax) * (bx - ax) + (p[1] - ay) * (by - ay)) / l)) : 0; m = Math.min(m, dist(p[0], p[1], ax + (bx - ax) * t, ay + (by - ay) * t)); } return m; };
 
-// círculo → quadrado de cantos cheios: estica as alças das curvas de um contorno todo redondo
+// círculo → quadrado de cantos cheios: estica as alças de todo quarto de círculo alinhado (relógio, pino do mapa, cabeça)
 function quadrar(s, q) {
-  if (q <= 0 || !s.fechado || s.segs.some((g) => g.reta) || s.segs.length !== 4) return s; const c = caixa(pontos(s)); if (Math.abs(c.w - c.h) > 0.6) return s;
-  const e = 1 + 0.72 * q / 100; return { fechado: true, segs: s.segs.map((g) => ({ ...g, x1: g.x0 + (g.x1 - g.x0) * e, y1: g.y0 + (g.y1 - g.y0) * e, x2: g.x3 + (g.x2 - g.x3) * e, y2: g.y3 + (g.y2 - g.y3) * e })) };
+  if (q <= 0) return s; const e = 1 + 0.724 * q / 100, z = (v) => Math.abs(v) < 0.03, todo = s.fechado && s.segs.length === 4;
+  return { fechado: s.fechado, segs: s.segs.map((g) => {
+    if (g.reta) return g; const w = Math.abs(g.x3 - g.x0), h = Math.abs(g.y3 - g.y0), a = [g.x1 - g.x0, g.y1 - g.y0], b = [g.x2 - g.x3, g.y2 - g.y3], k = Math.max(w, h) * 0.5523;
+    if (Math.abs(w - h) > 0.15 || w < (todo ? 0.4 : 2) || !((z(a[0]) && z(b[1])) || (z(a[1]) && z(b[0]))) || Math.abs(Math.hypot(...a) - k) > 0.12 || Math.abs(Math.hypot(...b) - k) > 0.12) return g;
+    return { ...g, x1: g.x0 + a[0] * e, y1: g.y0 + a[1] * e, x2: g.x3 + b[0] * e, y2: g.y3 + b[1] * e }; }) };
 }
 const memoria = new Map();
 export function subsDe(forma) {
@@ -131,11 +135,11 @@ export function subsDe(forma) {
 // ---- desenho + família → { traços: [{ s, sw, papel }], ... } (papel: corpo, dentro, solto, ponto)
 export function compor(forma, fam) {
   const F = { ...PADRAO, ...fam }; F.esp *= { 16: 1.2, 48: 0.78 }[F.otico] || 1; if (F.otico == 48) F.detalhe *= 0.9;
-  let cabe = null; const S0 = subsDe(forma);
-  if (juncao(F) === 'miter' && S0.some((o) => cantos(o, F.raio, F.canto, F.angulo).desigual)) cabe = encolher(S0.map((o) => cantos(o, F.raio, F.canto, F.angulo, true)), F.esp);
-  let itens = S0.map((o) => {
+  const S0 = subsDe(forma), linhas0 = S0.map((s) => { const P = pontos(s, 10); if (s.fechado) P.push(P[0]); return P; });
+  const feitos = S0.map((o, i) => cantos(o, F.raio, F.canto, F.angulo, (x, y) => linhas0.some((P, j) => j !== i && P.length > 1 && perto([x, y], P) < 0.35), (g, x, y) => { let m = 1e9; const [ux, uy] = direcao(g), k = x === g.x3 && y === g.y3 ? -1 : 1; S0.forEach((q, j) => { if (j === i || q.fechado) return; const z = q.segs[q.segs.length - 1]; for (const [px, py] of [[q.segs[0].x0, q.segs[0].y0], [z.x3, z.y3]]) { const d = ((px - x) * ux + (py - y) * uy) * k; if (d > 0.35 && d < compSeg(g) && Math.abs((px - x) * uy - (py - y) * ux) < 0.4) m = Math.min(m, d * 0.95); } }); return m; })), cabe = encolher(feitos, S0, F.esp, juncao(F) === 'miter');
+  let itens = S0.map((o, io) => {
     const L = comprimento(o); if (L < 0.55 && !o.fechado) { const z = o.segs[o.segs.length - 1], p = [(o.segs[0].x0 + z.x3) / 2, (o.segs[0].y0 + z.y3) / 2]; return { ponto: p, P: [p] }; }
-    const s = quadrar(cantos(o, F.raio, F.canto, F.angulo, !!cabe), F.quadra), P = o.segs.flatMap((g) => { const k = Math.max(4, Math.ceil(compSeg(g) / 0.5)); return Array.from({ length: k }, (_, j) => ponto(g, j / k)); }).concat([ponto(o.segs[o.segs.length - 1], 1)]), c = caixa(P), A = area(P), a = P[0], b = P[P.length - 1];
+    const s = quadrar(feitos[io], F.quadra), P = o.segs.flatMap((g) => { const k = Math.max(4, Math.ceil(compSeg(g) / 0.5)); return Array.from({ length: k }, (_, j) => ponto(g, j / k)); }).concat([ponto(o.segs[o.segs.length - 1], 1)]), c = caixa(P), A = area(P), a = P[0], b = P[P.length - 1];
     // corpo = contorno fechado, ou aberto só na base (ex.: os ombros da pessoa)
     // arco solto (as ondas do Wi-Fi) ou aba aberta não é corpo: as pontas não chegam de frente na base
     const vaoA = dist(...a, ...b), rumo = (p, q) => Math.abs(((q[0] - p[0]) * (b[1] - a[1]) - (q[1] - p[1]) * (b[0] - a[0])) / ((dist(...p, ...q) * vaoA) || 1)), t0 = rumo(P[0], P[1]), t1 = rumo(P[P.length - 2], b), solto = !o.fechado && (A > c.w * c.h || vaoA > L * 0.8 || (vaoA > L * 0.5 && t0 > 0.3 && t0 < 0.8 && t1 > 0.3 && t1 < 0.8));
@@ -162,11 +166,13 @@ export function compor(forma, fam) {
     const i = corpos.find((c) => c.s.fechado) || null;
     if (i) {
       const L = comprimento(i.s), g = Math.min(F.vao + (F.ponta === 'butt' ? 0 : i.sw), L * 0.3), c = caixa(i.P), cx = c.x + c.w / 2, cy = c.y + c.h / 2, r = F.lado * Math.PI / 180;
-      let melhor = -1e9, onde = 0, q = 0; const ps = [];
+      let melhor = -1e9, onde = 0, q = 0; const ps = [], quinas = [];   // a abertura não cai em cima de um canto
+      i.s.segs.forEach((sg, k, S) => { const l = compSeg(sg), h = S[(k + 1) % S.length], [ax, ay] = direcao({ ...sg, x0: sg.reta ? sg.x0 : sg.x2, y0: sg.reta ? sg.y0 : sg.y2 }), [bx, by] = direcao({ ...h, x3: h.reta ? h.x3 : h.x1, y3: h.reta ? h.y3 : h.y1 }); q += l; if (ax * bx + ay * by < 0.93) quinas.push(q); if (!sg.reta && l < 4 && S[(k - 1 + S.length) % S.length].reta && h.reta) quinas.push(q - l / 2); }); q = 0;
       for (const sg of i.s.segs) { const l = compSeg(sg), n = Math.max(2, Math.round(l * 2)); for (let k = 0; k < n; k++) ps.push([q + l * k / n, ponto(sg, k / n)]); q += l; }
       for (const [l, p] of ps) {
         const dx = p[0] - cx, dy = cy - p[1], m = Math.hypot(dx, dy) || 1; let v = (dx * Math.cos(r) + dy * Math.sin(r)) / m * 6;
         for (const o of itens) if (o !== i) { const d = perto(p, o.P.length > 1 ? o.P : [o.P[0], o.P[0]]); if (d < g / 2 + 1.2) v -= (g / 2 + 1.2 - d) * 4; }
+        for (const c of quinas) { const d = Math.min(Math.abs(l - c), L - Math.abs(l - c)); if (d < g / 2 + 1.4) v -= (g / 2 + 1.4 - d) * 3; }
         if (v > melhor) { melhor = v; onde = l; }
       }
       const a = onde + g / 2, b = onde - g / 2 + L, dobro = { segs: i.s.segs.concat(i.s.segs) };
@@ -209,7 +215,7 @@ export function dDe(s) {
   return r + (s.fechado ? 'Z' : '');
 }
 const dPonto = ([x, y], sw, ponta, k = 0.62) => { const r = sw * k; return ponta === 'round' ? `M${f(x - r)} ${f(y)}A${f(r)} ${f(r)} 0 1 1 ${f(x + r)} ${f(y)}A${f(r)} ${f(r)} 0 1 1 ${f(x - r)} ${f(y)}Z` : `M${f(x - r)} ${f(y - r)}H${f(x + r)}V${f(y + r)}H${f(x - r)}Z`; };
-const juncao = (F) => F.encontro && F.encontro !== 'auto' ? F.encontro : F.canto === 'cortado' && F.raio > 0.02 ? 'bevel' : F.raio < 0.35 ? 'miter' : 'round';
+const juncao = (F) => F.encontro && F.encontro !== 'auto' ? F.encontro : 'round';
 
 // ---- Clipper: expandir traço, unir e recortar
 const cam = (s) => { const r = []; for (const [x, y] of pontos(s, 16)) { const p = { X: Math.round(x * E), Y: Math.round(y * E) }, u = r[r.length - 1]; if (!u || u.X !== p.X || u.Y !== p.Y) r.push(p); } return r; };
@@ -237,7 +243,7 @@ function ajustar(P, i, j, ta, tb, tol, out) {
     for (let k = 0; k <= n; k++) { const t = u[k], m = 1 - t, b0 = m * m * m, b1 = 3 * m * m * t, b2 = 3 * m * t * t, b3 = t * t * t, p = P[i + k];
       const ax = ta[0] * b1, ay = ta[1] * b1, bx = tb[0] * b2, by = tb[1] * b2, rx = p[0] - a[0] * (b0 + b1) - b[0] * (b2 + b3), ry = p[1] - a[1] * (b0 + b1) - b[1] * (b2 + b3);
       c00 += ax * ax + ay * ay; c01 += ax * bx + ay * by; c11 += bx * bx + by * by; x0 += ax * rx + ay * ry; x1 += bx * rx + by * ry; }
-    const det = c00 * c11 - c01 * c01; let l = det ? (x0 * c11 - x1 * c01) / det : 0, r = det ? (c00 * x1 - c01 * x0) / det : 0; if (l < D * 1e-3 || r < D * 1e-3) l = r = T / 3;
+    const det = c00 * c11 - c01 * c01; let l = det ? (x0 * c11 - x1 * c01) / det : 0, r = det ? (c00 * x1 - c01 * x0) / det : 0; if (l < D * 1e-3 || r < D * 1e-3 || l > T * 1.5 || r > T * 1.5) l = r = T / 3;   // alça maior que o próprio trecho: a conta disparou
     c1 = [a[0] + ta[0] * l, a[1] + ta[1] * l]; c2 = [b[0] + tb[0] * r, b[1] + tb[1] * r]; const g = { x0: a[0], y0: a[1], x1: c1[0], y1: c1[1], x2: c2[0], y2: c2[1], x3: b[0], y3: b[1] };
     pior = 0; onde = i + (n >> 1);
     for (let k = 1; k < n; k++) { const q = ponto(g, u[k]), p = P[i + k], d = dist(...q, ...p); if (d > pior) { pior = d; onde = i + k; }
@@ -421,7 +427,7 @@ export function lerLogo(texto) {
   const cores = [...new Set(uteis.map((v) => { const m = v.cor.match(/\d+(\.\d+)?/g); return m ? '#' + m.slice(0, 3).map((n) => Math.round(n).toString(16).padStart(2, '0')).join('') : null; }).filter(Boolean))].slice(0, 6);
   const curvo = curva / (total || 1), raioM = raios.length ? raios.sort((a, b) => a - b)[raios.length >> 1] : 0, contraste = grosso > 0 ? 1 - fino / grosso : 0;
   const macio = redondos > vivos || (vivos === 0 && curvo > 0.5);
-  const fam = { ...PADRAO, esp: Math.max(1, Math.min(2.75, Math.round(meio * 21 * 4) / 4)), raio: macio ? Math.max(1.5, Math.min(4, Math.round((raioM * 24 || 2.5) * 2) / 2)) : redondos ? 1 : 0, ponta: macio ? 'round' : 'butt', detalhe: contraste > 0.3 ? Math.round((1 - Math.min(0.45, contraste * 0.6)) * 20) / 20 : 1 };
+  const fam = { ...PADRAO, esp: Math.max(1, Math.min(2.75, Math.round(meio * 21 * 4) / 4)), raio: macio ? Math.max(1.5, Math.min(4, Math.round((raioM * 24 || 2.5) * 2) / 2)) : redondos ? 1 : 0, ponta: macio ? 'round' : 'butt', encontro: macio || redondos ? 'auto' : 'miter', detalhe: contraste > 0.3 ? Math.round((1 - Math.min(0.45, contraste * 0.6)) * 20) / 20 : 1 };
   const pct = (v) => Math.round(v * 100) + '%';
   return { fam, cores, leitura: [
     ['Traço', meio < 0.05 ? 'Fino' : meio < 0.13 ? 'Médio' : 'Grosso', `${pct(meio)} do lado do logo`],
@@ -437,7 +443,7 @@ export function familias(b) {
   const L = (v) => Math.max(0.75, Math.min(3, Math.round(v * 4) / 4)), fina = L(Math.min(b.esp, 1.75));
   return [
     ['fiel', 'linha', 'Fiel ao logo', b], ['leve', 'linha', 'Leve', { ...b, esp: L(Math.min(b.esp * 0.6, 1.25)) }], ['firme', 'linha', 'Firme', { ...b, esp: L(Math.max(b.esp * 1.3, 2.25)) }],
-    ['macia', 'linha', 'Macia', { ...b, raio: 4, ponta: 'round' }], ['reta', 'linha', 'Reta', { ...b, raio: 0, ponta: 'butt' }], ['cortada', 'linha', 'Canto cortado', { ...b, raio: 3, canto: 'cortado', ponta: 'butt' }],
+    ['macia', 'linha', 'Macia', { ...b, raio: 4, ponta: 'round' }], ['reta', 'linha', 'Reta', { ...b, raio: 0, ponta: 'butt', encontro: 'miter' }], ['cortada', 'linha', 'Canto cortado', { ...b, raio: 3, canto: 'cortado', ponta: 'butt' }],
     ['quadra', 'linha', 'Quadradona', { ...b, quadra: 80, raio: Math.max(b.raio, 2.5) }], ['aberta', 'linha', 'Aberta', { ...b, vao: 2.5 }], ['solta', 'linha', 'Linhas soltas', { ...b, junta: 0.9 }],
     ['dupla', 'linha', 'Linha dupla', { ...b, esp: Math.min(b.esp, 2), dupla: 1.1 }], ['tracada', 'linha', 'Tracejada', { ...b, esp: fina, corte: 'tracos' }], ['bolinha', 'linha', 'Bolinhas', { ...b, esp: fina, corte: 'bolinhas' }],
     ['tons', 'cor', 'Dois tons', { ...b, estilo: 'duotom' }], ['fora', 'cor', 'Fora do registro', { ...b, esp: fina, estilo: 'duotom', desloca: 1.6, tamanho: 92 }], ['hachura', 'cor', 'Hachura', { ...b, esp: fina, estilo: 'duotom', trama: 'linhas' }],
