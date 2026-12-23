@@ -3,4 +3,4 @@
 :HL["https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"d5n3TLjWvAld2THVnT4Pm","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"2lXV0GobmWUTwE9Gtgegs","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

@@ -44,6 +44,8 @@
     { id: 'verifica', nome: 'Verificar nome', tag: 'INPI', tipo: 'Chance de registro da marca', cor: '#ff4fd8', url: 'https://verifica-nome.edsonnaves09.workers.dev/',
       desc: 'Procura marcas iguais e parecidas no INPI, estima a chance de registro e confere o domínio. Exporta o relatório em PDF.',
       aviso: 'Seu histórico só aparece no seu aparelho.' },
+    { id: 'icones', nome: 'Ícones', tag: 'ICON', tipo: 'Família no traço da marca', cor: '#ff6b5e', url: '/icones/',
+      desc: 'O logo define o traço e nasce uma família de ícones inteira: escolha a família, os ícones e exporte SVG, PNG, PDF e vídeo.' },
   ].filter((f) => !f.soLocal || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
 
   const script = document.currentScript;

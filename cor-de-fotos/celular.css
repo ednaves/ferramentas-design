@@ -15,3 +15,7 @@
   body.kit.cm .card-acoes { flex-wrap: wrap; }
   body.kit.cm input[type=range] { height: 28px; }
 }
+@media (max-width: 760px) { /* o nome longo do zip cobria o menu: no celular fica só "Baixar" */
+  body.kit.cm #btn-zip { font-size: 0; padding: 0 16px; }
+  body.kit.cm #btn-zip::after { content: "Baixar"; font-size: 14px; }
+}

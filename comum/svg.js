@@ -6,8 +6,14 @@ const NS = 'http://www.w3.org/2000/svg';
 
 // ---------------------------------------------------------------- leitura do "d"
 function tokens(d) {
-  const r = [], re = /([MmLlHhVvCcSsQqTtAaZz])|(-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/g;
-  let m; while ((m = re.exec(d))) r.push(m[1] || parseFloat(m[2]));
+  const r = [], re = /[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g;
+  let m, arco = false, k = 0;
+  while ((m = re.exec(d))) {
+    if (/[a-z]/i.test(m[0][0])) { r.push(m[0]); arco = m[0] === 'A' || m[0] === 'a'; k = 0; continue; }
+    // no arco, as duas marcas (0 ou 1) podem vir coladas no número seguinte: "0 01-3-4"
+    if (arco && (k % 7 === 3 || k % 7 === 4)) { r.push(+m[0][0]); re.lastIndex = m.index + 1; } else r.push(parseFloat(m[0]));
+    k++;
+  }
   return r;
 }
 
@@ -80,7 +86,7 @@ export function lerD(d) {
   return subs.filter((s) => s.segs.length);
 }
 
-function dDoElemento(el) {
+export function dDoElemento(el) {
   const n = (a) => parseFloat(el.getAttribute(a) || 0);
   switch (el.tagName.toLowerCase()) {
     case 'path': return el.getAttribute('d') || '';

@@ -1,5 +1,5 @@
 /* Liga a tela ao Python que roda no navegador (motor.js): os pedidos que iriam ao servidor vão para ele.
- * A página define window.MOTOR = { zip, pacotes, peso } antes deste arquivo. */
+ * A página define window.MOTOR = { zip, pacotes, peso } antes deste arquivo; sem zip, o motor é só JavaScript (Cor de fotos). */
 (function () {
   const cfg = window.MOTOR, base = new URL('.', document.currentScript.src), esperas = new Map();
   const nosso = (u) => { const x = new URL(u, location.href); return x.origin === location.origin && x.pathname.startsWith('/api/') ? x.pathname + x.search : null; };
@@ -17,6 +17,7 @@
   cx.innerHTML = `<div class="py-caixa"><b>Preparando a ferramenta</b><p></p><div class="py-barra"><i></i></div></div>`;
   const texto = (t) => (cx.querySelector('p').textContent = t);
   texto(`Na primeira vez baixa cerca de ${cfg.peso} MB. Depois abre bem mais rápido. Seus arquivos não saem deste aparelho.`);
+  if (!cfg.zip) cx.hidden = true;                 // Cor de fotos: motor em JavaScript, abre na hora
   document.body.append(cx);
   function parou(titulo, t) {
     morto = true; cx.hidden = false; cx.querySelector('b').textContent = titulo; texto(t); cx.querySelector('.py-barra').hidden = true;
@@ -38,7 +39,7 @@
     }
     else if (m.tipo === 'resposta') { const e = esperas.get(m.id); esperas.delete(m.id); e?.ok(m); }
   };
-  w.postMessage({ tipo: 'ligar', cfg: { zip: new URL(cfg.zip, location.href).href, pacotes: cfg.pacotes } });
+  w.postMessage({ tipo: 'ligar', cfg: cfg.zip ? { zip: new URL(cfg.zip, location.href).href, pacotes: cfg.pacotes } : {} });
 
   function pedir(metodo, url, cab, corpo, andou) {
     if (morto) return Promise.reject(new Error('Recarregue a página.'));

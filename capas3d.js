@@ -229,6 +229,15 @@
       linhas.push(L([[-1.35, 0.25, 0.17], [1.35, 0.25, 0.17]], { fraca: true }));
       return { linhas, pitch: 0.12, yaw: 0.6, escala: 0.95 };
     },
+    // quatro ícones em placas: casa, coração, lupa e raio, todos no mesmo traço
+    icones() {
+      const linhas = [], s = 0.56, z = 0.09, placa = (cx, cy, ac) => { linhas.push(...caixa(cx, cy, 0, 1.02, 1.02, z * 2)); return (pts, o = {}) => linhas.push(L(pts.map(([x, y]) => [cx + x * s, cy + y * s, z]), { acento: ac, ...o })); };
+      const casa = placa(-0.6, 0.6); casa([[-0.5, -0.5], [-0.5, 0.1], [0, 0.55], [0.5, 0.1], [0.5, -0.5]], { fechado: true }); casa([[-0.16, -0.5], [-0.16, -0.08], [0.16, -0.08], [0.16, -0.5]]);
+      const cor = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU; cor.push([0.034 * 16 * Math.sin(a) ** 3, 0.034 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))]); } placa(0.6, 0.6, true)(cor);
+      const lupa = placa(-0.6, -0.6), c = []; for (let i = 0; i <= 32; i++) { const a = i / 32 * TAU; c.push([-0.1 + 0.36 * Math.cos(a), 0.1 + 0.36 * Math.sin(a)]); } lupa(c); lupa([[0.16, -0.16], [0.52, -0.52]]);
+      placa(0.6, -0.6)([[0.1, 0.55], [-0.4, -0.08], [-0.02, -0.08], [-0.1, -0.55], [0.4, 0.08], [0.02, 0.08]], { fechado: true });
+      return { linhas, pitch: 0.2, yaw: 0.55, escala: 0.95 };
+    },
     // uma lupa com o visto dentro
     verifica() {
       const cx = -0.28, cy = 0.28, k = Math.SQRT1_2, linhas = [];
