@@ -451,6 +451,9 @@ prepararZona($("#zona-fotos"), $("#input-fotos"), "fotos");
 montarControles();
 iniciarSessao();
 
+// "Baixar aprovadas" fica sempre na cor da ferramenta; sem foto aprovada, explica o que falta
+$("#btn-zip").addEventListener("click", e => { if (e.currentTarget.classList.contains("desativado")) { e.preventDefault(); aviso("Aprove ao menos uma foto para baixar."); } });
+
 // ---------- só na internet: o .zip vem do motor local e fechar a página perde o que não foi baixado
 $("#btn-zip").addEventListener("click", e => { e.preventDefault(); if (sid && !e.currentTarget.classList.contains("desativado"))
   MOTOR.baixar(`/api/${sid}/zip`, `cor-de-fotos-${new Date().toISOString().slice(0, 10)}.zip`).catch(x => aviso(x.message, true)); });

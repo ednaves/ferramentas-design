@@ -126,7 +126,7 @@
   // ajustes de tela estreita (celular), iguais para todas
   if (def) {
     const l = document.createElement('link');
-    l.rel = 'stylesheet'; l.media = '(max-width: 760px)'; l.href = ORIGEM + '/comum/celular.css?v=2';
+    l.rel = 'stylesheet'; l.media = '(max-width: 760px)'; l.href = ORIGEM + '/comum/celular.css?v=3';
     const por = () => document.head.appendChild(l);          // por último, para valer sobre o estilo de cada uma
     por(); document.addEventListener('DOMContentLoaded', por);
   }

@@ -162,7 +162,7 @@ export function pontoNaFolha(f, nx, ny, asp) {
 
 // ---------------------------------------------------------------- painel e ferramentas na prévia (iguais nas ferramentas 2D)
 import { deslizar, escolha } from './painel.js';
-import { grupo, nota, vistasProntas, flutuanteEscolha } from './kit.js';
+import { grupo, nota, vistasProntas, flutuanteEscolha } from './kit.js?v=2';
 
 // opções:
 //   obter()           → objeto da folha no estado da ferramenta (é alterado no lugar)

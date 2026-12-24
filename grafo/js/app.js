@@ -2,7 +2,7 @@ import { FONTS, SHAPES, DISTORTS, buildMask, normalizeSVG, loadImage, imageToInk
 import { EFFECTS, STYLES, defaultParams, randomizeParams } from './effects.js';
 import { Builder, drawItems, itemsToSVG, AESTHETICS, COLOR_MODES, BLENDS, rng } from './render.js';
 import { FX, RECIPES, FxRenderer } from './fx2d.js';
-import { painel, svg as icone, abrirModelos } from '../../comum/kit.js';
+import { painel, doisLados, svg as icone, abrirModelos } from '../../comum/kit.js?v=2';
 import { LOGOS } from '../../comum/logos.js';
 import { CORES, faixaCores } from '../../comum/cores.js';
 
@@ -203,15 +203,22 @@ function h(tag, attrs = {}, ...kids) {
   for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(k));
   return e;
 }
-const closedSecs = new Set(LS.get('closed', []));
+const closedSecs = new Set(LS.get('closed', ['transformar', 'distorcer']));
 function sec(id, title, ...kids) {
   const s = h('div', { class: 'sec' + (closedSecs.has(id) ? ' closed' : ''), 'data-sec': id }, h('h3', { onclick: () => { s.classList.toggle('closed'); s.classList.contains('closed') ? closedSecs.add(id) : closedSecs.delete(id); LS.set('closed', [...closedSecs]); } }, title), h('div', { class: 'body' }, ...kids));
+  const fino = s.querySelector('.g-recolhe > .k-fino'); if (fino) s.querySelector('h3').append(fino); // no topo do cartão, como nas outras ferramentas
   return s;
+}
+function recolhido(id, ...kids) {
+  const aberto = LS.get('fino.' + id, false), corpo = h('div', { class: 'g-fino', hidden: !aberto }, ...kids);
+  const b = h('button', { type: 'button', class: 'k-fino' + (aberto ? ' on' : ''), onclick: (e) => { e.stopPropagation(); corpo.hidden = !corpo.hidden; b.classList.toggle('on', !corpo.hidden); LS.set('fino.' + id, !corpo.hidden); } }, 'Ajuste fino', icone('seta'));
+  return h('div', { class: 'g-recolhe' }, b, corpo);
 }
 function slider(label, get, set, min, max, step, after, def) {
   const r = h('input', { type: 'range', min, max, step, value: get() });
   const n = h('input', { type: 'number', min, max, step, value: get() });
-  const upd = (v) => { v = +v; if (Number.isNaN(v)) return; set(v); r.value = v; n.value = v; invalidate(); commit(); after && after(v); };
+  const cheio = () => r.style.setProperty('--p', ((r.value - min) / (max - min)) * 100 + '%'); cheio();
+  const upd = (v) => { v = +v; if (Number.isNaN(v)) return; set(v); r.value = v; n.value = v; cheio(); invalidate(); commit(); after && after(v); };
   r.addEventListener('input', () => upd(r.value)); n.addEventListener('change', () => upd(n.value));
   const lb = h('label', { title: def != null ? `Duplo clique para voltar a ${def}` : '' }, label);
   if (def != null) { const reset = () => { upd(def); commit(true); }; r.addEventListener('dblclick', reset); lb.addEventListener('dblclick', reset); }
@@ -243,8 +250,7 @@ function buildLeft() {
       h('p', { class: 'hint' }, 'Use Enter para quebrar linha.')];
   } else if (src.type === 'arquivo') {
     const inp = h('input', { type: 'file', accept: '.svg,image/svg+xml,image/png,image/jpeg,image/webp', hidden: true, onchange: () => onFile(inp.files[0]) });
-    body = [gradeLogos(), h('button', { class: 'primary', onclick: () => inp.click() }, 'Subir SVG ou imagem'), inp,
-      h('p', { class: 'hint' }, (src.fileName ? 'Agora: ' + src.fileName + '. ' : '') + 'Os SVGs que você sobe aparecem em todas as ferramentas. Também dá para arrastar na prancheta.'),
+    body = [gradeLogos(), h('button', { class: 'k-subir', title: 'Também dá para arrastar o arquivo até a prancheta', onclick: () => inp.click() }, 'Subir SVG ou imagem'), inp,
       !assets.isSvg && src.fileId ? check('Usar claro/escuro (imagem sem transparência)', () => src.lum, (v) => { src.lum = v; loadAsset().then(invalidate); }) : null,
       !assets.isSvg && src.fileId ? slider('Limiar', () => src.threshold, (v) => { src.threshold = v; clearTimeout(buildLeft.lt); buildLeft.lt = setTimeout(() => loadAsset().then(() => { maskKey = ''; invalidate(); }), 120); }, 0.05, 0.95, 0.01) : null];
   } else if (src.type === 'desenho') {
@@ -254,32 +260,20 @@ function buildLeft() {
   } else {
     body = [h('div', { class: 'chips' }, Object.entries(SHAPES).map(([k, v]) => h('button', { class: src.shape === k ? 'on' : '', onclick: () => { src.shape = k; commit(true); buildLeft(); invalidate(); } }, v)))];
   }
-  el.append(sec('conteudo', 'Conteúdo', tabs, ...body));
+  el.append(sec('conteudo', 'Logo', tabs, ...body));
 
+  el.append(buildPalette());
+  const preset = Object.entries(BOARDS).find(([, b]) => b[1] === S.board.w && b[2] === S.board.h)?.[0] || 'custom';
+  el.append(sec('prancheta', 'Formato',
+    select('Tamanho', { ...Object.fromEntries(Object.entries(BOARDS).map(([k, b]) => [k, b[0]])), custom: 'Personalizado' }, () => preset, (v) => { if (BOARDS[v]) { S.board.w = BOARDS[v][1]; S.board.h = BOARDS[v][2]; } }, () => { buildLeft(); fitBoard(); }),
+    h('div', { class: 'row' }, h('label', { title: 'Largura × altura' }, 'Medidas'), h('div', { class: 'duplo' },
+      h('input', { type: 'number', value: S.board.w, min: 64, max: 6000, onchange: (e) => { S.board.w = Math.max(64, Math.min(6000, +e.target.value)); commit(true); fitBoard(); invalidate(); buildLeft(); } }),
+      h('input', { type: 'number', value: S.board.h, min: 64, max: 6000, onchange: (e) => { S.board.h = Math.max(64, Math.min(6000, +e.target.value)); commit(true); fitBoard(); invalidate(); buildLeft(); } })))));
   el.append(sec('transformar', 'Posição e escala',
     slider('Escala', () => src.scale, (v) => (src.scale = v), 0.1, 3, 0.01, null, 1),
     slider('Mover X', () => src.x, (v) => (src.x = v), -0.6, 0.6, 0.005, null, 0),
     slider('Mover Y', () => src.y, (v) => (src.y = v), -0.6, 0.6, 0.005, null, 0),
     slider('Rotação', () => src.rot, (v) => (src.rot = v), -180, 180, 1, null, 0)));
-
-  el.append(sec('distorcer', 'Distorcer e repetir',
-    select('Tipo', DISTORTS, () => S.distort.type, (v) => (S.distort.type = v)),
-    slider('Intensidade', () => S.distort.amount, (v) => (S.distort.amount = v), 0, 1, 0.01, null, 0.5),
-    slider('Repetições', () => S.distort.n, (v) => (S.distort.n = v), 1, 12, 1, null, 3),
-    h('div', { class: 'row full' }, check('Padrão contínuo (emenda sem costura)', () => S.tile, (v) => (S.tile = v), () => buildLeft())),
-    S.tile ? h('div', { class: 'row full' }, check('Ver repetição 3×3', () => S.showTile, (v) => (S.showTile = v), () => fitBoard())) : null));
-
-  const preset = Object.entries(BOARDS).find(([, b]) => b[1] === S.board.w && b[2] === S.board.h)?.[0] || 'custom';
-  el.append(sec('prancheta', 'Prancheta',
-    select('Formato', { ...Object.fromEntries(Object.entries(BOARDS).map(([k, b]) => [k, b[0]])), custom: 'Personalizado' }, () => preset, (v) => { if (BOARDS[v]) { S.board.w = BOARDS[v][1]; S.board.h = BOARDS[v][2]; } }, () => { buildLeft(); fitBoard(); }),
-    h('div', { class: 'row' }, h('label', {}, 'Largura × altura'), h('div', { style: 'display:flex;gap:6px' },
-      h('input', { type: 'number', value: S.board.w, min: 64, max: 6000, onchange: (e) => { S.board.w = Math.max(64, Math.min(6000, +e.target.value)); commit(true); fitBoard(); invalidate(); buildLeft(); } }),
-      h('input', { type: 'number', value: S.board.h, min: 64, max: 6000, onchange: (e) => { S.board.h = Math.max(64, Math.min(6000, +e.target.value)); commit(true); fitBoard(); invalidate(); buildLeft(); } }))),
-    h('div', { class: 'row' }, h('label', {}, 'Fundo'), h('div', { class: 'swatches' },
-      h('div', { class: 'sw transp' + (S.board.bg < 0 ? ' sel' : ''), title: 'Transparente', onclick: () => { S.board.bg = -1; commit(true); invalidate(); buildLeft(); } }),
-      S.palette.map((c, i) => h('div', { class: 'sw' + (S.board.bg === i ? ' sel' : ''), style: `background:${c}`, onclick: () => { S.board.bg = i; commit(true); invalidate(); buildLeft(); } }))))));
-
-  el.append(buildPalette());
   el.scrollTop = keep;
 }
 
@@ -289,21 +283,27 @@ function buildPalette() {
   const sw = h('div', { class: 'swatches' },
     S.palette.map((c, i) => {
       const inp = h('input', { type: 'color', value: c, oninput: () => { S.palette[i] = inp.value; d.style.background = inp.value; invalidate(); commit(); }, onchange: () => buildUI() });
-      const d = h('div', { class: 'sw', style: `background:${c}`, title: c }, inp, h('span', { class: 'n' }, i + 1),
+      const d = h('div', { class: 'sw', style: `background:${c}`, title: c }, inp, 
         S.palette.length > 2 ? h('button', { class: 'del', title: 'Remover', onclick: (e) => { e.stopPropagation(); S.palette.splice(i, 1); fixColorRefs(); commit(true); buildUI(); invalidate(); } }, '✕') : null);
       return d;
     }),
     S.palette.length < 12 ? h('div', { class: 'sw add', title: 'Adicionar cor', onclick: () => { S.palette.push('#888888'); commit(true); buildUI(); } }, '+') : null);
-  const ta = h('textarea', { rows: 2, placeholder: 'Cole os HEX do cliente: #1a1a1a #ff5b2e …' });
-  const hubCores = h('div', { class: 'chips' },
-    h('button', { title: 'Troca a paleta desta arte pelas cores da marca do hub', onclick: () => { const l = CORES.lista(); if (l.length < 2) return toast('Guarde pelo menos 2 cores da marca'); S.palette = l.slice(0, 12); S.paletteName = 'Marca'; fixColorRefs(); commit(true); buildUI(); invalidate(); } }, 'Usar cores da marca'),
-    h('button', { title: 'Guarda esta paleta como cores da marca (valem em todas as ferramentas)', onclick: () => { CORES.definir(S.palette); toast('Cores da marca atualizadas'); } }, 'Guardar como cores da marca'));
-  return sec('paleta', 'Paleta da marca', sw, faixaCores(), hubCores,
-    h('div', { class: 'row' }, h('label', {}, 'Paletas'), select(null, { '': '—', ...Object.fromEntries(Object.keys(all).map((k) => [k, k])) }, () => '', (v) => { if (all[v]) { S.palette = all[v].slice(); S.paletteName = v; fixColorRefs(); } }, () => buildUI())),
-    h('div', { class: 'row full' }, ta),
-    h('div', { class: 'chips' },
-      h('button', { onclick: () => { const m = ta.value.match(/#?[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi); if (!m) return toast('Nenhum HEX encontrado'); S.palette = m.slice(0, 12).map((x) => '#' + x.replace('#', '').toLowerCase()); fixColorRefs(); commit(true); buildUI(); invalidate(); } }, 'Usar HEX colados'),
-      h('button', { onclick: () => { const n = prompt('Nome da paleta', S.paletteName || 'Cliente'); if (!n) return; const sv = LS.get('paletas', {}); sv[n] = S.palette.slice(); LS.set('paletas', sv); S.paletteName = n; toast('Paleta salva'); buildUI(); } }, 'Salvar paleta')));
+  const usarLista = (l, nome) => { S.palette = l.slice(0, 12); S.paletteName = nome; fixColorRefs(); };
+  const MARCA = 'Cores da marca';
+  const ta = h('textarea', { rows: 2, 'aria-label': 'Códigos de cor do cliente', placeholder: 'Ex.: #1a1a1a #ff5b2e #f4f0e8' });
+  return sec('paleta', 'Cores',
+    sw,
+    h('div', { class: 'row empilha' }, h('label', {}, 'Fundo'), h('div', { class: 'swatches' },
+      h('div', { class: 'sw transp' + (S.board.bg < 0 ? ' sel' : ''), title: 'Transparente', onclick: () => { S.board.bg = -1; commit(true); invalidate(); buildLeft(); } }),
+      S.palette.map((c, i) => h('div', { class: 'sw' + (S.board.bg === i ? ' sel' : ''), style: `background:${c}`, onclick: () => { S.board.bg = i; commit(true); invalidate(); buildLeft(); } })))),
+    select('Trocar por', { '': 'Escolha uma paleta', ...(CORES.lista().length > 1 ? { [MARCA]: MARCA } : {}), ...Object.fromEntries(Object.keys(all).map((k) => [k, k])) }, () => '', (v) => { if (v === MARCA) usarLista(CORES.lista(), 'Marca'); else if (all[v]) usarLista(all[v], v); }, () => buildUI()),
+    recolhido('cores',
+    h('div', { class: 'chips iguais' },
+      h('button', { title: 'Guarda esta paleta com um nome, para usar em outras artes', onclick: () => { const n = prompt('Nome da paleta', S.paletteName || 'Cliente'); if (!n) return; const sv = LS.get('paletas', {}); sv[n] = S.palette.slice(); LS.set('paletas', sv); S.paletteName = n; toast('Paleta salva'); buildUI(); } }, 'Salvar paleta'),
+      h('button', { title: 'Estas cores passam a ser as cores da marca em todas as ferramentas', onclick: () => { CORES.definir(S.palette); toast('Cores da marca atualizadas em todas as ferramentas'); buildUI(); } }, 'Guardar na marca')),
+    faixaCores({ mais: false, aoUsar: (c) => { if (S.palette.includes(c)) return toast('Essa cor já está na arte'); if (S.palette.length >= 12) return toast('Até 12 cores por arte'); S.palette.push(c); commit(true); buildUI(); invalidate(); } }),
+    h('span', { class: 'sub-t' }, 'Colar códigos HEX do cliente'), ta,
+    h('button', { onclick: () => { const m = ta.value.match(/#?[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi); if (!m) return toast('Nenhum HEX encontrado'); usarLista(m.map((x) => { x = x.replace('#', '').toLowerCase(); return '#' + (x.length === 3 ? [...x].map((c) => c + c).join('') : x); }), 'Cliente'); commit(true); buildUI(); invalidate(); } }, 'Usar estas cores')));
 }
 function fixColorRefs() {
   const n = S.palette.length;
@@ -372,15 +372,15 @@ function buildGrafismo(el) {
   const layer = L();
   // Camadas
   const list = h('div', { class: 'layers' }, S.layers.map((l, i) => h('div', { class: 'layer' + (i === S.active ? ' on' : ''), onclick: () => { S.active = i; buildRight(); } },
-    h('button', { title: l.visible ? 'Ocultar' : 'Mostrar', onclick: (e) => { e.stopPropagation(); l.visible = !l.visible; commit(true); buildRight(); invalidate(); } }, l.visible ? '◉' : '○'),
+    h('button', { title: l.visible ? 'Ocultar' : 'Mostrar', onclick: (e) => { e.stopPropagation(); l.visible = !l.visible; commit(true); buildRight(); invalidate(); } }, icone(l.visible ? 'olho' : 'olhoFechado')),
     h('span', { class: 'nm', title: 'Duplo clique para renomear', ondblclick: () => { const n = prompt('Nome da camada', l.name); if (n) { l.name = n; commit(true); buildRight(); } } }, l.name),
     h('span', { class: 'eff' }, EFFECTS[l.effect].nome))).reverse());
   const tools = h('div', { class: 'layer-tools' },
-    h('button', { disabled: S.layers.length >= 8, title: 'Nova camada, até 8 (N)', onclick: addLayer }, '+ Nova'),
+    h('button', { disabled: S.layers.length >= 8, title: 'Nova camada, até 8 (N)', onclick: addLayer }, 'Nova'),
     h('button', { disabled: S.layers.length >= 8, title: 'Duplicar (D)', onclick: dupLayer }, 'Duplicar'),
-    h('button', { title: 'Subir', disabled: S.active >= S.layers.length - 1, onclick: () => moveLayer(1) }, '↑'),
-    h('button', { title: 'Descer', disabled: S.active <= 0, onclick: () => moveLayer(-1) }, '↓'),
-    h('button', { title: 'Excluir (Delete)', disabled: S.layers.length <= 1, onclick: delLayer }, '🗑'));
+    h('button', { class: 'redondo', title: 'Subir', 'aria-label': 'Subir camada', disabled: S.active >= S.layers.length - 1, onclick: () => moveLayer(1) }, icone('sobe')),
+    h('button', { class: 'redondo', title: 'Descer', 'aria-label': 'Descer camada', disabled: S.active <= 0, onclick: () => moveLayer(-1) }, icone('seta')),
+    h('button', { class: 'redondo', 'aria-label': 'Excluir camada', title: 'Excluir (Delete)', disabled: S.layers.length <= 1, onclick: delLayer }, icone('lixo')));
   el.append(sec('camadas', 'Camadas', list, tools));
 
   // Efeito, com miniaturas
@@ -396,13 +396,13 @@ function buildGrafismo(el) {
   // Estilos prontos
   const mine = LS.get('estilos', []).filter((s) => s.e === layer.effect);
   const list2 = [...mine, ...STYLES.filter((s) => s.e === layer.effect)];
-  const styles = h('div', { class: 'styles' }, list2.map((st) => h('button', { class: 'style', title: (st.mine ? 'Meu estilo: ' : EFFECTS[st.e].nome + ' ') + st.n, onclick: () => applyStyle(st) },
+  const styles = h('div', { class: 'styles' }, list2.map((st) => h('button', { class: 'style' + (layer.styleName === st.n ? ' on' : ''), title: (st.mine ? 'Meu estilo: ' : EFFECTS[st.e].nome + ' ') + st.n, onclick: () => applyStyle(st) },
     thumbImg(thumbKey('st|' + st.e + '|' + JSON.stringify(st.p) + JSON.stringify(st.x || {}) + '|' + lk), () => ({ ...layer, params: { ...defaultParams(st.e), ...st.p }, ...(st.x || {}), opacity: 1, blend: 'source-over' }), 110),
-    h('span', {}, st.mine ? '★ ' + st.n : st.n),
+    h('span', {}, st.n),
     st.mine ? h('button', { class: 'rm', title: 'Remover', onclick: (e) => { e.stopPropagation(); LS.set('estilos', LS.get('estilos', []).filter((x) => !(x.n === st.n && x.e === st.e))); buildRight(); } }, '✕') : null)));
-  el.append(sec('estilos', `Estilos prontos · ${list2.length}`, styles, h('div', { class: 'chips', style: 'margin-top:8px' },
-    h('button', { title: 'Estilo anterior ( [ )', onclick: () => stepStyle(-1) }, '‹'), h('button', { title: 'Próximo estilo ( ] )', onclick: () => stepStyle(1) }, '›'),
-    h('button', { onclick: () => { const n = prompt('Nome do estilo', EFFECTS[layer.effect].nome + ' meu'); if (!n) return; const m = LS.get('estilos', []); m.push({ e: layer.effect, n, p: { ...layer.params }, x: { aesthetic: layer.aesthetic, colorMode: layer.colorMode }, mine: true }); LS.set('estilos', m); buildRight(); toast('Estilo salvo nos seus favoritos'); } }, '★ Salvar como meu estilo'))));
+  el.append(sec('estilos', `Estilos prontos · ${list2.length}`, styles, h('div', { class: 'chips' },
+    h('button', { class: 'redondo', title: 'Estilo anterior ( [ )', 'aria-label': 'Estilo anterior', onclick: () => stepStyle(-1) }, icone('volta')), h('button', { class: 'redondo', title: 'Próximo estilo ( ] )', 'aria-label': 'Próximo estilo', onclick: () => stepStyle(1) }, icone('avanca')),
+    h('button', { onclick: () => { const n = prompt('Nome do estilo', EFFECTS[layer.effect].nome + ' meu'); if (!n) return; const m = LS.get('estilos', []); m.push({ e: layer.effect, n, p: { ...layer.params }, x: { aesthetic: layer.aesthetic, colorMode: layer.colorMode }, mine: true }); LS.set('estilos', m); buildRight(); toast('Estilo salvo nos seus favoritos'); } }, 'Salvar como meu estilo'))));
 
   // Ajustes
   const E = EFFECTS[layer.effect];
@@ -411,7 +411,7 @@ function buildGrafismo(el) {
     : slider(p.l, () => layer.params[p.k], (v) => (layer.params[p.k] = v), p.min, p.max, p.st, null, p.v)),
   h('div', { class: 'row full' }, check('Inverter (aplicar fora da forma)', () => layer.invert, (v) => (layer.invert = v))),
   slider('Semente', () => layer.seed, (v) => (layer.seed = v), 1, 9999, 1),
-  h('div', { class: 'chips' }, h('button', { onclick: () => { layer.params = defaultParams(layer.effect); commit(true); buildRight(); invalidate(); } }, '↺ Restaurar ajustes'))));
+  h('div', { class: 'chips' }, h('button', { onclick: () => { layer.params = defaultParams(layer.effect); commit(true); buildRight(); invalidate(); } }, 'Restaurar ajustes'))));
 
   // Cores e estética
   el.append(sec('cores', 'Cores e acabamento',
@@ -428,6 +428,13 @@ function buildGrafismo(el) {
     select('Estética', AESTHETICS, () => layer.aesthetic, (v) => (layer.aesthetic = v), () => buildRight()),
     slider('Opacidade', () => layer.opacity, (v) => (layer.opacity = v), 0, 1, 0.01, null, 1),
     select('Mistura', BLENDS, () => layer.blend, (v) => (layer.blend = v))));
+
+  el.append(sec('distorcer', 'Distorcer e repetir',
+    select('Tipo', DISTORTS, () => S.distort.type, (v) => (S.distort.type = v)),
+    slider('Intensidade', () => S.distort.amount, (v) => (S.distort.amount = v), 0, 1, 0.01, null, 0.5),
+    slider('Repetições', () => S.distort.n, (v) => (S.distort.n = v), 1, 12, 1, null, 3),
+    h('div', { class: 'row full' }, check('Padrão contínuo, sem emenda', () => S.tile, (v) => (S.tile = v), () => buildRight())),
+    S.tile ? h('div', { class: 'row full' }, check('Ver repetição 3×3', () => S.showTile, (v) => (S.showTile = v), () => fitBoard())) : null));
 }
 
 let recipeFx = null, recipeSrc = null, hoverAnim = 0;
@@ -455,9 +462,9 @@ function drawRecipe(cv, name, t) {
 function buildMov(el) {
   el.append(sec('movimento', 'Movimento',
     select('Tipo', { nenhum: 'Parado', deslizar: 'Deslizar', respirar: 'Respirar', onda: 'Onda', girar: 'Girar' }, () => S.motion.type, (v) => (S.motion.type = v)),
-    slider('Duração do loop (s)', () => S.motion.dur, (v) => { S.motion.dur = v; if (playing) t0 = performance.now() - curT * v * 1000; }, 1, 12, 0.5, null, 4),
+    slider('Duração (s)', () => S.motion.dur, (v) => { S.motion.dur = v; if (playing) t0 = performance.now() - curT * v * 1000; }, 1, 12, 0.5, null, 4),
     slider('Intensidade', () => S.motion.amt, (v) => (S.motion.amt = v), 0, 1, 0.01, null, 0.35),
-    h('div', { class: 'chips' }, h('button', { class: playing ? 'on' : '', onclick: () => setPlaying(!playing) }, playing ? '❚❚ Pausar' : '▶ Tocar (Espaço)')),
+    h('div', { class: 'chips' }, h('button', { class: playing ? 'on' : '', onclick: () => setPlaying(!playing) }, playing ? 'Pausar' : 'Tocar')),
     h('p', { class: 'hint' }, 'Todo movimento fecha o loop: o último quadro emenda no primeiro.')));
 
   // Receitas com prévia
@@ -477,10 +484,10 @@ function buildMov(el) {
     return h('div', { class: 'fxitem' },
       h('div', { class: 'hd' }, h('input', { type: 'checkbox', checked: s.on !== false, onchange: (e) => { s.on = e.target.checked; commit(true); invalidate(); buildRight(); } }), h('b', {}, F?.nome || s.id),
         h('button', { disabled: i === 0, title: 'Subir na pilha', onclick: () => { [S.fx.stack[i - 1], S.fx.stack[i]] = [S.fx.stack[i], S.fx.stack[i - 1]]; commit(true); buildRight(); invalidate(); } }, '↑'),
-        h('button', { title: 'Remover', onclick: () => { S.fx.stack.splice(i, 1); S.fx.recipe = null; commit(true); buildRight(); invalidate(); } }, '✕')),
+        h('button', { 'aria-label': 'Remover efeito', title: 'Remover', onclick: () => { S.fx.stack.splice(i, 1); S.fx.recipe = null; commit(true); buildRight(); invalidate(); } }, '✕')),
       slider('Intensidade', () => s.a, (v) => (s.a = v), 0, 1, 0.01, null, 0.6),
       slider('Escala', () => s.b, (v) => (s.b = v), 0, 1, 0.01, null, 0.5),
-      h('div', { class: 'row' }, h('label', {}, 'Cores'), h('div', { style: 'display:flex;gap:6px' },
+      h('div', { class: 'row' }, h('label', {}, 'Cores'), h('div', { class: 'swatches' },
         h('input', { type: 'color', value: s.c1, oninput: (e) => { s.c1 = e.target.value; invalidate(); commit(); } }),
         h('input', { type: 'color', value: s.c2, oninput: (e) => { s.c2 = e.target.value; invalidate(); commit(); } }))));
   }));
@@ -491,8 +498,8 @@ function buildMov(el) {
     h('div', { class: 'row full' }, check('Ligar efeitos 2D', () => S.fx.on, (v) => (S.fx.on = v), () => buildRight())),
     h('p', { class: 'hint' }, `${Object.keys(RECIPES).length} receitas prontas. Passe o mouse para ver o movimento.`),
     h('div', { class: 'recipes' }, cards.map((c) => c.card)),
-    h('div', { class: 'row full', style: 'margin-top:12px' }, add), fxList,
-    S.fx.stack.length ? h('div', { class: 'chips', style: 'margin-top:8px' }, h('button', { onclick: () => { S.fx.stack = []; S.fx.recipe = null; commit(true); buildRight(); invalidate(); } }, 'Limpar pilha')) : null));
+    h('div', { class: 'row full' }, add), fxList,
+    S.fx.stack.length ? h('div', { class: 'chips' }, h('button', { onclick: () => { S.fx.stack = []; S.fx.recipe = null; commit(true); buildRight(); invalidate(); } }, 'Limpar pilha')) : null));
 }
 function newFx(id, a = 0.6, b = 0.5) { return { id, on: true, a, b, c1: S.palette[2] || '#ff5b2e', c2: S.palette[1] || '#f4f0e8' }; }
 
@@ -746,15 +753,16 @@ $('#undo').append(icone('desfazer')); $('#redo').append(icone('refazer')); $('#h
 $('#random').append(icone('sortear'), 'Aleatório'); $('#explore').append(icone('grade'), 'Modelos'); $('#exportBtn').append(icone('baixar'), 'Exportar');
 $('#play').append(icone('play'), 'Animar');
 const elEsq = $('#left'), elDir = $('#right');
-const P = painel($('#painel'), { chave: 'grafo', abas: [['origem', 'Origem'], ['grafismo', 'Grafismo'], ['mov', 'Movimento']], busca: false });
-P.aba('origem').append(elEsq); P.aba('grafismo').append(elDir);
+const P = painel($('#painel'), { chave: 'grafo', lado: $('#lado'), abas: [['grafismo', 'Grafismo'], ['mov', 'Movimento']], busca: false });
+P.lado.append(elEsq); P.aba('grafismo').append(elDir);
 function irAba(k) {
-  if (k === 'origem') return;
+  if (k === 'base') return;
   P.aba(k).append(elDir);
   if (rightTab !== k) { rightTab = k; buildRight(); }
 }
 $('#painel .k-abas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) irAba(b.dataset.k); });
-const abaInicial = $('#painel .k-abas button.on')?.dataset.k; if (abaInicial && abaInicial !== 'origem') { P.aba(abaInicial).append(elDir); rightTab = abaInicial; }
+const abaInicial = $('#painel .k-abas button.on')?.dataset.k; if (abaInicial && abaInicial !== 'base') { P.aba(abaInicial).append(elDir); rightTab = abaInicial; }
+doisLados(() => setTimeout(() => irAba($('#painel .k-abas button.on')?.dataset.k || 'grafismo'))); // ao mudar a largura, o painel acompanha a aba
 
 function buildUI() { $('#projName').value = S.name; buildLeft(); buildRight(); fitBoard(); updateDrawMode(); }
 
@@ -778,7 +786,7 @@ function guiaInicio() {
   const passo = (n, t, d, ir) => h('button', { class: 'guia-passo', onclick: ir }, h('i', {}, n), h('span', {}, h('b', {}, t), h('small', {}, d)));
   const g = h('div', { class: 'guia', id: 'guia', role: 'dialog', 'aria-label': 'Como começar' },
     h('div', { class: 'guia-t' }, h('b', {}, 'Comece por aqui'), h('button', { class: 'guia-x', title: 'Fechar', onclick: fechar }, '✕')),
-    passo('1', 'Escolha o logo', 'Aba Origem: logo, texto, desenho ou forma', () => { P.mostrar('origem'); destacar(abrirSec('conteudo')); }),
+    passo('1', 'Escolha o logo', 'Um dos seus, um texto, um desenho ou uma forma', () => { P.mostrar('base'); destacar(abrirSec('conteudo')); }),
     passo('2', 'Escolha um efeito', 'Na aba Grafismo, clique numa prévia', () => { P.mostrar('grafismo'); irAba('grafismo'); destacar(abrirSec('efeito')); }),
     passo('3', 'Exporte', 'SVG editável, PNG em alta ou vídeo', () => destacar($('#exportBtn'))),
     h('div', { class: 'guia-r' }, h('span', { class: 'hint' }, 'Dica: Aleatório e Modelos dão ideias prontas.'), h('button', { class: 'primary', onclick: fechar }, 'Entendi')));

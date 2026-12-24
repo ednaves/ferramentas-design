@@ -4,7 +4,7 @@ import { montarCena, desenharQuadro, TelaGfx, SvgGfx, MODOS, PALETAS, OPCOES_PAD
 import { Palco, Player, progresso, duracaoTotal, fracaoDe } from '../comum/palco.js';
 import { abrirExportacao } from '../comum/exportar.js';
 import { guardado, deslizar, escolha, chipsLiga, ligar, Biblioteca, gradePaletas, editorCores, miniatura } from '../comum/painel.js';
-import { painel, grupo, nota, pilula, botaoIcone, flutuante, flutuanteEscolha, svg, botaoAnimar, abrirModelos, vistasProntas } from '../comum/kit.js';
+import { painel, grupo, nota, pilula, botaoIcone, flutuante, flutuanteEscolha, svg, botaoAnimar, abrirModelos, vistasProntas } from '../comum/kit.js?v=2';
 import { CORES } from '../comum/cores.js';
 import { cameraFolha, aplicarFolha, FOLHA_NEUTRA } from '../comum/folha.js';
 
@@ -173,7 +173,7 @@ cv.addEventListener('pointerdown', (e) => {
 cv.addEventListener('wheel', (e) => { if (!cena) return; e.preventDefault(); const a = alvoCam(); a.z = clamp(a.z * Math.exp(-e.deltaY * 0.0015), 0.4, 6); zoomCam.definir(a.z); desenhar(); salvar(); }, { passive: false });
 
 // ---------------------------------------------------------------- painel único
-const P = painel($('#painel'), { chave: 'compasso', abas: [['ajustes', 'Ajustes'], ['estilo', 'Estilo'], ['camera', 'Câmera']] });
+const P = painel($('#painel'), { chave: 'compasso', lado: $('#lado'), abas: [['ajustes', 'Ajustes'], ['camera', 'Câmera']] });
 const muda = (fn) => (v) => { fn(v); desenhar(); salvar(); };
 const remonta = (fn) => (v) => { fn(v); remontar(); salvar(); };
 const pct = (v) => Math.round(v * 100) + '%';
@@ -216,18 +216,6 @@ P.aba('ajustes').append(
       deslizar('Atraso entre elementos', { min: 0, max: 2.5, valor: st.op.atraso, formato: (v) => v.toFixed(2) + '×', aoMudar: muda((v) => { st.op.atraso = v; }) }),
       deslizar('Zoom nos pontos em foco', { min: 1.5, max: 6, valor: st.op.zoomFoco, formato: (v) => v.toFixed(1) + '×', aoMudar: muda((v) => { st.op.zoomFoco = v; }) }),
       campo('Pontos em foco', escolha([3, 4, 5, 6, 7, 8].map((n) => [n, String(n)]), st.foco, (v) => { st.foco = +v; remontar(); salvar(); }), 'Foco nos pontos'),
-    ] }),
-  grupo({ titulo: 'Logo', icone: 'logo', chave: 'compasso.logo',
-    basico: [h('div', { class: 'k-logo-atual' }, miniAtual, h('div', {}, nomeAtual, tipoAtual)), gradeLogos, bib.controles({ area: $('#area') })],
-    fino: [
-      info,
-      deslizar('Tamanho do logo', { min: 0.25, max: 0.9, valor: st.escala, formato: pct, aoMudar: remonta((v) => { st.escala = v; }) }),
-      deslizar('Rotação', { min: -180, max: 180, passo: 0.5, valor: st.rotacao, formato: (v) => v.toFixed(1) + '°', aoMudar: remonta((v) => { st.rotacao = v; }) }),
-      deslizar('Esquerda · direita', { min: -0.35, max: 0.35, passo: 0.005, valor: st.dx, formato: pct, aoMudar: remonta((v) => { st.dx = v; }) }),
-      deslizar('Cima · baixo', { min: -0.35, max: 0.35, passo: 0.005, valor: st.dy, formato: pct, aoMudar: remonta((v) => { st.dy = v; }) }),
-      campo('Pontos do vetor', escolha([['originais', 'Originais'], ['estrategicos', 'Estratégicos']], st.op.pontos, muda((v) => { st.op.pontos = v; }))),
-      campo('Construção', escolha([['quadro', 'Quadro inteiro'], ['logo', 'Ao redor do logo']], st.area, remonta((v) => { st.area = v; }))),
-      deslizar('Agrupar círculos', { min: 0.4, max: 3, valor: st.agrupar, formato: (v) => v.toFixed(1) + 'u', aoMudar: remonta((v) => { st.agrupar = v; }) }),
     ] }),
   grupo({ titulo: 'Grid', icone: 'grade', chave: 'compasso.elementos',
     basico: [
@@ -275,6 +263,22 @@ P.aba('ajustes').append(
 );
 pintarModos();
 
+// lado esquerdo: Logo · Cores · Formato (igual em todas as ferramentas)
+P.lado.append(
+  grupo({ titulo: 'Logo', icone: 'logo', chave: 'compasso.logo',
+    basico: [h('div', { class: 'k-logo-atual' }, miniAtual, h('div', {}, nomeAtual, tipoAtual)), gradeLogos, bib.controles({ area: $('#area') })],
+    fino: [
+      info,
+      deslizar('Tamanho do logo', { min: 0.25, max: 0.9, valor: st.escala, formato: pct, aoMudar: remonta((v) => { st.escala = v; }) }),
+      deslizar('Rotação', { min: -180, max: 180, passo: 0.5, valor: st.rotacao, formato: (v) => v.toFixed(1) + '°', aoMudar: remonta((v) => { st.rotacao = v; }) }),
+      deslizar('Esquerda · direita', { min: -0.35, max: 0.35, passo: 0.005, valor: st.dx, formato: pct, aoMudar: remonta((v) => { st.dx = v; }) }),
+      deslizar('Cima · baixo', { min: -0.35, max: 0.35, passo: 0.005, valor: st.dy, formato: pct, aoMudar: remonta((v) => { st.dy = v; }) }),
+      campo('Pontos do vetor', escolha([['originais', 'Originais'], ['estrategicos', 'Estratégicos']], st.op.pontos, muda((v) => { st.op.pontos = v; }))),
+      campo('Construção', escolha([['quadro', 'Quadro inteiro'], ['logo', 'Ao redor do logo']], st.area, remonta((v) => { st.area = v; }))),
+      deslizar('Agrupar círculos', { min: 0.4, max: 3, valor: st.agrupar, formato: (v) => v.toFixed(1) + 'u', aoMudar: remonta((v) => { st.agrupar = v; }) }),
+    ] }),
+);
+
 // estilo aleatório: combinações que costumam funcionar juntas
 function sortearEstilo() {
   const um = (l) => l[Math.floor(Math.random() * l.length)], sim = (p = 0.5) => Math.random() < p, o = st.op;
@@ -307,7 +311,7 @@ const gerar = () => {
   st.gerados = Object.fromEntries(gerarEstilos(base).map((e, i) => ['g' + i, e]));
   pintarPaletas(); aplicarPaleta('g0'); salvar(); aviso(`${Object.keys(st.gerados).length} estilos gerados com as cores da marca.`);
 };
-P.aba('estilo').append(
+P.lado.append(
   grupo({ titulo: 'Cores', icone: 'cor', chave: 'compasso.cores',
     basico: [caixaPaletas],
     fino: [editor,
@@ -327,12 +331,14 @@ const camF = cameraFolha({ obter: () => st.folha, chave: 'compasso.folha', canva
   miniatura: (c, z) => { if (!cena) return; desenharQuadro(new TelaGfx(c.getContext('2d'), cena.W, cena.H, c.width / cena.W), 1, cena, { ...cfg(), modo: 'estatico', camera: () => [cena.W / 2, cena.H / 2, z] }); } });
 $('#area').append(camF.ferramenta);
 const gradeVistas = { redesenhar: (prop) => camF.redesenhar(prop), pintarAtual: () => camF.sincronizar() };
+P.lado.append(
+  grupo({ titulo: 'Formato', icone: 'forma', chave: 'compasso.formato',
+    basico: [selFmt, h('div', { class: 'par' }, inW, inH)] }),
+);
 P.aba('camera').append(
   ...camF.grupos,
   grupo({ titulo: 'Câmera', icone: 'camera', chave: 'compasso.camera',
     basico: [nota('Arraste o quadro para enquadrar e use a rodinha para aproximar. "Em movimento" cria 4 chaves na linha do tempo: clique num losango para editar cada uma.')] }),
-  grupo({ titulo: 'Formato', icone: 'forma', chave: 'compasso.formato',
-    basico: [selFmt, h('div', { class: 'par' }, inW, inH)] }),
 );
 
 // ---------------------------------------------------------------- parado primeiro, animar depois

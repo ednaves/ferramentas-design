@@ -5,7 +5,7 @@
   body.kit.cm #btn-nova { display: none; }
   body.kit.cm .layout { display: flex; flex-direction: column; gap: 10px; padding: 0 10px; }
   body.kit.cm .lateral { display: contents; }
-  body.kit.cm .bloco { order: 3; border: 0; border-radius: 16px; background: #0b0b0b; }
+  body.kit.cm .bloco { order: 3; border: 0; border-radius: 22px; background: #111; }
   body.kit.cm .bloco:first-child { order: 1; }
   body.kit.cm .principal { order: 2; overflow: visible; padding: 12px; }
   body.kit.cm .lateral-rodape { order: 4; position: sticky; bottom: 0; z-index: 10; margin: 0 -10px; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); border-radius: 0; background: #040404; }

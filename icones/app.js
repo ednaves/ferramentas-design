@@ -1,6 +1,6 @@
 // Ícones (2026-12-22): o logo define o traço, uma lista só de famílias, e o conjunto inteiro muda na tela ao escolher.
 import { h, $, baixar, aviso, deslizante, segmentado, clamp01, preencherRange } from '../comum/estudio.js';
-import { painel, grupo, botaoIcone, pilula, flutuanteEscolha, flutuante, nota, svg as icoKit } from '../comum/kit.js';
+import { painel, grupo, botaoIcone, pilula, flutuanteEscolha, flutuante, nota, svg as icoKit } from '../comum/kit.js?v=2';
 import { LOGOS } from '../comum/logos.js';
 import { CORES } from '../comum/cores.js';
 import { zipar, video, gif, sequencia } from '../comum/exportar.js';
@@ -167,7 +167,7 @@ function pintarFamilias() {
   cxFam.replaceChildren(h('div', { class: 'ic-gr' }, segmentado({ meus: 'Meus', linha: 'Linha', cor: 'Cor', cheio: 'Cheio', caixa: 'Caixa' }, g, (v) => { gfam = v; mexendo = null; pintarFamilias(); }), botaoIcone('sortear', 'Sortear um estilo', sortear)),
     h('div', { class: 'ic-lista' }, L.filter((x) => x.g === g).map((x) => { const b = cartaoFam(x, 3); b.firstChild.style.gridTemplateColumns = 'repeat(3,1fr)';
     // passar o mouse já mostra no conjunto inteiro; o clique fixa
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && x.id !== st.fam && vista !== 'comparar') { espia = x.id; pintar(); } }); b.addEventListener('pointerleave', () => { if (espia) { espia = null; pintar(); } }); return g === 'meus' ? h('div', { class: 'ic-meu' }, b, acoesMeu(x)) : b; })), g === 'meus' ? peMeus() : null);
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && x.id !== st.fam && vista !== 'comparar') { espia = x.id; pintar(); } }); b.addEventListener('pointerleave', () => { if (espia) { espia = null; pintar(); } }); return g === 'meus' ? h('div', { class: 'ic-meu' }, b, acoesMeu(x)) : b; })), ...(g === 'meus' ? [peMeus()] : []));
 }
 const refazMeus = () => { pintarFamilias(); pintarAjustes(); if (vista === 'comparar') pintar(); };
 // embaixo de cada estilo meu: renomear e apagar, sem janela por cima
@@ -260,13 +260,13 @@ function pintarAjustes() {
     risco: () => [campo('Interrupção', desenhos({ inteiro: ['Inteiro', '<path d="M2 12H22"/>'], tracos: ['Traços', '<path d="M2 12H22" stroke-dasharray="5 2.500"/>'], bolinhas: ['Bolinhas', '<path d="M4 12H22" stroke-width="4" stroke-dasharray="0 5.300" stroke-linecap="round"/>'] }, cheio ? 'inteiro' : F.corte, pon('corte'))),
       R('Comprimento do traço', 'risco', 40, 400, 5, { suf: '%' }), R('Intervalo', 'folga', 40, 400, 5, { suf: '%' }), R('Linha dupla', 'dupla', 0, 2.4, 0.1)],
     tom: () => [campo('Preenchimento', desenhos({ sem: ['Sem', '<path d="M6 6L18 18M18 6L6 18" stroke-width="2"/>'], chapado: ['Chapado', '<path d="M4 4H20V20H4Z" fill="currentColor" stroke="none"/>'], linhas: ['Hachura', '<path d="M4 10L10 4M4 16L16 4M4 22L22 4M10 22L22 10" stroke-width="1.500"/>'], listras: ['Listras', '<path d="M4 5H20M4 9.500H20M4 14H20M4 18.500H20" stroke-width="1.500"/>'], pontos: ['Pontos', '<path d="M5 6H21M5 12H21M5 18H21" stroke-width="3" stroke-dasharray="0 6.500" stroke-linecap="round"/>'] }, F.estilo === 'duotom' ? F.trama : 'sem', (v) => { if (v === 'sem') { if (F.estilo === 'duotom') ajuste('estilo', 'linha', true); } else ajuste('trama', v, true); }, 5)),
-      R('Força da segunda cor', 'forca', 10, 100, 1, { suf: '%' }), R('Deslocar a segunda cor', 'desloca', 0, 3, 0.1), pilula('Mudar as cores', { icone: 'cor', aoClicar: () => irAba('cor') })],
+      R('Força da segunda cor', 'forca', 10, 100, 1, { suf: '%' }), R('Deslocar a segunda cor', 'desloca', 0, 3, 0.1), soEstreito(pilula('Mudar as cores', { icone: 'cor', aoClicar: () => irAba('base') }))],
     efeito: () => { const s = F.sombraX || F.sombraY; return [h('label', { class: 'liga' }, h('input', { type: 'checkbox', checked: !!s, onchange: (e) => { st.aj.sombraX = st.aj.sombraY = e.target.checked ? 1.2 : 0; mudou(); pintarAjustes(); pintarCor(); } }), 'Sombra'), R('Sombra para o lado', 'sombraX', -4, 4, 0.1, { liga: true }), R('Sombra para baixo', 'sombraY', -4, 4, 0.1, { liga: true }),
       R('Volume', 'volume', 0, 5, 0.1), R('Direção do volume', 'giroVol', 0, 345, 15, { suf: '°' }), em && F.miolo === 'vazado' ? null : R('Contorno de adesivo', 'halo', 0, 3, 0.1),
       campo('Degradê', segmentado(em ? { nao: 'Não', sim: 'No ícone', caixa: 'Na caixa' } : { nao: 'Não', sim: 'Sim' }, !em && F.degrade === 'caixa' ? 'sim' : F.degrade || 'nao', pon('degrade'))), R('Direção do degradê', 'giroCor', 0, 345, 15, { suf: '°' })]; },
     caixa: () => { const cxs = h('div', { class: 'ic-caixas', role: 'group', 'aria-label': 'Caixa' }, Object.entries(CAIXAS).map(([k, n]) => { const on = k === (F.caixa || 'sem'), b = h('button', { type: 'button', title: n, 'aria-label': 'Caixa: ' + n, 'aria-pressed': on, class: on ? 'on' : '', onclick: () => { delete st.aj.raioCaixa; delete st.aj.respiro; ajuste('caixa', k, true); } }); b.innerHTML = `<svg viewBox="-1 -1 26 26">${k === 'sem' ? '<path d="M4 4L20 20M20 4L4 20" stroke="currentColor" stroke-width="2" fill="none"/>' : `<path d="${caixaD(k)}" fill="currentColor"/>`}</svg>`; return b; }));
       return [campo('Forma', cxs), campo('Ícone', segmentado({ cheio: 'Por cima', vazado: 'Recortado', moldura: 'Só contorno' }, em ? F.miolo || 'cheio' : '', pon('miolo'))), R('Respiro na caixa', 'respiro', 4, 38, 1, { suf: '%', valor: F.respiro ?? D.encaixe(F.caixa) }), R('Raio da caixa', 'raioCaixa', 0, 12, 0.1, { valor: F.raioCaixa ?? RAIO_CAIXA[F.caixa] ?? RAIO_CAIXA.suave }), R('Tamanho da caixa', 'tamCaixa', 60, 100, 1, { suf: '%', valor: F.tamCaixa ?? 100 }), R('Espessura do contorno', 'espCaixa', 30, 300, 5, { suf: '%', valor: F.espCaixa ?? 100 }),
-        F.miolo === 'moldura' ? null : campo('Sombra na caixa', segmentado(F.miolo === 'vazado' ? { sem: 'Sem', degrau: 'Degrau' } : { sem: 'Sem', longa: 'Longa', degrau: 'Degrau' }, F.sombra || 'sem', pon('sombra'))), pilula('Mudar as cores da caixa', { icone: 'cor', aoClicar: () => irAba('cor') })]; },
+        F.miolo === 'moldura' ? null : campo('Sombra na caixa', segmentado(F.miolo === 'vazado' ? { sem: 'Sem', degrau: 'Degrau' } : { sem: 'Sem', longa: 'Longa', degrau: 'Degrau' }, F.sombra || 'sem', pon('sombra'))), pilula('Mudar as cores da caixa', { icone: 'cor', aoClicar: () => irAba('base') })]; },
     prop: () => [R('Tamanho na grade', 'tamanho', 60, 105, 1, { suf: '%' }), R('Largura', 'largura', 70, 115, 1, { suf: '%' }), R('Inclinação', 'inclina', -20, 20, 1, { suf: '°' }), R('Tamanho dos pontos', 'ponto', 60, 200, 5, { suf: '%' })],
   };
   const nav = h('div', { class: 'ic-sec', role: 'tablist', 'aria-label': 'O que ajustar' }, Object.entries(SECOES).map(([k, [n, d]]) => { const b = h('button', { type: 'button', role: 'tab', 'data-s': k, 'aria-selected': k === secao, class: k === secao ? 'on' : '', onclick: () => { secao = k; try { localStorage.setItem('icones.secao', k); } catch {} pintarAjustes(); } }); b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500">${d}</svg><span>${n}</span>`; return b; }));
@@ -275,6 +275,7 @@ function pintarAjustes() {
     nota(`Ajustando o estilo ${est}. O ponto marca onde você já mexeu.`), cxSalvar = barraSalvar());
   marcarSecoes(); if (foco) [...cxAj.querySelectorAll('[aria-label]')].find((x) => x.getAttribute('aria-label') === foco)?.focus({ preventScroll: true });
 }
+const soEstreito = (e) => (e.classList.add('k-so-estreito'), e); // no lado a lado as cores já estão à vista
 const irAba = (k) => document.querySelector(`#painel .k-abas [data-k=${k}]`)?.click();
 // ---------------- movimento
 function pintarMov() {
@@ -296,10 +297,10 @@ async function usarLogo(id, nome, texto) {
 }
 function pintarLogo() {
   const arq = h('input', { type: 'file', accept: '.svg,image/svg+xml', hidden: true, onchange: async () => { const a = arq.files[0]; if (a) receber(a); } });
-  const todos = [...LOGOS.salvos(), ...LOGOS.EXEMPLOS.slice(0, 2)].slice(0, 6), fila = h('div', { class: 'ic-logos' });
+  const todos = [...LOGOS.EXEMPLOS, ...LOGOS.salvos()], fila = h('div', { class: 'k-logos' });
   todos.forEach(async (l) => { const b = h('button', { type: 'button', title: l.nome, 'aria-label': 'Usar o logo ' + l.nome, class: st.logo?.id === l.id ? 'on' : '' }); fila.append(b); const t = await LOGOS.svgDe(l.id); if (t) { b.append(h('img', { src: urlSVG(t), alt: '' })); b.onclick = () => { LOGOS.definirAtual(l.id); usarLogo(l.id, l.nome, t); }; } });
   cxLogo.replaceChildren(grupo({ titulo: 'Logo', icone: 'logo', chave: 'icones.logo', basico: [
-    h('div', { class: 'ic-logo' }, h('button', { type: 'button', title: 'Trocar o logo', 'aria-label': 'Subir o logo em SVG', onclick: () => arq.click() }, st.logo ? h('img', { src: urlSVG(st.logo.svg), alt: '' }) : h('span', { style: 'color:#111;font-size:22px' }, '+')), h('div', {}, h('b', {}, st.logo?.nome || 'Suba o logo em SVG'), nota(st.logo ? 'As famílias abaixo saem deste traço.' : 'A família nasce do traço dele. Pode soltar o arquivo aqui.')), arq), fila],
+    fila, h('button', { type: 'button', class: 'k-subir', title: 'Também dá para soltar o arquivo na página', onclick: () => arq.click() }, 'Subir SVG'), arq, nota('Os estilos saem do traço do logo escolhido.')],
     fino: st.leitura ? [h('dl', { class: 'ic-leitura' }, st.leitura.map(([a, b, c]) => h('div', {}, h('dt', {}, a), h('dd', {}, b, h('small', {}, c)))))] : [] }));
 }
 async function receber(a) { if (!/svg/i.test(a.type + a.name)) return aviso('O logo precisa ser um arquivo SVG.'); const t = await a.text(), nome = a.name.replace(/\.svg$/i, ''); try { lerLogo(t); } catch (e) { return aviso(e.message); } const l = LOGOS.adicionar(nome, t); usarLogo(l?.id, nome, t); }
@@ -352,17 +353,17 @@ function extras() {   // só aparecem quando o estilo usa
   if (F.sombraX || F.sombraY || (em && F.sombra && F.sombra !== 'sem')) out.push(campoCor('Sombra', 'corSombra', () => D.misturar(st.fundo, st.cor, 0.24))); return out;
 }
 function pintarCor() {
-  cxSelo = nota(''); cxCor.replaceChildren(grupo({ titulo: 'Combinações', icone: 'estilo', chave: 'icones.comb', basico: [h('div', { class: 'ic-comb' }, combinacoes().map(([a, b, c]) => h('button', { type: 'button', title: 'Usar esta combinação', 'aria-label': `Ícone ${a}, fundo ${b}, segunda ${c}`, style: `background:${b}`, onclick: () => { st.cor = a; st.fundo = b; st.cor2 = c; semExtras(); mudou(); pintarCor(); pintarFamilias(); } }, h('i', { style: 'background:' + a }), h('i', { style: 'background:' + c }))))] }), grupo({ titulo: 'Cores', icone: 'cor', chave: 'icones.cor', basico: [campoCor('Ícone', 'cor'), campoCor('Fundo', 'fundo'), campoCor('Segunda cor', 'cor2'), ...extras(), cxSelo,
+  cxSelo = nota(''); cxCor.replaceChildren(grupo({ titulo: 'Cores', icone: 'cor', chave: 'icones.cor', basico: [h('div', { class: 'ic-comb' }, combinacoes().map(([a, b, c]) => h('button', { type: 'button', title: 'Usar esta combinação', 'aria-label': `Ícone ${a}, fundo ${b}, segunda ${c}`, style: `background:${b}`, onclick: () => { st.cor = a; st.fundo = b; st.cor2 = c; semExtras(); mudou(); pintarCor(); pintarFamilias(); } }, h('i', { style: 'background:' + a }), h('i', { style: 'background:' + c })))), campoCor('Ícone', 'cor'), campoCor('Fundo', 'fundo'), campoCor('Segunda cor', 'cor2'), ...extras(), cxSelo,
     pilula('Trocar ícone e fundo', { aoClicar: () => { [st.cor, st.fundo] = [st.fundo, st.cor]; mudou(); pintarCor(); pintarFamilias(); } })].filter(Boolean) }),
   grupo({ titulo: 'Palco', icone: 'grade', chave: 'icones.palco', basico: [h('label', { class: 'liga' }, h('input', { type: 'checkbox', checked: st.nomes, onchange: (e) => { st.nomes = e.target.checked; mudou(); } }), 'Mostrar os nomes')] })); selo();
 }
 function montarPainel() {
-  pn = painel($('#painel'), { chave: 'icones2', busca: false, abas: [['icones', 'Ícones'], ['estilo', 'Estilo'], ['ajustar', 'Ajustar'], ['cor', 'Cor'], ['mov', 'Movimento']] });
-  cxLogo = h('div'); cxFam = h('div', { class: 'ic-fams' }); cxAj = h('div'); cxCor = h('div'); cxMov = h('div');
-  pn.aba('icones').append(...abaIcones()); pn.aba('estilo').append(cxLogo, grupo({ titulo: 'Escolha o estilo', icone: 'estilo', chave: 'icones.fam', basico: [cxFam, pilula('Ajustar este estilo', { icone: 'ajustar', aoClicar: () => irAba('ajustar') })] })); pn.aba('ajustar').append(cxAj); pn.aba('cor').append(cxCor); pn.aba('mov').append(cxMov);
-  // a aba Movimento põe o palco em filme; as outras voltam ao conjunto; Cor deixa como está
-  document.querySelectorAll('#painel .k-abas button').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.k; if (k === 'mov') { if (vista !== 'filme') { tempo = 0; irPara('filme'); } } else if (k !== 'cor' && vista === 'filme') irPara('conjunto'); }));
-  if (document.querySelector('#painel .k-abas .on')?.dataset.k === 'mov') vista = 'filme'; else if (vista === 'filme' && document.querySelector('#painel .k-abas .on')?.dataset.k !== 'cor') vista = 'conjunto';
+  pn = painel($('#painel'), { chave: 'icones2', busca: false, lado: $('#lado'), abas: [['icones', 'Ícones'], ['estilo', 'Estilo'], ['ajustar', 'Ajustar'], ['mov', 'Movimento']] });
+  cxLogo = h('div'); cxFam = h('div', { class: 'ic-fams' }); cxAj = h('div'); cxCor = h('div', { class: 'k-base' }); cxMov = h('div');
+  pn.aba('icones').append(...abaIcones()); pn.lado.append(cxLogo, cxCor); pn.aba('estilo').append(grupo({ titulo: 'Escolha o estilo', icone: 'estilo', chave: 'icones.fam', basico: [cxFam, pilula('Ajustar este estilo', { icone: 'ajustar', aoClicar: () => irAba('ajustar') })] })); pn.aba('ajustar').append(cxAj); pn.aba('mov').append(cxMov);
+  // a aba Movimento põe o palco em filme; as outras voltam ao conjunto; Base (tela estreita) deixa como está
+  document.querySelectorAll('#painel .k-abas button').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.k; if (k === 'mov') { if (vista !== 'filme') { tempo = 0; irPara('filme'); } } else if (k !== 'base' && vista === 'filme') irPara('conjunto'); }));
+  if (document.querySelector('#painel .k-abas .on')?.dataset.k === 'mov') vista = 'filme'; else if (vista === 'filme' && document.querySelector('#painel .k-abas .on')?.dataset.k !== 'base') vista = 'conjunto';
   pintarLogo(); pintarFamilias(); pintarAjustes(); pintarBib(); pintarCor(); pintarMov();
 }
 

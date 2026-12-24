@@ -5,7 +5,7 @@ import { lerGeo, montarVirada, desenharVirada, marcasVirada, meiaJanela, VIRADA_
 import { Palco, Player, progresso, duracaoTotal, fracaoDe } from '../comum/palco.js';
 import { abrirExportacao } from '../comum/exportar.js';
 import { guardado, deslizar, escolha, chipsLiga, ligar, miniatura, gradePaletas, editorCores, Biblioteca } from '../comum/painel.js';
-import { painel, grupo, nota, pilula, botaoIcone, flutuanteEscolha, botaoAnimar, abrirModelos } from '../comum/kit.js';
+import { painel, grupo, nota, pilula, botaoIcone, flutuanteEscolha, botaoAnimar, abrirModelos } from '../comum/kit.js?v=2';
 import { cameraFolha, aplicarFolha, FOLHA_NEUTRA } from '../comum/folha.js';
 import { CORES } from '../comum/cores.js';
 
@@ -168,7 +168,7 @@ for (const inp of [inW, inH]) inp.addEventListener('change', () => { st.livre = 
 sincFmt();
 
 // ---------------------------------------------------------------- painel único
-const P = painel($('#painel'), { chave: 'virada', abas: [['ajustes', 'Ajustes'], ['camera', 'Câmera'], ['estilo', 'Estilo'], ['saida', 'Formato']] });
+const P = painel($('#painel'), { chave: 'virada', lado: $('#lado'), abas: [['ajustes', 'Ajustes'], ['camera', 'Câmera']] });
 const info = h('p', { class: 'k-nota' });
 const muda = (fn) => (v) => { fn(v); desenhar(); salvar(); };
 const remonta = (fn) => (v) => { fn(v); remontar(); salvar(); };
@@ -191,12 +191,6 @@ P.aba('ajustes').append(
   grupoCam = grupo({ titulo: 'Câmera', icone: 'camera', chave: 'virada.cam',
     basico: [escolha([['auto', 'Automática'], ['manual', 'Cenas manuais']], st.camModo, remonta((v) => { st.camModo = v; escolhendo = false; if (v === 'manual' && !st.cenas.length && ms) st.cenas = ms.stops.map((s) => { const [u, w] = logoDe(s.p); return { u, v: w, z: s.z }; }); })),
       deslizar('Zoom', { min: 1.5, max: 10, passo: 0.1, valor: st.zoom, formato: (v) => v.toFixed(1) + '×', aoMudar: remonta((v) => { st.zoom = v; }) }), caixaManual] }),
-  grupo({ titulo: 'Logos', icone: 'logo', chave: 'virada.logos',
-    basico: [h('div', { class: 'k-lados' }, ladoEl.a, ladoEl.b),
-      nota('Clique no Antes ou no Depois e depois escolha o logo. Os dois precisam sair do mesmo artboard.'),
-      gradeLogos, bib.controles({ area: $('#area') })],
-    fino: [info,
-      h('button', { class: 'btn peq bloco', onclick: () => { [par.a, par.b] = [par.b, par.a]; LS.set('par', { a: par.a && { nome: par.a.nome, svg: par.a.svg }, b: par.b && { nome: par.b.nome, svg: par.b.svg } }); pintarPar(); st.cenas = []; remontar(); salvar(); } }, 'Inverter Antes e Depois')] }),
   grupo({ titulo: 'Grid', icone: 'grade', chave: 'virada.grid',
     basico: [chipsLiga([['strong', 'fortes'], ['horizontals', 'horizontais'], ['verticals', 'verticais'], ['diagonals', 'diagonais'], ['labels', 'rótulos']], st.op, () => { desenhar(); salvar(); }),
       deslizar('Tamanho do logo', { min: 0.3, max: 0.9, valor: st.escala, formato: (v) => Math.round(v * 100) + '%', aoMudar: remonta((v) => { st.escala = v; }) })],
@@ -207,14 +201,23 @@ P.aba('ajustes').append(
       campo('Formato das âncoras', escolha([['q', 'Quadrado'], ['c', 'Circular']], st.op.noRedondo ? 'c' : 'q', muda((v) => { st.op.noRedondo = v === 'c'; }))),
       campo('Linhas do grid', escolha([['traco-ponto', 'Traço-ponto'], ['tracejada', 'Tracejada'], ['solida', 'Sólida']], st.op.linhas, muda((v) => { st.op.linhas = v; })))] }),
 );
+// lado esquerdo: Logo · Cores · Formato (igual em todas as ferramentas)
+P.lado.append(
+  grupo({ titulo: 'Logo', icone: 'logo', chave: 'virada.logos',
+    basico: [h('div', { class: 'k-lados' }, ladoEl.a, ladoEl.b),
+      nota('Marque Antes ou Depois e escolha o logo. Os dois precisam vir do mesmo artboard.'),
+      gradeLogos, bib.controles({ area: $('#area') })],
+    fino: [info,
+      h('button', { class: 'btn peq bloco', onclick: () => { [par.a, par.b] = [par.b, par.a]; LS.set('par', { a: par.a && { nome: par.a.nome, svg: par.a.svg }, b: par.b && { nome: par.b.nome, svg: par.b.svg } }); pintarPar(); st.cenas = []; remontar(); salvar(); } }, 'Inverter Antes e Depois')] }),
+);
 const VAGAS = [['fundo', 'Fundo'], ['logo', 'Forma'], ['traco', 'Linhas'], ['guias', 'Guias'], ['forte', 'Forte'], ['pontos', 'Âncoras']];
 const caixaPaletas = h('div'); let editor = null;
 const pintarPaletas = () => caixaPaletas.replaceChildren(gradePaletas(PALETAS, st.paleta, (k) => { st.paleta = k; Object.assign(st.cores, PALETAS[k]); st.cores.escuro = ehEscura(st.cores.fundo); editor.atualizar(); desenhar(); salvar(); }));
 editor = editorCores({ vagas: VAGAS, cores: st.cores, marca: st.marca, aoMudar: () => { st.paleta = 'livre'; st.cores.escuro = ehEscura(st.cores.fundo); pintarPaletas(); desenhar(); salvar(); }, aoMarca: salvar });
-P.aba('estilo').append(grupo({ titulo: 'Cores', icone: 'cor', chave: 'virada.cores', basico: [caixaPaletas],
+P.lado.append(grupo({ titulo: 'Cores', icone: 'cor', chave: 'virada.cores', basico: [caixaPaletas],
   fino: [editor, ligar('Pintar com as cores originais dos SVGs', st.op.originais, muda((v) => { st.op.originais = v; }))] }));
 pintarPaletas();
-P.aba('saida').append(grupo({ titulo: 'Formato', icone: 'forma', chave: 'virada.formato', basico: [selFmt, h('div', { class: 'par' }, inW, inH)] }));
+P.lado.append(grupo({ titulo: 'Formato', icone: 'forma', chave: 'virada.formato', basico: [selFmt, h('div', { class: 'par' }, inW, inH)] }));
 
 // câmera de folha (como no Antes e depois do Rafael): vistas prontas, ângulo, perspectiva, foco e desfoque
 const camF = cameraFolha({ obter: () => st.folha, chave: 'virada.folha', canvas: palco.cv, canto: 'ie',

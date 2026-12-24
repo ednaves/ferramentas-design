@@ -1,59 +1,127 @@
-/* Grafo no padrão do kit (2026-12-15): mesmo motor, casca e cores do hub. */
+/* Grafismos no padrão das ferramentas (2026-12-24, visual do portal): cada assunto é um cartão #111,
+   blocos internos #1b1b1b, amostras redondas, botões em pílula. O motor e o style.css antigo não mudam. */
 body.kit {
-  --bg: #040404; --panel: #0b0b0b; --panel2: #161616; --line: #1d1d1d; --text: #f2f2f2; --mute: #8d8d8d;
-  --acc: var(--hub-acento, #f2f2f2); --acc2: #f2f2f2; --ink: #f2f2f2; --on-acc: #040404;
-  font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px;
+  --bg: #040404; --panel: #111; --panel2: #1b1b1b; --panel3: #1b1b1b; --line: rgba(242,242,242,.09); --line2: #282828; --text: #f2f2f2; --mute: #8d8d8d; --rotulo: #a8a8a8;
+  --acc: #f2f2f2; --acc2: #f2f2f2; --ink: #f2f2f2; --on-acc: #040404; --campo: #1b1b1b;
+  font-family: var(--k-fonte); font-size: 14px;
 }
-body.kit button, body.kit input, body.kit select, body.kit textarea { font-family: inherit; }
-body.kit button:not(.k-ico):not(.k-pilula) { background: #161616; border: 1px solid transparent; border-radius: 10px; padding: 7px 11px; }
-body.kit button:not(.k-ico):not(.k-pilula):hover { background: #1f1f1f; border-color: #2a2a2a; }
-body.kit button.primary { background: #f2f2f2 !important; color: #040404; font-weight: 500; }
-body.kit button.primary:hover { background: var(--acc) !important; }
-body.kit button.on:not(.k-pilula) { background: #f2f2f2 !important; color: #040404 !important; border-color: #f2f2f2; }
-body.kit .style.on span, body.kit .recipe.on span { background: #f2f2f2; color: #040404; }
-body.kit input[type=text], body.kit input[type=number], body.kit select, body.kit textarea { background: #121212; border: 1px solid transparent; border-radius: 9px; padding: 6px 8px; }
-body.kit input:focus, body.kit select:focus, body.kit textarea:focus { border-color: #3a3a3a; }
-body.kit input[type=range] { accent-color: #f2f2f2; }
+/* botões do painel e das janelas (os do kit têm classe k-) */
+body.kit :where(#painel, #lado, .sheet, .guia) button:where(:not([class^="k-"], .k-abas > *, .k-marca-sw > *, .style, .recipe, .sw, .guia-passo)) { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--k-card-2); color: var(--text); font-weight: 500; font-size: 13px; }
+body.kit :where(#painel, #lado, .sheet, .guia) button:where(:not([class^="k-"], .k-abas > *, .k-marca-sw > *, .style, .recipe, .sw, .on, .primary)):hover { background: var(--k-campo-2); }
+body.kit button.primary, body.kit :is(#painel, #lado) button.on, body.kit :is(#painel, #lado) button.on:hover { background: #f2f2f2; color: #040404; }
+body.kit button.primary { min-height: 44px !important; background: var(--hub-acento, #fe5536) !important; } body.kit button.primary:hover { background: color-mix(in srgb, var(--hub-acento, #fe5536) 80%, #fff) !important; }
+body.kit button:disabled { opacity: .35; pointer-events: none; }
+body.kit .k-ico, body.kit .k-pilula { border: 0; } body.kit .k-pilula.on { background: var(--k-campo-2); color: #f2f2f2; }
+/* campos */
+body.kit :is(input[type=text], input[type=number], select, textarea) { width: 100%; height: 40px; background-color: var(--k-card-2); border: 1px solid transparent; border-radius: 12px; padding: 0 12px; font-size: 13.5px; }
+body.kit textarea { height: auto !important; min-height: 76px; padding: 11px 12px !important; line-height: 1.5; resize: vertical; display: block; }
+body.kit :is(input, select, textarea):focus { border-color: var(--k-linha-2); }
 
 /* palco */
-body.kit .stage { position: relative; overflow: hidden; background: radial-gradient(#1a1a1a 1px, transparent 1px) 0 0 / 22px 22px, #0b0b0b; }
-body.kit .viewport { inset: 0 0 52px 0; }
-body.kit .board { box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
-body.kit .status { left: 12px; right: 12px; bottom: 12px; height: 36px; border: 0; border-radius: 999px; background: rgba(18, 18, 18, .92); padding: 0 6px 0 16px; }
-body.kit .zoom button { border-radius: 999px !important; background: transparent !important; }
-body.kit .zoom button:hover { background: #1f1f1f !important; }
+body.kit .stage { position: relative; overflow: hidden; background: radial-gradient(rgba(242,242,242,.08) 1px, transparent 1.3px) 0 0 / 22px 22px, #111; }
+body.kit .viewport { inset: 0 0 60px 0; background-image: none; }
+body.kit .board { box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+body.kit .status { left: 14px; right: 14px; bottom: 14px; height: 40px; border: 0; border-radius: 999px; background: rgba(27, 27, 27, .92); padding: 0 5px 0 18px; font: 400 12.5px var(--k-fonte); letter-spacing: 0; text-transform: none; color: var(--k-texto-2); white-space: nowrap; }
+body.kit .status #statusL { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+body.kit .zoom button { height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; font-size: 12.5px; } body.kit .zoom button:hover { background: var(--k-campo-2); }
 
-/* painel único */
-body.kit #painel .panel { background: transparent; overflow: visible; border: 0; }
-body.kit #painel .rtabs { display: none; }
-body.kit .sec { border-bottom: 0; border-top: 1px solid var(--line); padding: 0 0 14px; }
-body.kit .k-aba > .panel > .sec:first-child { border-top: 0; }
-body.kit .sec > h3 { height: 52px; margin: 0; font: 500 14px var(--k-fonte, 'DM Sans'); letter-spacing: 0; text-transform: none; color: var(--text); }
-body.kit .sec > h3::after { content: ''; width: 7px; height: 7px; border-right: 1.5px solid var(--mute); border-bottom: 1.5px solid var(--mute); transform: rotate(45deg) translate(-2px, -2px); margin-right: 4px; }
+/* painel: um cartão por assunto */
+body.kit :is(#painel, #lado) .panel { background: transparent; overflow: visible; border: 0; display: grid; gap: 10px; }
+body.kit :is(#painel, #lado) .rtabs { display: none; }
+body.kit .sec { background: var(--k-card); border: 0; border-radius: var(--k-raio); padding: 0 18px; min-width: 0; }
+body.kit .sec > h3 { height: 56px; margin: 0; font: 500 15px var(--k-fonte); letter-spacing: -.01em; text-transform: none; color: var(--text); }
+body.kit .sec > h3::before { content: none; }
+body.kit .sec > h3::after { content: ''; width: 7px; height: 7px; border-right: 1.5px solid var(--mute); border-bottom: 1.5px solid var(--mute); transform: rotate(45deg) translate(-2px, -2px); margin-right: 4px; transition: transform .25s; }
 body.kit .sec.closed > h3::after { content: ''; transform: rotate(-45deg); }
-body.kit .sec.closed { padding-bottom: 0; }
-body.kit .row { grid-template-columns: 92px 1fr; margin: 8px 0; }
-body.kit .row.slider { grid-template-columns: 92px 1fr 54px; }
-body.kit .row > label, body.kit .chk, body.kit .hint { color: var(--mute); }
-body.kit .tabs { background: #121212; border-radius: 999px; padding: 3px; }
-body.kit .tabs button { border-radius: 999px !important; background: transparent !important; color: var(--mute); }
-body.kit .tabs button.on { background: #f2f2f2 !important; color: #040404 !important; }
-body.kit .chips button { border-radius: 999px !important; }
-body.kit .layer { background: #121212; border-radius: 10px; }
-body.kit .layer.on { border-color: #f2f2f2; background: #161616; }
-body.kit .style, body.kit .recipe, body.kit .effects.thumbs button { border-radius: 10px; border-color: transparent; }
-body.kit .effects.thumbs button.on, body.kit .recipe.on { outline-color: #f2f2f2; }
-body.kit .style:hover { border-color: #3a3a3a; }
-body.kit .fxitem, body.kit .exp section { background: #121212; border-color: transparent; border-radius: 12px; }
-body.kit .sw.sel { outline-color: #f2f2f2; }
-body.kit .sheet { background: #0b0b0b; border-color: #1d1d1d; border-radius: 16px; }
-body.kit .progress i { background: #f2f2f2; }
-body.kit .rtabs .badge { background: var(--acc); }
+body.kit .sec > .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 2px 0 20px; }
+body.kit .sec.closed > .body { display: none; }
+body.kit .row { grid-template-columns: 104px minmax(0, 1fr); gap: 10px; margin: 0; min-width: 0; }
+body.kit .row.slider { grid-template-columns: 104px minmax(0, 1fr) 58px; }
+body.kit .row.full { grid-template-columns: minmax(0, 1fr); }
+body.kit .row > label { color: var(--k-texto-2); font-size: 13px; line-height: 1.3; }
+body.kit .row.slider input[type=number] { height: 34px; padding: 0 4px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+body.kit .duplo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+body.kit .row .duplo input[type=number] { text-align: center; }
+body.kit .hint { margin: 0; color: var(--mute); font-size: 12.5px; line-height: 1.5; }
+body.kit .sub-t { color: var(--k-texto-2); font-size: 13px; }
+body.kit .chk { display: flex; flex-direction: row-reverse; justify-content: space-between; gap: 12px; color: var(--k-texto-2); font-size: 13px; }
+body.kit :is(.chk, .fxitem .hd) input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 0; border-radius: 999px; background: var(--k-campo-2); cursor: pointer; transition: background-color .2s; }
+body.kit :is(.chk, .fxitem .hd) input[type=checkbox]::after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--mute); transition: transform .2s, background-color .2s; }
+body.kit :is(.chk, .fxitem .hd) input[type=checkbox]:checked { background: #f2f2f2; } body.kit :is(.chk, .fxitem .hd) input[type=checkbox]:checked::after { transform: translateX(16px); background: #040404; }
+/* abas dentro do cartão e grupos de botões */
+body.kit .tabs { margin: 0; padding: 4px; gap: 2px; border: 0; border-radius: 999px; background: var(--k-card-2); }
+body.kit :is(#painel, #lado) .tabs button { min-height: 32px; min-width: 0; padding: 0 4px; background: transparent; color: var(--k-texto-2); } body.kit :is(#painel, #lado) .tabs button:hover { color: var(--text); }
+body.kit :is(#painel, #lado) .tabs button.on { background: #f2f2f2; color: #040404; }
+body.kit .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+body.kit .chips.iguais { display: grid; grid-template-columns: 1fr 1fr; } body.kit :is(#painel, #lado) .chips.iguais button { padding: 0 8px; min-height: 40px; }
+body.kit :is(#painel, #lado) button.redondo { width: 36px; padding: 0; display: grid; place-items: center; flex: none; } body.kit button.redondo svg { width: 16px; height: 16px; }
+/* amostras de cor */
+body.kit .swatches { gap: 7px; }
+body.kit .sw { width: 32px; height: 32px; border: 0; border-radius: 50%; overflow: visible; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+body.kit .sw input { inset: 0; width: 100%; height: 100%; }
+body.kit .sw.add { background: var(--k-card-2); color: #f2f2f2; border: 0; box-shadow: none; font-size: 17px; line-height: 1; } body.kit .sw.add:hover { background: var(--k-campo-2); }
+body.kit .sw.sel { outline: 2px solid #f2f2f2; outline-offset: 2px; }
+body.kit .sw .n { inset: 0; display: grid; place-items: center; font: 600 12px var(--k-fonte); color: #fff; mix-blend-mode: difference; pointer-events: none; }
+body.kit :is(#painel, #lado) .sw .del { top: -5px; right: -5px; width: 16px; height: 16px; min-height: 0; padding: 0; border-radius: 50%; background: #f2f2f2; color: #040404; font-size: 8px; line-height: 16px; display: none; z-index: 1; }
+body.kit .sw:hover .del, body.kit .sw:focus-within .del { display: block !important; }
+/* camadas */
+body.kit .layers { gap: 6px; }
+body.kit .layer { min-height: 44px; padding: 0 14px 0 6px; border: 0; border-radius: 12px; background: var(--k-card-2); color: var(--text); }
+body.kit .layer:hover { background: var(--k-campo-2); } body.kit .layer.on { background: #f2f2f2; }
+body.kit .layer .nm { font-weight: 500; color: inherit; } body.kit .layer.on .nm { color: #040404; }
+body.kit .layer .eff { font-size: 12.5px; color: var(--mute); } body.kit .layer.on .eff { color: #555; }
+body.kit :is(#painel, #lado) .layer button { min-height: 32px; width: 32px; padding: 0; display: grid; place-items: center; background: transparent !important; color: var(--mute); } body.kit :is(#painel, #lado) .layer.on button { color: #040404; }
+body.kit .layer button svg { width: 17px; height: 17px; }
+body.kit .layer-tools { gap: 6px; margin: 0; } body.kit :is(#painel, #lado) .layer-tools button { flex: 1; padding: 0 10px; } body.kit :is(#painel, #lado) .layer-tools button.redondo { flex: none; padding: 0; }
+/* efeitos, estilos e receitas: miniatura inteira, nome embaixo */
+body.kit .effects.thumbs, body.kit .styles, body.kit .recipes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+body.kit .effects .g { margin: 6px 0 0; padding: 0; border: 0; font: 400 13px var(--k-fonte); letter-spacing: 0; text-transform: none; color: var(--k-texto-2); } body.kit .effects .g:first-child { margin-top: 0; }
+body.kit :is(#painel, #lado) :is(.effects.thumbs button, .style, .recipe) { position: relative; min-width: 0; min-height: 0; padding: 5px 5px 0; border: 0; border-radius: 14px; background: var(--k-card-2); color: var(--k-texto-2); display: flex; flex-direction: column; aspect-ratio: auto; overflow: hidden; box-shadow: none; outline: 0; }
+body.kit :is(#painel, #lado) :is(.effects.thumbs button, .style, .recipe):hover { background: var(--k-campo-2); color: #f2f2f2; }
+body.kit :is(#painel, #lado) :is(.effects.thumbs button img, .style img, .recipe canvas) { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 10px; background: #282828; }
+body.kit :is(#painel, #lado) :is(.effects.thumbs button, .style, .recipe) > span { position: static; padding: 7px 2px 8px; background: none; color: inherit; font: 500 12px/1.2 var(--k-fonte); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.kit :is(#painel, #lado) :is(.effects.thumbs button, .style, .recipe).on { background: #f2f2f2; color: #040404; }
+body.kit .styles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+body.kit :is(#painel, #lado) .style .rm { top: 8px; right: 8px; width: 20px; height: 20px; min-height: 0; padding: 0; background: #f2f2f2; color: #040404; font-size: 9px; }
+body.kit .fxlist { margin: 0; gap: 8px; } body.kit .fxlist:empty { display: none; }
+body.kit .fxitem { display: grid; gap: 10px; padding: 10px 14px 14px; border: 0; border-radius: 14px; background: var(--k-card-2); }
+body.kit .fxitem .row { margin: 0; } body.kit .fxitem .row.slider { grid-template-columns: 82px minmax(0, 1fr) 52px; } body.kit .fxitem input[type=number], body.kit :is(#painel, #lado) .fxitem .hd button { background: var(--k-campo-2); } body.kit .fxitem input[type=range]::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--k-card-2) !important; }
+body.kit .fxitem .hd { min-height: 36px; gap: 8px; } body.kit .fxitem .hd b { font-weight: 500; order: -1; } body.kit :is(#painel, #lado) .fxitem .hd button { width: 30px; min-height: 30px; padding: 0; }
 
-/* biblioteca de logos compartilhada (origem: Logo) */
-body.kit .g-logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 8px; }
-body.kit .g-logos button { aspect-ratio: 1; padding: 8px !important; display: grid; place-items: center; background: #121212 !important; }
+/* janelas */
+body.kit .sheet { background: var(--k-card); border: 0; border-radius: var(--k-raio); padding: 24px; }
+body.kit .sheet-h { gap: 12px; margin-bottom: 14px; flex-wrap: wrap; } body.kit .sheet-h b { font-size: 22px; font-weight: 500; letter-spacing: -.02em; }
+body.kit .sheet .sheet-h .x { width: 36px; min-height: 36px; padding: 0; border-radius: 50%; font-size: 13px; }
+body.kit .exp { gap: 10px; margin: 0; } body.kit .exp section { display: grid; align-content: start; gap: 12px; padding: 18px; border: 0; border-radius: var(--k-raio-2); background: var(--k-card-2); }
+body.kit .exp h4 { margin: 0; font-size: 15px; font-weight: 500; } body.kit .exp .row { grid-template-columns: 76px minmax(0, 1fr); margin: 0; }
+body.kit .exp section > button { margin-top: auto; } body.kit .exp select, body.kit .exp section > button:not(.primary) { background-color: var(--k-campo-2); }
+body.kit .progress { background: var(--k-campo-2); } body.kit .progress i { background: #f2f2f2; }
+body.kit .keys { gap: 0 24px; } body.kit .keys div { align-items: center; padding: 9px 0; font-size: 13.5px; } body.kit .keys kbd { font: 500 12px var(--k-fonte); background: var(--k-card-2); border: 0; border-radius: 999px; padding: 3px 10px; }
+body.kit .sheet > .hint { margin: 14px 0; }
+body.kit .ex-grid { gap: 12px; } body.kit .ex-card { border: 0; border-radius: var(--k-raio-2); } body.kit .ex-card:hover { outline: 2px solid #f2f2f2; } body.kit .sheet .ex-card .star { width: 32px; min-height: 32px; padding: 0; background: rgba(4,4,4,.7); } body.kit .ex-card .lb { left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(4,4,4,.7); color: #f2f2f2; font-size: 12px; }
+body.kit .toast { bottom: 76px; padding: 11px 18px; border: 0; border-radius: 999px; background: #f2f2f2; color: #040404; font-weight: 500; z-index: 95; }
+
+/* guia do primeiro acesso */
+body.kit .guia { left: 14px; top: 14px; width: 320px; padding: 18px; gap: 4px; border: 0; border-radius: var(--k-raio); background: #1b1b1b; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+body.kit .guia-t { padding: 0 0 8px; } body.kit .guia-t b { font-weight: 500; } body.kit .guia .guia-x { width: 32px; min-height: 32px; padding: 0; background: #282828; color: #f2f2f2; }
+body.kit .guia-passo { gap: 12px; padding: 10px; margin: 0 -10px; border: 0; border-radius: 14px; color: #f2f2f2; } body.kit .guia-passo:hover { background: #282828; }
+body.kit .guia-passo i { width: 28px; height: 28px; border: 0; background: #282828; color: #f2f2f2; font: 500 13px var(--k-fonte); } body.kit .guia-passo b { font-size: 13.5px; font-weight: 500; } body.kit .guia-passo small { font-size: 12.5px; }
+body.kit .guia-r { margin-top: 8px; padding-top: 14px; border-top-color: var(--k-linha); } body.kit .guia-r .hint { font-size: 12.5px; } body.kit .guia .guia-r button { min-height: 36px !important; }
+
+/* biblioteca de logos compartilhada */
+body.kit .g-logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
+body.kit :is(#painel, #lado) .g-logos button { aspect-ratio: 1; min-height: 0; padding: 10px; border-radius: 14px; display: grid; place-items: center; background: var(--k-card-2); }
 body.kit .g-logos button img { width: 100%; height: 100%; object-fit: contain; filter: invert(1); }
-body.kit .g-logos button.on { outline: 1.5px solid #f2f2f2; background: #121212 !important; }
-body.kit .layer .nm { color: var(--text); } body.kit .layer .eff, body.kit .layer button { color: var(--mute) !important; background: transparent !important; }
-body.kit .effects.thumbs button.on span { background: #f2f2f2; color: #040404; }
+body.kit :is(#painel, #lado) .g-logos button.on { box-shadow: inset 0 0 0 2px #f2f2f2; background: var(--k-card-2); }
+@media (max-width: 760px) { body.kit .exp, body.kit .keys { grid-template-columns: 1fr; } body.kit .ex-grid { grid-template-columns: 1fr 1fr; } body.kit .sheet { padding: 18px; } body.kit .status #statusL { display: none; } }
+body.kit .fxitem input[type=color] { width: 32px; height: 32px; }
+
+/* lado esquerdo: rótulo em cima quando a linha não cabe; extras recolhidos */
+body.kit .row.empilha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+body.kit .g-recolhe { display: grid; gap: 14px; justify-items: start; } body.kit .g-fino { display: grid; gap: 14px; width: 100%; } body.kit .g-fino[hidden] { display: none; }
+body.kit .sec h3 .k-fino { margin-left: auto; margin-right: 10px; } body.kit .g-recolhe:has(> .g-fino[hidden]) { display: none; }
+body.kit .sec > h3 > .k-fino { margin-right: 4px; } body.kit .sec > h3:has(> .k-fino)::after { margin-left: 0; }
+body.kit #lado .row { grid-template-columns: 74px minmax(0, 1fr); } body.kit #lado .row.empilha { grid-template-columns: minmax(0, 1fr); } body.kit #lado .row.slider { grid-template-columns: 58px minmax(0, 1fr) 50px; }
+body.kit #lado .row .duplo input[type=number] { padding: 0 4px; }
+@media (min-width: 1180px) and (max-width: 1359px) { body.kit #lado .tabs button { font-size: 12px !important; padding: 0 2px; } }
+body.kit .guia button.primary { background: #f2f2f2 !important; } body.kit .guia button.primary:hover { background: #fff !important; }

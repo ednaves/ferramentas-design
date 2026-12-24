@@ -7,7 +7,7 @@ import { criarMaterialCena, ajustarMaterial, descartarMaterial, valoresPadrao, d
 import { svgForma, nomeForma, FONTES } from './js/shapes.js';
 import { exportarImagem, exportarVideo, exportarGIF, baixar, nomeArquivo } from './js/export.js';
 import { MODELOS, mudancasDoModelo, estadoDoModelo, Previa } from './js/modelos.js';
-import { UI } from './js/ui.js';
+import { UI } from './js/ui.js?v=2';
 
 const AUTOSAVE_MS = 800;
 const COMMIT_ARRASTE_MS = 400;

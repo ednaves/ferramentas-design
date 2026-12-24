@@ -22,6 +22,10 @@ export const ICONE = {
   ajustar: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   desfazer: '<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',
   refazer: '<path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>',
+  sobe: '<path d="M6 15l6-6 6 6"/>', volta: '<path d="M15 6l-6 6 6 6"/>', avanca: '<path d="M9 6l6 6-6 6"/>',
+  lixo: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 10.5v5.5M13.5 10.5v5.5"/>',
+  olho: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  olhoFechado: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM4 20L20 4"/>',
   play: '<path d="M8 5.5v13l10-6.5z"/>',
   parado: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>',
   sortear: '<path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c1.5 0 2.6-.9 3.5-2M14 9c.9-1.2 2-2 3-2h3M17 4l3 3-3 3M17 14l3 3-3 3"/>',
@@ -98,13 +102,22 @@ export function grupo({ titulo, icone, chave, basico = [], fino = [], aberto = t
   return g;
 }
 
-// painel único: abas + busca + rolagem
-export function painel(raiz, { chave = 'painel', abas = [['ajustes', 'Ajustes']], busca = true } = {}) {
+// Dois lados (2026-12-24): à esquerda o que toda ferramenta tem, sempre na ordem Logo · Cores · Formato;
+// à direita, o que só aquela ferramenta faz. Em tela estreita os mesmos cartões viram a aba "Base".
+const LARGO = matchMedia('(min-width: 1180px)');
+export function doisLados(aoMudar) { aoMudar(LARGO.matches); LARGO.addEventListener('change', () => aoMudar(LARGO.matches)); }
+
+// painel: abas + busca + rolagem. Com `lado` (um elemento), p.lado recebe os cartões da esquerda.
+export function painel(raiz, { chave = 'painel', abas = [['ajustes', 'Ajustes']], busca = true, lado = null } = {}) {
+  if (lado) abas = [['base', 'Base'], ...abas];
   raiz.classList.add('k-painel');
   const barras = abas.length > 1 ? el('div', 'k-abas') : null;
   const rol = el('div', 'k-rolagem'), conteudos = {};
-  let atual = lembrar('aba.' + chave, abas[0][0]); if (!abas.some(([k]) => k === atual)) atual = abas[0][0];
+  const base = lado && el('div', 'k-base'), ladoRol = lado && el('div', 'k-rolagem');
+  const inicial = lado && LARGO.matches ? abas[1][0] : abas[0][0];
+  let atual = lembrar('aba.' + chave, inicial); if (!abas.some(([k]) => k === atual)) atual = inicial;
   const mostrar = (k) => {
+    if (lado && k === 'base' && LARGO.matches) return; // já está à vista, na esquerda
     atual = k; guardar('aba.' + chave, k);
     for (const [kk, c] of Object.entries(conteudos)) c.hidden = kk !== k;
     barras?.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
@@ -117,20 +130,21 @@ export function painel(raiz, { chave = 'painel', abas = [['ajustes', 'Ajustes']]
   const entrada = el('input'); entrada.type = 'search'; entrada.placeholder = 'Buscar ajuste'; entrada.setAttribute('aria-label', 'Buscar ajuste');
   const caixaBusca = busca ? el('div', 'k-busca', svg('busca'), entrada) : el('div');
   raiz.replaceChildren(barras || el('div'), caixaBusca, rol);
+  if (lado) { lado.classList.add('k-painel', 'k-esquerda'); lado.replaceChildren(ladoRol); }
+  const todos = (s) => [rol, ladoRol].flatMap((r) => (r ? [...r.querySelectorAll(s)] : []));
 
   // busca: procura em todas as abas, abre grupos e ajustes finos que batem
-  const itens = () => [...rol.querySelectorAll('.k-grupo-corpo > *:not(.k-avancado), .k-avancado > *')];
   function limparBusca() { entrada.value = ''; filtrar(''); }
   function filtrar(q) {
     q = q.trim().toLowerCase();
-    rol.querySelectorAll('.k-oculto').forEach((e) => { if (e !== vazio) e.classList.remove('k-oculto'); });
-    rol.querySelectorAll('.k-grupo').forEach((g) => { if (g.dataset.fechadoAntes != null) { g.classList.toggle('fechado', g.dataset.fechadoAntes === '1'); delete g.dataset.fechadoAntes; } });
-    rol.querySelectorAll('.k-avancado').forEach((a) => { if (a.dataset.antes != null) { a.hidden = a.dataset.antes === '1'; delete a.dataset.antes; } });
+    todos('.k-oculto').forEach((e) => { if (e !== vazio) e.classList.remove('k-oculto'); });
+    todos('.k-grupo').forEach((g) => { if (g.dataset.fechadoAntes != null) { g.classList.toggle('fechado', g.dataset.fechadoAntes === '1'); delete g.dataset.fechadoAntes; } });
+    todos('.k-avancado').forEach((a) => { if (a.dataset.antes != null) { a.hidden = a.dataset.antes === '1'; delete a.dataset.antes; } });
     vazio.classList.add('k-oculto');
     if (!q) { mostrar(atual); return; }
     for (const c of Object.values(conteudos)) c.hidden = false;
     let achou = 0;
-    rol.querySelectorAll('.k-grupo').forEach((g) => {
+    todos('.k-grupo').forEach((g) => {
       const noTitulo = g.dataset.titulo.toLowerCase().includes(q);
       let n = 0;
       g.querySelectorAll('.k-grupo-corpo > *:not(.k-avancado), .k-avancado > *').forEach((it) => {
@@ -147,8 +161,16 @@ export function painel(raiz, { chave = 'painel', abas = [['ajustes', 'Ajustes']]
   }
   entrada.addEventListener('input', () => filtrar(entrada.value));
   entrada.addEventListener('keydown', (e) => { if (e.key === 'Escape') { limparBusca(); entrada.blur(); } });
-  mostrar(atual);
-  return { aba: (k) => conteudos[k], mostrar, buscar: (q) => { entrada.value = q; filtrar(q); } };
+  if (lado) {
+    conteudos.base.classList.add('k-aba-base');
+    doisLados((largo) => {
+      (largo ? ladoRol : conteudos.base).append(base);
+      barras.querySelector('[data-k=base]').hidden = largo; barras.hidden = largo && abas.length < 3;
+      if (largo && atual === 'base') atual = abas[1][0];
+      mostrar(atual);
+    });
+  } else mostrar(atual);
+  return { lado: base, aba: (k) => conteudos[k], mostrar, buscar: (q) => { entrada.value = q; filtrar(q); } };
 }
 
 // botão "Animar": a ferramenta abre parada (só a composição); ligar mostra o movimento e a linha do tempo
@@ -160,7 +182,7 @@ export function botaoAnimar(ligado, aoMudar) {
   return b;
 }
 
-window.KIT = { botaoAnimar, ICONE, svg, botaoIcone, pilula, flutuante, flutuanteEscolha, linha, nota, grupo, painel };
+window.KIT = { doisLados, botaoAnimar, ICONE, svg, botaoIcone, pilula, flutuante, flutuanteEscolha, linha, nota, grupo, painel };
 
 // Janela de Modelos (2026-12-15): igual em todas as ferramentas de criação. Abre com TODOS os modelos;
 // os chips só filtram. itens: [{ nome, tipo, desenhar(canvas) | img }]; o canvas tem 2× o tamanho do cartão.

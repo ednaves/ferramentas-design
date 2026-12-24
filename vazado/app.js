@@ -63,10 +63,10 @@ const ico = (n, w) => { const s = document.createElement('span'); s.className = 
 
 // ---------------------------------------------------------------- abas do controle de gradiente
 const ABAS = {
-  size: { nome: 'Tamanho', fluxo: 'Espessura', lista: 'controlElements', alvo: 'controlTargetScale', base: 'controlBaseScale', inf: 'controlInfluence', uniVal: 'unifyControlValue', uniInf: 'unifyControlInfluence', ruido: 'sizeNoise', semente: 'sizeNoiseSeed', img: 'sizeImage', pre: 'size', passo: 0.01, rot: 'Escala Central', un: 'Proporção' },
-  spacing: { nome: 'Espaçamento', fluxo: 'Espaçamento', lista: 'spacingControlElements', alvo: 'spacingControlTarget', base: 'spacingControlBase', inf: 'spacingControlInfluence', uniVal: 'unifySpacingControlValue', uniInf: 'unifySpacingControlInfluence', ruido: 'spacingNoise', semente: 'spacingNoiseSeed', img: 'spacingImage', pre: 'spacing', passo: 0.01, rot: 'Espaçamento Central', un: 'Multiplicador' },
+  size: { nome: 'Tamanho', fluxo: 'Espessura', lista: 'controlElements', alvo: 'controlTargetScale', base: 'controlBaseScale', inf: 'controlInfluence', uniVal: 'unifyControlValue', uniInf: 'unifyControlInfluence', ruido: 'sizeNoise', semente: 'sizeNoiseSeed', img: 'sizeImage', pre: 'size', passo: 0.01, rot: 'Escala central', un: 'Proporção' },
+  spacing: { nome: 'Espaçamento', fluxo: 'Espaçamento', lista: 'spacingControlElements', alvo: 'spacingControlTarget', base: 'spacingControlBase', inf: 'spacingControlInfluence', uniVal: 'unifySpacingControlValue', uniInf: 'unifySpacingControlInfluence', ruido: 'spacingNoise', semente: 'spacingNoiseSeed', img: 'spacingImage', pre: 'spacing', passo: 0.01, rot: 'Espaçamento central', un: 'Multiplicador' },
   angle: { nome: 'Ângulo', fluxo: 'Curvatura', lista: 'angleControlElements', alvo: 'angleControlTarget', base: 'angleControlBase', inf: 'angleControlInfluence', uniVal: 'unifyAngleControlValue', uniInf: 'unifyAngleControlInfluence', ruido: 'angleNoise', semente: 'angleNoiseSeed', img: 'angleImage', pre: 'angle', passo: 1, rot: 'Ângulo Central', un: 'Graus (°)' },
-  shape: { nome: 'Forma', fluxo: 'Direção', lista: 'morphControls', alvo: 'morphTargetScale', base: null, inf: 'morphStrength', uniVal: 'unifyMorphControlValue', uniInf: 'morphUnifyStrength', ruido: 'morphNoise', semente: 'morphNoiseSeed', img: 'shapeImage', pre: 'shape', passo: 0.01, rot: 'Escala de Destino', un: 'Proporção' },
+  shape: { nome: 'Forma', fluxo: 'Direção', lista: 'morphControls', alvo: 'morphTargetScale', base: null, inf: 'morphStrength', uniVal: 'unifyMorphControlValue', uniInf: 'morphUnifyStrength', ruido: 'morphNoise', semente: 'morphNoiseSeed', img: 'shapeImage', pre: 'shape', passo: 0.01, rot: 'Escala de destino', un: 'Proporção' },
 };
 const PADROES = [
   ['faixas', 'Faixas'], ['random', 'Aleatório'], ['array', 'Matriz'], ['path', 'Caminho'], ['spiral', 'Espiral'], ['concentric', 'Concêntrico'], ['fibonacci', 'Fibonacci'],
@@ -143,6 +143,7 @@ function refazer() { registrar(); if (!refaz.length) return; hist.push(ultimo); 
 function botoesHist() { const a = $('#bDesfazer'), b = $('#bRefazer'); if (a) a.disabled = !hist.length && foto() === ultimo; if (b) b.disabled = !refaz.length; }
 
 function mudou(reconstruir = false) {
+  if (S.pointShape === 'custom' && !S.customShape.length) S.customShape = formaPronta('gota'); // nunca abre em branco
   gerar();
   clearTimeout(tHist); tHist = setTimeout(registrar, 350);
   if (reconstruir) montar(); else desenhar();
@@ -241,7 +242,7 @@ function chave(rot, alvo, k, o = {}) {
 function deslize(rot, alvo, k, min, max, passo, o = {}) {
   const obj = alvoDe(alvo), v0 = obj()?.[k] ?? min;
   const r = h('input', { type: 'range', class: 'vr', min, max, step: passo, value: v0, 'aria-label': rot });
-  const out = h('span', { class: 'v' }, fmt(v0, 2) + (o.un || ''));
+  const out = h('span', { class: 'v' }, fmt(v0, 2).replace('.', ',') + (o.un || ''));
   preencherRange(r);
   r.addEventListener('input', () => { preencherRange(r); out.textContent = fmt(+r.value, 2) + (o.un || ''); obj()[k] = +r.value; o.aoMudar?.(+r.value); mudou(false); });
   return h('div', { class: 'desl' }, h('div', { class: 'topo-d' }, o.ic ? ico(o.ic, 13) : null, h('span', {}, rot), o.extra || null, out), r);
@@ -249,7 +250,7 @@ function deslize(rot, alvo, k, min, max, passo, o = {}) {
 const nota = (t) => h('p', { class: 'nota' }, t);
 const av = (titulo, ...filhos) => h('details', { class: 'av' }, h('summary', {}, titulo), h('div', {}, ...filhos.filter(Boolean)));
 function card(id, titulo, icone, ...filhos) {
-  const fechado = mem.get('fechado:' + id, false);
+  const fechado = mem.get('fechado:' + id, id === 'contorno' || id === 'imagem');
   const el = h('section', { class: 'card' + (fechado ? ' fechado' : '') });
   const seta = ico('chev', 14); seta.classList.add('seta');
   const cab = h('header', { title: fechado ? 'Mostrar' : 'Ocultar', onclick: () => { const f = !el.classList.contains('fechado'); el.classList.toggle('fechado', f); mem.set('fechado:' + id, f); cab.title = f ? 'Mostrar' : 'Ocultar'; } }, ico(icone, 14), h('b', {}, titulo), seta);
@@ -350,17 +351,19 @@ function montarEsq() {
   const bSync = h('button', { type: 'button', class: 'bbloco' + (sincronizar ? ' on' : ' amb'), title: 'Ligado: ao mudar o tamanho da tela, espaçamentos, tamanhos e controles escalam junto', onclick: () => { sincronizar = !sincronizar; mem.set('sincronizar', sincronizar); montarEsq(); aviso(sincronizar ? 'Sincronizar ligado: mudar a tela escala todos os parâmetros.' : 'Sincronizar desligado: mudar a tela não mexe nos furos.'); } },
     ico('sync', 13), sincronizar ? 'Sincronizando parâmetros' : 'Sincronizar parâmetros');
   const bTrava = h('button', { type: 'button', class: 'ib' + (S.canvasAspectLocked ? ' on' : ''), title: S.canvasAspectLocked ? 'Proporção travada (clique para soltar)' : 'Travar proporção', onclick: () => { S.canvasAspectLocked = !S.canvasAspectLocked; mudou(true); } }, ico(S.canvasAspectLocked ? 'cadeado' : 'aberto', 15));
-  el.append(card('tela', 'Configurações da Tela', 'tela',
+  // lado esquerdo: Cores · Formato (igual em todas as ferramentas) e o que é da chapa
+  el.append(card('cores', 'Cores', 'estilo', g2(rotuloCor(), rotuloFundo()), faixaCores({ aoUsar: (c) => { if (!usarNoCampo(c)) { S.color = c; mudou(true); } } })));
+  el.append(card('tela', 'Formato', 'tela',
     h('div', { class: 'g2', style: { gridTemplateColumns: '1fr auto 1fr' } }, campoW, bTrava, campoH),
     bSync,
     selecao('Unidade', { get u() { return S.unidade; }, set u(v) { trocaUnidade(v); } }, 'u', [['px', 'Pixels (px)'], ['mm', 'Milímetros (mm)'], ['cm', 'Centímetros (cm)'], ['in', 'Polegadas (pol)']], { reconstruir: false }),
     nota('Também dá para arrastar os cantos e as bordas da chapa no canvas.')));
   // Contorno
-  const cont = [selecao('Tipo de Contorno', S, 'shape', [['none', 'Nenhum'], ['circle', 'Círculo'], ['rounded_rectangle', 'Retângulo Arredondado'], ['custom', 'Personalizado']])];
+  const cont = [selecao('Tipo de contorno', S, 'shape', [['none', 'Nenhum'], ['circle', 'Círculo'], ['rounded_rectangle', 'Retângulo arredondado'], ['custom', 'Personalizado']])];
   if (S.shape !== 'none') {
-    cont.push(selecao('Método de Determinação', S, 'boundaryMethod', [['center', 'Ponto Central'], ['strict', 'Área Completa'], ['clip', 'Recorte de Contorno']]));
+    cont.push(selecao('Como recorta', S, 'boundaryMethod', [['center', 'Ponto central'], ['strict', 'Área Completa'], ['clip', 'Recorte do contorno']]));
     cont.push(g2(S.shape !== 'custom' ? num('Escala', S, 'scale', { passo: 0.01, min: 0.01 }) : null, num('Deslocamento', S, 'offset', { un: UN(), passo: passoUn(), min: 0 })));
-    if (S.shape === 'rounded_rectangle') cont.push(g2(num('Raio do Canto', S, 'boundaryCornerRadius', { un: UN(), passo: passoUn(), min: 0 }), num('Rotação', S, 'boundaryRotation', { un: '°', passo: 1 })));
+    if (S.shape === 'rounded_rectangle') cont.push(g2(num('Raio do canto', S, 'boundaryCornerRadius', { un: UN(), passo: passoUn(), min: 0 }), num('Rotação', S, 'boundaryRotation', { un: '°', passo: 1 })));
     if (S.shape === 'custom') {
       const usar = (t) => { S.customBoundaryShape = camadasDeSVG(t, { lado: 0.9 * Math.min(S.width, S.height) }); mudou(true); };
       cont.push(gradeLogos(usar), soltarSVG(S.customBoundaryShape.length ? 'Trocar o contorno (ajusta a 90% da tela)' : 'Arraste o contorno da peça (ajusta a 90% da tela)', (t) => { LOGOS.adicionar('Contorno', t); usar(t); }));
@@ -370,7 +373,7 @@ function montarEsq() {
   // Imagem de fundo
   const img = [];
   const inp = h('input', { type: 'file', accept: 'image/*', hidden: true }); inp.onchange = () => inp.files[0] && lerImagem(inp.files[0]);
-  if (!IMG) img.push(h('button', { class: 'bbloco', type: 'button', onclick: () => inp.click() }, ico('imagem', 13), 'Enviar Imagem'), inp);
+  if (!IMG) img.push(h('button', { class: 'bbloco', type: 'button', onclick: () => inp.click() }, ico('imagem', 13), 'Enviar imagem'), inp);
   else {
     const fit = Math.min(S.width / IMG.w, S.height / IMG.h);
     img.push(h('div', { class: 'miniimg' }, IMG.el.cloneNode()), deslize('Opacidade', S, 'imgAlpha', 0, 1, 0.01),
@@ -378,7 +381,7 @@ function montarEsq() {
       g2(num('Posição X', S, 'imgOffX', { un: UN(), passo: passoUn() }), num('Posição Y', S, 'imgOffY', { un: UN(), passo: passoUn() })),
       g2(h('button', { class: 'bbloco', type: 'button', onclick: () => { S.imgScale = fit; S.imgOffX = 0; S.imgOffY = 0; mudou(true); } }, 'Ajustar à tela'), h('button', { class: 'bbloco', type: 'button', onclick: () => { IMG = null; S.bgImageSrc = null; mem.set('imagem', null); lumMsg = null; mudou(true); } }, 'Remover')));
   }
-  el.append(card('imagem', 'Imagem de Fundo', 'imagem', ...img));
+  el.append(card('imagem', 'Imagem de fundo', 'imagem', ...img));
   el.scrollTop = rolagem;
 }
 
@@ -407,11 +410,10 @@ function carregarImagem(src, manter = false) {
 // ---------------------------------------------------------------- painel direito
 function montarDir() {
   const el = $('#dir'), rolagem = el.scrollTop; el.replaceChildren();
-  if (S.pattern === 'faixas') { el.append(painelPadrao(), ...painelFaixas(), card('ponto', 'Cores', 'estilo', g2(rotuloCor(), rotuloFundo()), faixaCores({ aoUsar: (c) => { if (!usarNoCampo(c)) { S.color = c; mudou(true); } } }))); el.scrollTop = rolagem; return; }
-  el.append(painelGradiente());
-  if (!celulas() && !fluxo()) el.append(painelPonto());
-  else el.append(card('ponto', 'Estilo', 'estilo', rotuloCor(), g2(rotuloFundo()), faixaCores({ aoUsar: (c) => { if (!usarNoCampo(c)) { S.color = c; mudou(true); } } })));
+  if (S.pattern === 'faixas') { el.append(painelPadrao(), ...painelFaixas()); el.scrollTop = rolagem; return; }
   el.append(painelPadrao());
+  if (!celulas() && !fluxo()) el.append(painelPonto());
+  el.append(painelGradiente());
   el.scrollTop = rolagem;
 }
 function rotuloCor() { return h('div', { class: 'f' }, h('div', { class: 'rot', style: { cursor: 'default' } }, h('span', {}, 'Cor')), corCampo()); }
@@ -430,7 +432,7 @@ function painelGradiente() {
   const f = [segs(Object.entries(ABAS).map(([k, a]) => [k, fluxo() ? a.fluxo : a.nome]), aba, (v) => { aba = v; S.activeControlMode = v; sel = null; rascunho = null; montarDir(); barra(); desenhar(); dica(); })];
   if (aba === 'shape' && !fluxo()) {
     f.push(chave('Ativar metamorfose', S, 'morphEnabled'));
-    if (!S.morphEnabled) { f.push(nota('A metamorfose transforma cada furo da forma de origem (Estilo de Ponto) numa forma de destino, perto dos controles.')); return card('grad', 'Controle de Gradiente', 'gradiente', ...f); }
+    if (!S.morphEnabled) { f.push(nota('A metamorfose transforma cada furo da forma de origem (Forma dos furos) numa forma de destino, perto dos controles.')); return card('grad', 'Gradiente', 'gradiente', ...f); }
   }
   // ruído
   f.push(h('div', { class: 'sub' }, deslize('Ruído', S, A.ruido, 0, 200, 1, { un: '%', ic: 'valor', extra: semente(A.semente) })));
@@ -440,7 +442,7 @@ function painelGradiente() {
   // forma de destino (metamorfose)
   if (aba === 'shape' && !fluxo() && S.pointShape !== 'custom') {
     const mt = S.morphTarget || (S.morphTarget = { shapeType: 'circle', params: {} }); mt.params ||= {}; const p = mt.params;
-    ctl.push(selecao('Forma de Destino', mt, 'shapeType', [['circle', 'Círculo'], ['rectangle', 'Retângulo'], ['polygon', 'Polígono'], ['star', 'Estrela']]));
+    ctl.push(selecao('Forma de destino', mt, 'shapeType', [['circle', 'Círculo'], ['rectangle', 'Retângulo'], ['polygon', 'Polígono'], ['star', 'Estrela']]));
     const lin = [num('Ângulo', S, 'morphTargetAngle', { un: '°', passo: 1 })];
     if (mt.shapeType === 'polygon') lin.push(num('Lados', p, 'sides', { padrao: 6, inteiro: true, min: 3, max: 20 }));
     if (mt.shapeType === 'star') lin.push(num('Pontas', p, 'points', { padrao: 5, inteiro: true, min: 3, max: 20 }));
@@ -451,7 +453,7 @@ function painelGradiente() {
     if (mt.shapeType !== 'circle') lin2.push(num('Arredondamento', p, 'rounding', { padrao: 0, passo: 0.01, min: 0, max: 1 }));
     if (lin2.length) ctl.push(g2(...lin2));
   } else if (aba === 'shape' && S.pointShape === 'custom' && !fluxo()) ctl.push(nota('Com forma personalizada, a metamorfose usa os nós de destino de cada camada (vindos do preset ou do arquivo importado).'));
-  if (fluxo() && aba === 'shape') ctl.push(nota('Desenhe uma Linha ou Curva: as linhas de fluxo passam a correr paralelas a ela.'));
+  if (fluxo() && aba === 'shape') ctl.push(nota('Desenhe uma linha ou curva: as linhas de fluxo passam a correr paralelas a ela.'));
   // valor central e alcance
   const uniVal = !!S[A.uniVal], uniInf = !!S[A.uniInf];
   if (!(fluxo() && aba === 'shape')) {
@@ -474,7 +476,7 @@ function painelGradiente() {
   f.push(h('div', { class: 'sub' }, ...ctl));
   // imagem como controlador
   const ligImg = !!S[A.img + 'Enabled'];
-  f.push(h('button', { type: 'button', class: 'bbloco' + (ligImg && IMG ? ' on' : ''), disabled: !IMG, title: IMG ? 'Usar o brilho da imagem de fundo neste gradiente' : 'Envie uma imagem em Imagem de Fundo primeiro', onclick: () => { S[A.img + 'Enabled'] = !ligImg; mudou(true); } }, ico('imagem', 13), 'Imagem como Controlador'));
+  f.push(h('button', { type: 'button', class: 'bbloco' + (ligImg && IMG ? ' on' : ''), disabled: !IMG, title: IMG ? 'Usar o brilho da imagem de fundo neste gradiente' : 'Envie uma imagem em Imagem de fundo primeiro', onclick: () => { S[A.img + 'Enabled'] = !ligImg; mudou(true); } }, ico('imagem', 13), 'Usar a imagem de fundo'));
   if (IMG && ligImg) f.push(h('div', { class: 'sub' }, chave('Inverter (claro = mais efeito)', S, A.img + 'Invert'), deslize('Contraste', S, A.img + 'Contrast', 0.2, 3, 0.01)));
   // avançado
   const ind = !uniVal, alvoAv = ind ? eSel : S, k = (g, e) => (ind ? e : A.pre + g);
@@ -496,8 +498,8 @@ function painelGradiente() {
         h('button', { class: 'bbloco', type: 'button', onclick: () => { alvoAv[ks] = Math.floor(Math.random() * 100000); mudou(true); } }, ico('dado', 13), 'Sortear remoção'));
     }
   }
-  f.push(av('Avançado', ...avd));
-  return card('grad', 'Controle de Gradiente', 'gradiente', ...f);
+  f.push(av('Ajuste fino', ...avd));
+  return card('grad', 'Gradiente', 'gradiente', ...f);
 }
 
 function painelPonto() {
@@ -505,11 +507,11 @@ function painelPonto() {
   const f = [h('div', { class: 'f' }, h('div', { class: 'rot', style: { cursor: 'default' } }, h('span', {}, 'Forma')), menuIcones(S, 'pointShape', formas, { cinco: true }))];
   f.push(num(S.pointShape === 'circle' ? 'Diâmetro' : 'Tamanho', S, 'pointSize', { un: UN(), passo: passoUn(), min: 0.01 }));
   if (S.pointShape === 'rectangle') f.push(g2(num('Largura', S, 'pointWidth', { un: UN(), passo: passoUn(), min: 0.01 }), num('Altura', S, 'pointHeight', { un: UN(), passo: passoUn(), min: 0.01 })),
-    num('Raio do Canto', S, 'pointCornerRadius', { un: UN(), passo: passoUn() / 2, min: 0 }),
+    num('Raio do canto', S, 'pointCornerRadius', { un: UN(), passo: passoUn() / 2, min: 0 }),
     av('Travar no gradiente', chave('Largura fixa', S, 'lockWidth'), chave('Altura fixa', S, 'lockHeight'), chave('Raio fixo', S, 'lockRadius')));
-  if (S.pointShape === 'polygon') f.push(g2(num('Lados', S, 'polygonSides', { min: 3, max: 20, inteiro: true }), num('Raio do Canto', S, 'polygonCornerRadius', { un: UN(), passo: passoUn() / 2, min: 0 })));
+  if (S.pointShape === 'polygon') f.push(g2(num('Lados', S, 'polygonSides', { min: 3, max: 20, inteiro: true }), num('Raio do canto', S, 'polygonCornerRadius', { un: UN(), passo: passoUn() / 2, min: 0 })));
   if (S.pointShape === 'star') f.push(g2(num('Pontas', S, 'starPoints', { min: 3, max: 20, inteiro: true }), num('Raio interno', S, 'starInnerRatio', { min: 10, max: 90, un: '%' })),
-    num('Raio do Canto', S, 'starRadius', { un: UN(), passo: passoUn() / 2, min: 0 }), chave('Raio fixo no gradiente', S, 'lockStarRadius'));
+    num('Raio do canto', S, 'starRadius', { un: UN(), passo: passoUn() / 2, min: 0 }), chave('Raio fixo no gradiente', S, 'lockStarRadius'));
   if (S.pointShape === 'custom') {
     const lib = h('div', { class: 'formas' });
     for (const [kf, n] of Object.entries(NOMES_FORMAS)) lib.append(h('button', { type: 'button', onclick: () => { S.customShape = formaPronta(kf); mudou(true); } }, n));
@@ -517,9 +519,8 @@ function painelPonto() {
       g2(chave('Largura fixa', S, 'customLockWidth'), chave('Altura fixa', S, 'customLockHeight')),
       nota(S.customShape.length ? Mo.expande(S.customShape).length + ' camada(s). Formas brancas do SVG viram recortes.' : 'Sem forma: escolha uma pronta ou envie um SVG.'));
   }
-  f.push(g2(num('Rotação', S, 'pointRotation', { un: '°', passo: 1 }), rotuloCor()));
-  f.push(g2(rotuloFundo()), faixaCores({ aoUsar: (c) => { if (!usarNoCampo(c)) { S.color = c; mudou(true); } } }));
-  return card('ponto', 'Estilo de Ponto', 'estilo', ...f);
+  f.push(num('Rotação', S, 'pointRotation', { un: '°', passo: 1 }));
+  return card('ponto', 'Forma dos furos', 'estilo', ...f);
 }
 
 function painelPadrao() {
@@ -550,14 +551,14 @@ function painelPadrao() {
   if (P === 'cross_lines') f.push(g2(num('Ângulo esquerdo', S, 'crossLeftAngle', { un: '°', passo: 1 }), num('Ângulo direito', S, 'crossRightAngle', { un: '°', passo: 1 })),
     g2(num('Espaçamento esq.', S, 'crossLeftSpacing', { un: U, passo: pu, min: 0.01 }), num('Espaçamento dir.', S, 'crossRightSpacing', { un: U, passo: pu, min: 0.01 })), rot(), ...giro());
   if (P === 'voronoi') f.push(g2(num('Tamanho da célula', S, 'voronoiCellSize', { un: U, passo: pu, min: 0.1 }), num('Irregularidade', S, 'voronoiIrregularity', { un: '%', min: 0, max: 100 })),
-    g2(num('Fresta', S, 'voronoiGap', { un: U, passo: pu / 2, min: 0 }), num('Raio do Canto', S, 'voronoiCornerRadius', { un: U, passo: pu / 2, min: 0 })), g2(num('Semente', S, 'seed', { inteiro: true }), semRnd()));
+    g2(num('Fresta', S, 'voronoiGap', { un: U, passo: pu / 2, min: 0 }), num('Raio do canto', S, 'voronoiCornerRadius', { un: U, passo: pu / 2, min: 0 })), g2(num('Semente', S, 'seed', { inteiro: true }), semRnd()));
   if (P === 'flow_lines') f.push(g2(num('Espaçamento', S, 'flowLineSpacing', { un: U, passo: pu / 2, min: 0.05 }), num('Espessura', S, 'flowLineThickness', { un: U, passo: pu / 5, min: 0.01 })),
     g2(selecao('Pontas', S, 'flowLineCapStyle', [['flat', 'Retas'], ['round', 'Redondas'], ['boundary', 'No contorno']]), num('Suavizar cantos', S, 'flowLineCornerRadius', { un: U, passo: pu / 2, min: 0 })),
     rot(), chave('Inverter (as linhas viram chapa)', S, 'flowLineInvert'));
   if (P === 'free_canvas') f.push(soltarSVG(S.freeCanvasShape.length ? 'Trocar o desenho' : 'Cada forma fechada do SVG vira um furo (ajusta a 90% da tela)', (t) => { S.freeCanvasShape = camadasDeSVG(t, { lado: 0.9 * Math.min(S.width, S.height) }); mudou(true); }),
     nota('Formas dentro de formas viram ilhas (chapa). O gradiente de tamanho escala cada furo.'));
   if (P === 'ai_custom') f.push(...painelRegra());
-  return card('padrao', 'Modo de Padrão', 'modo', ...f);
+  return card('padrao', 'Modo', 'modo', ...f);
 }
 
 const PECAS_FX = [
@@ -624,7 +625,7 @@ function barra() {
 }
 function rodape() {
   const p = $('#rodape'); if (!p || !S) return;
-  p.replaceChildren(h('span', {}, 'Pontos: '), h('b', {}, met.pontos.toLocaleString('pt-BR')), h('span', { class: 'sp' }, '|'), h('span', {}, 'Proporção de Furos: '), h('b', { class: 'amb' }, (met.proporcao * 100).toFixed(1) + '%'));
+  p.replaceChildren(h('span', {}, 'Pontos: '), h('b', {}, met.pontos.toLocaleString('pt-BR')), h('span', { class: 'sp' }, '|'), h('span', {}, 'Área vazada: '), h('b', { class: 'amb' }, (met.proporcao * 100).toFixed(1).replace('.', ',') + '%'));
   $('#erro').textContent = avisoMotor || '';
 }
 let dicaTemp = '';
@@ -1116,7 +1117,7 @@ function abrirExportar() {
   const pinta = () => {
     abas.replaceChildren(segs([['svg', 'SVG'], ['dxf', 'DXF'], ['png', 'PNG'], ['stl', 'STL'], ['stp', 'STEP'], ['json', 'JSON']], fmtSel, (v) => { fmtSel = v; mem.set('formato', v); pinta(); }));
     corpo.replaceChildren();
-    corpo.append(h('div', { class: 'exp-resumo' }, `${fmt(S.width)} × ${fmt(S.height)} ${UN()} · ${met.pontos.toLocaleString('pt-BR')} furos · ${(met.proporcao * 100).toFixed(1)}% vazado`));
+    corpo.append(h('div', { class: 'exp-resumo' }, `${fmt(S.width)} × ${fmt(S.height)} ${UN()} · ${met.pontos.toLocaleString('pt-BR')} furos · ${(met.proporcao * 100).toFixed(1).replace('.', ',')}% vazado`));
     if (fmtSel === 'stp' || fmtSel === 'stl') {
       corpo.append(num('Espessura da chapa', S, 'thickness', { passo: 0.5, min: 0.1, un: 'mm' }));
       if (fmtSel === 'stp') corpo.append(selecao('Tipo', S, 'stpExportType', [['surface', 'Superfície'], ['solid', 'Sólido']], { reconstruir: false }));
@@ -1173,8 +1174,8 @@ function topo() {
     const fechar = () => m.remove();
     const m = h('div', { class: 'modal', onclick: (e) => { if (e.target === m) fechar(); } }, h('div', { class: 'folha' }, h('h2', {}, 'Como usar', h('button', { type: 'button', onclick: fechar }, '✕')),
       h('div', { class: 'ajuda' },
-        h('p', {}, h('b', {}, 'Padrão. '), 'Escolha o Modo de Padrão e o Estilo de Ponto (forma dos furos).'),
-        h('p', {}, h('b', {}, 'Gradiente. '), 'Em Controle de Gradiente, escolha o que varia (Tamanho, Espaçamento, Ângulo ou Forma) e desenhe controles na chapa: Ponto (P), Linha (L) ou Curva (C). Perto do controle vale o valor central; o Alcance diz até onde vai o efeito. Arraste a borda do círculo (ou da faixa) para mudar o alcance ali mesmo.'),
+        h('p', {}, h('b', {}, 'Padrão. '), 'Escolha o modo e a forma dos furos.'),
+        h('p', {}, h('b', {}, 'Gradiente. '), 'Em Gradiente, escolha o que varia (Tamanho, Espaçamento, Ângulo ou Forma) e desenhe controles na chapa: Ponto (P), Linha (L) ou Curva (C). Perto do controle vale o valor central; o Alcance diz até onde vai o efeito. Arraste a borda do círculo (ou da faixa) para mudar o alcance ali mesmo.'),
         h('p', {}, h('b', {}, 'Tamanho da chapa. '), 'Arraste os cantos ou as bordas da chapa no canvas (Shift mantém a proporção), ou digite em Configurações da Tela.'),
         h('p', {}, h('b', {}, 'Campos. '), 'Arraste qualquer campo numérico para os lados para ajustar (Shift ×10, Alt ÷10); clique para digitar; ↑↓ também ajustam.'),
         h('p', {}, h('b', {}, 'Atalhos. '), 'V mover · P ponto · L linha · C curva · botão direito finaliza a linha (ou adiciona vértice na linha selecionada) · R régua · Z ajustar · Delete exclui · Espaço+arrastar move a vista · roda dá zoom · ⌘Z / ⌘⇧Z · ⌘E exporta.'))));

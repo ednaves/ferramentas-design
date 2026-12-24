@@ -1,68 +1,92 @@
-/* Chanfro no padrão do kit (2026-12-15): mesmo motor 3D, casca e cores do hub. */
+/* Efeito 3D no visual das ferramentas (2026-12-24, visual do portal): mesmo motor, casca igual às outras. */
 body.kit.kit-chanfro {
-  display: block; --bg: #040404; --papel: #0b0b0b; --painel: #0b0b0b; --painel-2: #161616; --painel-3: #1f1f1f;
-  --linha: #1d1d1d; --linha-2: #2a2a2a; --texto: #f2f2f2; --texto-2: #b5b5b5; --texto-3: #8d8d8d; --tinta: #f2f2f2;
-  --sobre-acento: #040404; --campo: #121212; --campo-2: #161616; --raio: 10px; --raio-p: 8px;
+  display: block; --bg: #040404; --papel: #111; --painel: #111; --painel-2: #1b1b1b; --painel-3: #282828;
+  --linha: rgba(242,242,242,.09); --linha-2: #333; --texto: #f2f2f2; --texto-2: #a8a8a8; --texto-3: #8d8d8d; --tinta: #f2f2f2;
+  --acento: #f2f2f2; --acento-2: #f2f2f2; --acento-suave: #1b1b1b; --sobre-acento: #040404; --campo: #1b1b1b; --campo-2: #1b1b1b; --raio: 14px; --raio-p: 12px;
   --fonte: 'DM Sans', system-ui, sans-serif; --mono: 'DM Sans', system-ui, sans-serif;
-  color-scheme: dark; background: #040404; font-family: 'DM Sans', system-ui, sans-serif;
+  color-scheme: dark; background: #040404; font: 400 14px/1.4 'DM Sans', system-ui, sans-serif;
 }
 body.kit-chanfro .app { grid-template-rows: 68px 1fr; }
-body.kit-chanfro .rodape, body.kit-chanfro .painel.esq, body.kit-chanfro .topo-projeto, body.kit-chanfro .marca-nome, body.kit-chanfro .marca .apps-inicio { display: none !important; }
+body.kit-chanfro :is(.rodape, .painel.esq, .topo-projeto, .marca-nome, .marca .apps-inicio) { display: none !important; }
+/* topo */
 body.kit-chanfro .topo { background: transparent; border: 0; padding: 0 20px; display: flex; align-items: center; gap: 12px; }
-body.kit-chanfro .marca { display: flex; align-items: center; gap: 12px; }
-body.kit-chanfro .topo-acoes { margin-left: auto; gap: 8px; }
-body.kit-chanfro .btn { height: 40px; border-radius: 999px; border: 0; background: #161616; color: #f2f2f2; font: 500 13.5px 'DM Sans', sans-serif; padding: 0 16px; }
-body.kit-chanfro .btn:hover { background: #1f1f1f; }
-body.kit-chanfro .btn-fantasma { background: #161616; }
-body.kit-chanfro #btnDesfazerTopo, body.kit-chanfro #btnRefazerTopo { width: 40px; padding: 0; }
-body.kit-chanfro .btn-primario { background: #f2f2f2; color: #040404; }
-body.kit-chanfro .btn-primario:hover { background: var(--hub-acento, #f2f2f2); }
-body.kit-chanfro .btn-icone { width: 34px; height: 34px; padding: 0; }
-body.kit-chanfro .area { grid-template-columns: 1fr 360px; gap: 16px; padding: 0 20px 20px; }
-body.kit-chanfro .palco { border-radius: 16px; background: radial-gradient(#1a1a1a 1px, transparent 1px) 0 0 / 22px 22px, #0b0b0b; }
-body.kit-chanfro .painel.dir { border: 0; border-radius: 16px; background: #0b0b0b; }
-body.kit-chanfro .barra { background: rgba(18, 18, 18, .92); border: 0; border-radius: 999px; }
+body.kit-chanfro .marca { display: flex; align-items: center; gap: 12px; padding: 0; } body.kit-chanfro .topo-acoes { margin-left: auto; gap: 10px; }
+body.kit-chanfro .topo .btn { height: 40px; padding: 0 18px; font-size: 14px !important; }
+body.kit-chanfro .topo :is(#btnDesfazerTopo, #btnRefazerTopo) { width: 40px; padding: 0; border-radius: 50%; }
+body.kit-chanfro .btn-primario { background: var(--hub-acento, #fe5536) !important; color: #040404 !important; } body.kit-chanfro .btn-primario:hover { background: color-mix(in srgb, var(--hub-acento, #fe5536) 80%, #fff) !important; }
+body.kit-chanfro .btn-icone { width: 40px; padding: 0; border-radius: 50%; }
+/* palco */
+body.kit-chanfro .area { grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; padding: 0 20px 20px; }
+@media (max-width: 1179px) { body.kit-chanfro .area { grid-template-columns: minmax(0, 1fr) 340px; } body.kit-chanfro .ch-lado { display: none; } }
+@media (min-width: 1180px) { body.kit-chanfro .area { grid-template-columns: 264px minmax(0, 1fr) 324px; } }
+@media (min-width: 1360px) { body.kit-chanfro .area { grid-template-columns: 296px minmax(0, 1fr) 348px; } }
+body.kit-chanfro .ch-lado { border: 0; background: transparent; border-radius: var(--k-raio); overflow-y: auto; scrollbar-width: none; min-height: 0; }
+body.kit-chanfro .camadas-compactas button[hidden], body.kit-chanfro .ch-sub[hidden], body.kit-chanfro [data-corpo-tipo][hidden] { display: none; }
+body.kit-chanfro [data-corpo-tipo] { display: grid; gap: 12px; }
+body.kit-chanfro .palco { border-radius: var(--k-raio); background: radial-gradient(rgba(242,242,242,.08) 1px, transparent 1.3px) 0 0 / 22px 22px, #111; }
+body.kit-chanfro .palco-rolagem { background-image: none !important; } body.kit-chanfro .regua { opacity: .35; filter: grayscale(1); }
+body.kit-chanfro .barra { bottom: 16px; padding: 4px; background: rgba(27, 27, 27, .92); border: 0; border-radius: 999px; box-shadow: none; }
+body.kit-chanfro .bb-play { box-shadow: none; } body.kit-chanfro .bv { height: 32px; padding: 0 12px; font-size: 12.5px; font-weight: 500; } body.kit-chanfro :is(.bb-zoom, .bb-anim) { font-size: 12.5px; font-weight: 500; }
+body.kit-chanfro .pop { border: 0; border-radius: var(--k-raio); padding: 10px; background: #1b1b1b; } body.kit-chanfro .pop button { border: 0; border-radius: 12px; background: #282828; } body.kit-chanfro .pop button:hover { background: #f2f2f2; color: #040404; }
 body.kit-chanfro.ch-parado #bbPlay, body.kit-chanfro.ch-parado #bbAnimNome { display: none; }
-/* camadas viram abas no topo do painel */
-body.kit-chanfro .camadas-compactas { display: flex !important; gap: 2px; margin: 16px 16px 4px; padding: 4px; border: 0; border-radius: 999px; background: #121212; position: sticky; top: 0; }
-body.kit-chanfro .camadas-compactas button { height: 32px; border: 0 !important; border-radius: 999px; background: transparent !important; color: #8d8d8d; display: flex; align-items: center; justify-content: center; gap: 6px; font: 500 12.5px 'DM Sans', sans-serif; }
-body.kit-chanfro .camadas-compactas button svg { width: 15px; height: 15px; }
+body.kit-chanfro #zonaSoltar { position: absolute; inset: 0; width: auto; display: none; padding: 0; border: 0; border-radius: var(--k-raio); background: rgba(4, 4, 4, .72); } body.kit-chanfro #zonaSoltar.ativo { display: grid; }
+body.kit-chanfro .carregando:not(.h4-nota) { border: 0; background: #1b1b1b; font-size: 12.5px; }
+/* painel: abas em pílula, segundo nível discreto, cartões */
+body.kit-chanfro .painel.dir { border: 0; background: transparent; border-radius: var(--k-raio); scrollbar-width: none; }
+body.kit-chanfro .camadas-compactas { display: flex !important; gap: 2px; margin: 0 0 10px; padding: 4px; border: 0; border-radius: 999px; background: #111; position: sticky; top: 0; z-index: 4; box-shadow: 0 -30px 0 20px #040404, 0 0 0 10px #040404; clip-path: inset(-30px 0 -10px 0); }
+body.kit-chanfro .camadas-compactas button { flex: 1 1 auto; min-width: 0; height: 38px; padding: 0 5px; border: 0 !important; border-radius: 999px; background: transparent !important; color: var(--k-texto-2); display: grid; place-items: center; font: 500 13px var(--k-fonte); }
+body.kit-chanfro .camadas-compactas button:hover { color: #f2f2f2; } body.kit-chanfro .camadas-compactas button svg { display: none; } body.kit-chanfro .camadas-compactas button::after { content: none !important; }
 body.kit-chanfro .camadas-compactas button.sel { background: #f2f2f2 !important; color: #040404 !important; }
 body.kit-chanfro .painel-titulo { display: none; }
-body.kit-chanfro .abas { background: transparent; border: 0; padding: 8px 16px 0; gap: 16px; position: static; }
-body.kit-chanfro .aba { font: 500 13px 'DM Sans', sans-serif; color: #8d8d8d; }
-body.kit-chanfro .aba.ativa { color: #f2f2f2; border-bottom-color: #f2f2f2; }
-body.kit-chanfro .aba-corpo { padding: 12px 16px 20px; }
-body.kit-chanfro h4 { font: 500 14px 'DM Sans', sans-serif; letter-spacing: 0; color: #f2f2f2; text-transform: none; }
-body.kit-chanfro .grupo > h4::before { content: none; }
-body.kit-chanfro .grupo { border-bottom-color: #1d1d1d; }
-body.kit-chanfro .entrada, body.kit-chanfro select, body.kit-chanfro input[type=text], body.kit-chanfro input[type=number] { background: #121212; border-color: transparent; color: #f2f2f2; border-radius: 9px; }
-body.kit-chanfro input[type=range] { accent-color: #f2f2f2; }
-body.kit-chanfro .upload { border-radius: 12px; border-color: #2a2a2a; background: transparent; color: #b5b5b5; }
+body.kit-chanfro .painel.dir .abas { background: transparent; border: 0; padding: 0; margin: 0 0 10px; gap: 2px; position: static; justify-content: space-between; }
+body.kit-chanfro .painel.dir .abas .aba { flex: 0 1 auto; height: 32px; padding: 0 11px; margin: 0; border: 0; border-radius: 999px; font: 500 13px var(--k-fonte); color: var(--k-cinza); } body.kit-chanfro .painel.dir .abas .aba:hover { color: #f2f2f2; } body.kit-chanfro .painel.dir .abas .aba.ativa { background: #282828; color: #f2f2f2; }
+body.kit-chanfro .aba-corpo { padding: 0; } body.kit-chanfro .aba-corpo:not([hidden]), body.kit-chanfro .aba-corpo > div:not([hidden]):not(.grupo):not(.sub-abas), body.kit-chanfro :is(#formaRelevo, #formaVolume):not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+body.kit-chanfro .grupo { margin: 0; padding: 18px; border: 0; border-radius: var(--k-raio); background: #111; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+body.kit-chanfro .grupo > div:not([class]) { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); } body.kit-chanfro .grupo > div:not([class])[hidden], body.kit-chanfro .grupo > div:not([class]):empty { display: none; }
+body.kit-chanfro h4 { font: 500 15px var(--k-fonte); letter-spacing: -.01em; color: #f2f2f2; text-transform: none; min-height: 20px; } body.kit-chanfro .grupo > h4::before { content: none; } body.kit-chanfro .h4-nota { font: 400 12.5px var(--k-fonte); color: var(--k-cinza); }
+body.kit-chanfro .campo { gap: 8px; } body.kit-chanfro .campo label { font-size: 13px; font-weight: 400; color: var(--k-texto-2); } body.kit-chanfro .nota, body.kit-chanfro .arquivo-atual { font-size: 12.5px; line-height: 1.5; color: var(--k-cinza); } body.kit-chanfro .nota:empty { display: none; }
+body.kit-chanfro .linha { gap: 8px; } body.kit-chanfro .mini { font-size: 12.5px; font-weight: 400; color: var(--k-texto-2); gap: 8px; } body.kit-chanfro .rotulo { font-size: 13px; font-weight: 400; }
+body.kit-chanfro .campo-num span { font-size: 12px; left: 13px; } body.kit-chanfro .campo-num .entrada { padding-left: 32px; font-size: 13.5px; }
+body.kit-chanfro .cor-hex { font-size: 13px; }
+/* chave e escolhas */
+body.kit-chanfro .chave { width: 36px; height: 20px; } body.kit-chanfro .chave span { border: 0; background: #282828; } body.kit-chanfro .chave span::after { left: 3px; top: 3px; width: 14px; height: 14px; background: #8d8d8d; box-shadow: none; } body.kit-chanfro .chave input:checked + span { background: #f2f2f2; } body.kit-chanfro .chave input:checked + span::after { transform: translateX(16px); background: #040404; }
+body.kit-chanfro .seg button.ativo { background: #f2f2f2; color: #040404; } body.kit-chanfro .seg button.ativo::before { content: none; } body.kit-chanfro .grupo .seg + .seg { margin: -8px 0 0; } body.kit-chanfro #formaRelevo .seg { margin-bottom: 0; }
+body.kit-chanfro .upload { gap: 6px; padding: 20px 14px; border: 1px dashed var(--k-linha-2); border-radius: 14px; background: transparent; color: var(--k-cinza); font-size: 12.5px; } body.kit-chanfro .upload:hover { border-color: #f2f2f2; background: transparent; } body.kit-chanfro .upload b { font-weight: 500; }
+body.kit-chanfro .chips { gap: 8px; margin: 0; } body.kit-chanfro .chip.ativo { background: #f2f2f2 !important; color: #040404 !important; }
+body.kit-chanfro .formas { gap: 8px; } body.kit-chanfro .formas button { border: 0; border-radius: 14px; background: #1b1b1b; padding: 12px; color: #a8a8a8; } body.kit-chanfro .formas button:hover { background: #282828; } body.kit-chanfro .formas button.ativo { background: #f2f2f2; color: #040404; }
+body.kit-chanfro :is(.mat, .sup) { padding: 8px 4px; border: 0; border-radius: 14px; font-size: 12px; font-weight: 500; } body.kit-chanfro :is(.mat, .sup):hover { background: #1b1b1b; } body.kit-chanfro :is(.mat, .sup).ativo { background: #f2f2f2; color: #040404; } body.kit-chanfro .materiais { gap: 8px 4px; } body.kit-chanfro .supers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 2px; margin: 0; align-items: start; } body.kit-chanfro .sup { overflow-wrap: anywhere; }
+body.kit-chanfro .mat-cat { margin: 4px 0 0; padding: 0; border: 0; font: 400 13px var(--k-fonte); letter-spacing: 0; text-transform: none; color: var(--k-texto-2); }
+body.kit-chanfro .estilos { gap: 8px; } body.kit-chanfro .estilo { border: 0; border-radius: 14px; background: #1b1b1b; font-size: 12px; } body.kit-chanfro .estilo i { height: 52px; border: 0; } body.kit-chanfro .estilo span { padding: 8px 10px 9px; } body.kit-chanfro .estilo.ativo { box-shadow: none; background: #f2f2f2; color: #040404; }
+body.kit-chanfro .anims, body.kit-chanfro .luzes { gap: 8px; } body.kit-chanfro .anim { min-height: 44px; padding: 0 14px; gap: 10px; border: 0; border-radius: 14px; background: #1b1b1b; font-size: 13px; font-weight: 500; } body.kit-chanfro .anim svg { color: inherit; } body.kit-chanfro .anim:hover { background: #282828; } body.kit-chanfro .anim.ativo { background: #f2f2f2; color: #040404; }
+body.kit-chanfro .luz { border: 0; border-radius: 14px; background: #1b1b1b; font-size: 13px; font-weight: 500; } body.kit-chanfro .luz i { height: 48px; } body.kit-chanfro .luz span { padding: 9px 12px; } body.kit-chanfro .luz.ativo { box-shadow: none; } body.kit-chanfro .luz.ativo span { background: #f2f2f2; color: #040404; }
+body.kit-chanfro .linha-tempo { background: #282828; }
 /* biblioteca de logos */
-body.kit-chanfro .ch-logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-body.kit-chanfro .ch-logos button { aspect-ratio: 1; padding: 8px; border: 1px solid transparent; border-radius: 10px; background: #121212; cursor: pointer; display: grid; place-items: center; }
-body.kit-chanfro .ch-logos button:hover { border-color: #2a2a2a; }
-body.kit-chanfro .ch-logos button.on { border-color: #f2f2f2; }
-body.kit-chanfro .ch-logos img { width: 100%; height: 100%; object-fit: contain; filter: invert(1); }
-body.kit-chanfro dialog.modal:not([open]) { display: none !important; }
-body.kit-chanfro .camadas-compactas button::after { content: none !important; }
-body.kit-chanfro .regua { opacity: .35; filter: grayscale(1); }
-body.kit-chanfro #zonaSoltar { position: absolute; inset: 0; width: auto; display: none; padding: 0; border: 0; border-radius: 16px; background: rgba(4, 4, 4, .72); }
-body.kit-chanfro #zonaSoltar.ativo { display: grid; }
-
-/* câmera: vistas prontas com miniatura e número da tecla (como no Metal 3D do Rafael) */
+body.kit-chanfro .ch-logos { display: grid; gap: 8px; } body.kit-chanfro .ch-logos button { aspect-ratio: 1; padding: 10px; border: 0; border-radius: 14px; background: #1b1b1b; cursor: pointer; display: grid; place-items: center; }
+body.kit-chanfro .ch-logos button:hover { background: #282828; } body.kit-chanfro .ch-logos button.on { box-shadow: inset 0 0 0 2px #f2f2f2; background: #1b1b1b; } body.kit-chanfro .ch-logos img { width: 100%; height: 100%; object-fit: contain; filter: invert(1); }
+/* câmera: vistas prontas com miniatura e número da tecla */
 .vistas-prontas { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
-.vistas-prontas button { position: relative; display: grid !important; gap: 6px; padding: 6px 6px 8px !important; font-size: 11.5px !important; font-weight: 500 !important; text-align: center; }
-.vistas-prontas .vt { display: block; aspect-ratio: 4 / 3; border-radius: 8px; background: #161616; }
-.vistas-prontas .vt svg { width: 100%; height: 100%; display: block; }
-.vistas-prontas i { position: absolute; right: 10px; top: 9px; font: 500 10px "DM Sans", sans-serif; font-style: normal; color: #8d8d8d; }
-.vistas-prontas button.ativo .vt { background: #2a2a2a; }
-.vistas-prontas button.ativo i { color: #040404; }
-.dof-pronto { display: grid !important; grid-template-columns: repeat(3, 1fr); margin-bottom: 10px; }
-/* foco e desfoque (2026-12-15, como no Metal 3D) */
-body.kit-chanfro .pontas { display: flex; justify-content: space-between; font-size: 10px; color: #6f6f6f; margin-top: 2px; }
-body.kit-chanfro .foco-ponto { width: 100%; justify-content: center; gap: 8px; margin: 6px 0 4px; }
-body.kit-chanfro .foco-ponto i { font-style: normal; font-size: 10px; color: #8d8d8d; border: 1px solid #2a2a2a; border-radius: 4px; padding: 0 4px; }
-body.kit-chanfro .foco-ponto.on { background: #f2f2f2; color: #040404; }
-body.kit-chanfro .dof-pronto button.on { background: #f2f2f2 !important; color: #040404 !important; }
+body.kit-chanfro .vistas-prontas button { position: relative; display: grid !important; gap: 6px; padding: 6px 6px 9px !important; border: 0; border-radius: 14px; background: #1b1b1b; font-size: 12px !important; font-weight: 500 !important; text-align: center; } body.kit-chanfro .vistas-prontas button:hover { background: #282828; } body.kit-chanfro .vistas-prontas button.ativo { background: #f2f2f2; color: #040404; }
+.vistas-prontas .vt { display: block; aspect-ratio: 4 / 3; border-radius: 10px; background: #111; } .vistas-prontas .vt svg { width: 100%; height: 100%; display: block; }
+.vistas-prontas i { position: absolute; right: 13px; top: 10px; font: 500 12px "DM Sans", sans-serif; font-style: normal; color: #8d8d8d; } .vistas-prontas button.ativo .vt { background: #282828; } .vistas-prontas button.ativo i { color: #f2f2f2; }
+/* janelas */
+body.kit-chanfro dialog.modal:not([open]) { display: none !important; } body.kit-chanfro dialog.modal[open] { max-width: none; max-height: none; width: 100%; height: 100%; } 
+body.kit-chanfro .modal-caixa { border: 0; border-radius: var(--k-raio); background: #111; padding: 24px; gap: 18px; } body.kit-chanfro .modal-caixa h3 { font-size: 22px; font-weight: 500; letter-spacing: -.02em; }
+body.kit-chanfro .exp-formatos { gap: 8px; } body.kit-chanfro .exp-formatos span { border: 0; border-radius: 14px; background: #1b1b1b; padding: 12px 4px; } body.kit-chanfro .exp-formatos small { font-size: 12px; } body.kit-chanfro .exp-formatos input:checked + span { background: #f2f2f2; color: #040404; } body.kit-chanfro .exp-resumo { border: 0; font-size: 13px; padding: 12px 14px; }
+body.kit-chanfro .modelos { gap: 12px; } body.kit-chanfro .modelo { border: 0; border-radius: 14px; background: #1b1b1b; font-size: 13px; } body.kit-chanfro .modelo:hover { outline: 2px solid #f2f2f2; outline-offset: -2px; } body.kit-chanfro .modelo span { border: 0; padding: 10px 12px; } body.kit-chanfro .modelo.ativo { box-shadow: none; } body.kit-chanfro .modelo.ativo span { background: #f2f2f2; color: #040404; }
+body.kit-chanfro .toast { border: 0; background: #f2f2f2; color: #040404; font-size: 13px; font-weight: 500; padding: 11px 18px; } body.kit-chanfro .toast.erro { background: #ffb4b4; }
+/* seletor de ferramentas do mesmo tamanho das outras */
+body.kit-chanfro nav.apps .apps-atual { height: 36px; padding: 0 14px 0 12px; font-size: 15px; } body.kit-chanfro nav.apps .apps-atual b { font-size: 15px; font-weight: 500; letter-spacing: -.01em; } body.kit-chanfro nav.apps .apps-atual svg { width: 10px; height: 10px; }
+/* ângulo e segunda cor só no gradiente */
+body.kit-chanfro .campo:is(.so-gradiente, .so-transparente) { display: none; } body.kit-chanfro .fundo-gradiente .campo.so-gradiente { display: grid; }
+/* desfazer já está no topo; sem divisor sobrando */
+body.kit-chanfro .barra-grupo:has(#bbDesfazer), body.kit-chanfro .barra-grupo:has(#bbDesfazer) + .barra-sep { display: none; } body.kit-chanfro.ch-parado .barra-grupo:has(#bbPlay), body.kit-chanfro.ch-parado .barra-grupo:has(#bbPlay) + .barra-sep { display: none; }
+body.kit-chanfro .ajuda { margin: 0; padding: 0; border: 0; background: none; font-size: 12.5px; line-height: 1.5; color: var(--k-cinza); } body.kit-chanfro .ajuda b { font-weight: 500; color: var(--k-texto-2); }
+
+body.kit-chanfro .projetos small { font-size: 12px; }
+body.kit-chanfro .camadas-compactas button { font-size: 12.5px; }
+
+/* esquerda: cartões que abrem e fecham; cor do objeto na mesma linha do rótulo */
+body.kit-chanfro #ladoCorpo h4 { display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 0; } body.kit-chanfro #ladoCorpo .fechado > :not(h4) { display: none !important; } body.kit-chanfro #ladoCorpo .fechado .k-seta { transform: rotate(-90deg); }
+body.kit-chanfro #ladoCorpo .k-seta { flex: none; width: 14px; height: 14px; } body.kit-chanfro .arquivo-atual[hidden] { display: none; }
+body.kit-chanfro #grupoCores > .campo:first-of-type { grid-template-columns: 1fr auto; align-items: center; } body.kit-chanfro #grupoCores > .campo:first-of-type .nota { grid-column: 1 / -1; }
+body.kit-chanfro .painel .seg.ch-sub:not([hidden]) { display: flex !important; flex-wrap: nowrap; background: #111; border-radius: 999px; } body.kit-chanfro .seg.ch-sub button { flex: 1; }

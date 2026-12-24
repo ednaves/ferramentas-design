@@ -1,7 +1,7 @@
 /* Cor de fotos no navegador, em JavaScript puro: nada para baixar além destes três arquivos pequenos.
  * Responde aos mesmos pedidos do app.py (ver comum/py/ponte.js). Nada do que o usuário abre sai do aparelho. */
-import { abrir, gravarJPEG, gravarPNG, gravarTIFF, crc32, juntar } from './imagem.js?v=26c28ade6e';
-import * as C from './conta.js?v=26c28ade6e';
+import { abrir, gravarJPEG, gravarPNG, gravarTIFF, crc32, juntar } from './imagem.js?v=d1ba39ebb3';
+import * as C from './conta.js?v=d1ba39ebb3';
 const diz = (m) => postMessage(m), AREA = 1.6e6, LADO = 1800, EXT = /\.(jpe?g|png|tiff?)$/i, MEMORIA = 'Esta foto é grande demais para a memória deste aparelho. Tente uma versão menor ou abra a ferramenta num computador.';
 class Pedido extends Error { constructor(s, t) { super(t); this.status = s; } }
 const semExt = (n) => n.replace(/\.[^.]*$/, ''), nomeSeguro = (n) => { n = String(n).replace(/\\/g, '/').split('/').pop().trim(); if (!n || n[0] === '.' || n.length > 200) throw new Pedido(400, 'nome de arquivo inválido'); return n; };

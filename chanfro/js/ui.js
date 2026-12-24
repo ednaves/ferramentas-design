@@ -135,11 +135,11 @@ export class UI {
 
     // abas
     for (const b of $$('[data-aba-esq]')) b.addEventListener('click', () => this.abaEsquerda(b.dataset.abaEsq));
-    for (const b of $$('[data-aba-dir]')) b.addEventListener('click', () => { if (b.dataset.subAlvo) this.subAba(b.dataset.subAlvo); this.abaDireita(b.dataset.abaDir); });
+    for (const b of $$('[data-ir]')) b.addEventListener('click', () => this.ir(b.dataset.ir));
+    for (const b of $$('[data-tipo]')) b.addEventListener('click', () => this.tipoConteudo(b.dataset.tipo));
     for (const b of $$('[data-sub]')) b.addEventListener('click', () => this.subAba(b.dataset.sub));
 
     // camadas
-    for (const li of $$('[data-camada]')) li.addEventListener('click', () => this.selecionarCamada(li.dataset.camada));
 
     // formas
     const escolherForma = (e) => {
@@ -234,23 +234,27 @@ export class UI {
     $$('[data-corpo-esq]').forEach(c => { c.hidden = c.dataset.corpoEsq !== id; });
     if (id === 'projetos') this.listarProjetos();
   }
-  abaDireita(id) {
-    this.abaAtual = id;
-    // uma linha só de abas: Forma, Material e Textura são as partes do antigo "Design"
-    $$('[data-aba-dir]').forEach(b => b.classList.toggle('ativa', b.dataset.abaDir === id && (!b.dataset.subAlvo || b.dataset.subAlvo === (this.subAtual || 'forma'))));
-    $$('[data-corpo-dir]').forEach(c => { c.hidden = c.dataset.corpoDir !== id; });
+  // abas da direita, num nível só: Forma, Material (com Textura), Luz, Câmera e Animação.
+  // Logo, cores e formato ficam à esquerda; em tela estreita viram a aba Base.
+  ir(id) {
+    this.aba = id;
+    const objeto = ['forma', 'material', 'animacao'].includes(id);
+    $$('[data-ir]').forEach(b => b.classList.toggle('sel', b.dataset.ir === id));
+    $$('[data-painel]').forEach(s => { s.hidden = s.dataset.painel !== (objeto ? 'objeto' : id); });
+    $$('[data-corpo-dir]').forEach(c => { c.hidden = c.dataset.corpoDir !== (id === 'animacao' ? 'animacao' : 'design'); });
+    if (id === 'forma') this.subAba('forma');
+    if (id === 'material') this.subAba(this.subMaterial || 'material');
+    $('#painelDir').scrollTop = 0;
   }
   subAba(id) {
-    this.subAtual = id;
-    if (this.abaAtual === 'design') $$('[data-aba-dir]').forEach(b => b.classList.toggle('ativa', b.dataset.abaDir === 'design' && b.dataset.subAlvo === id));
-    $$('[data-sub]').forEach(b => b.classList.toggle('ativa', b.dataset.sub === id));
+    if (id !== 'forma') this.subMaterial = id;
+    $('.ch-sub').hidden = id === 'forma';
+    $$('[data-sub]').forEach(b => b.classList.toggle('ativo', b.dataset.sub === id));
     $$('[data-corpo-sub]').forEach(c => { c.hidden = c.dataset.corpoSub !== id; });
   }
-  selecionarCamada(id) {
-    this.camada = id;
-    $$('[data-camada]').forEach(li => li.classList.toggle('sel', li.dataset.camada === id));
-    $$('[data-painel]').forEach(s => { s.hidden = s.dataset.painel !== id; });
-    $('#painelDir').scrollTop = 0;
+  tipoConteudo(id) {
+    $$('[data-tipo]').forEach(b => b.classList.toggle('ativo', b.dataset.tipo === id));
+    $$('[data-corpo-tipo]').forEach(c => { c.hidden = c.dataset.corpoTipo !== id; });
   }
 
   // ---------------------------------------------------------------- prancheta (painel)
@@ -309,7 +313,7 @@ export class UI {
   ligarBarra() {
     $('#bbUpload').addEventListener('click', () => $('#arquivo').click());
     $('#bbTexto').addEventListener('click', () => {
-      this.selecionarCamada('objeto'); this.abaDireita('conteudo');
+      this.tipoConteudo('texto'); if (!$('#lado').offsetParent) this.ir('base');
       const t = $('#textoEntrada'); t.focus(); t.select();
     });
     $('#bbForma').addEventListener('click', (e) => { e.stopPropagation(); $('#popFormas').hidden = !$('#popFormas').hidden; });
@@ -317,7 +321,7 @@ export class UI {
     $('#bbDesfazer').addEventListener('click', () => this.app.desfazer());
     $('#bbRefazer').addEventListener('click', () => this.app.refazer());
     $('#bbPlay').addEventListener('click', () => this.app.alternarPlay());
-    $('#bbAnimNome').addEventListener('click', () => { this.selecionarCamada('objeto'); this.abaDireita('animacao'); });
+    $('#bbAnimNome').addEventListener('click', () => { this.ir('animacao'); });
     $('#bbZoomMenos').addEventListener('click', () => this.definirZoom(this.zoom / 1.25));
     $('#bbZoomMais').addEventListener('click', () => this.definirZoom(this.zoom * 1.25));
     $('#bbZoomAjustar').addEventListener('click', () => { this.ajustar = true; this.layout(); });
@@ -497,7 +501,7 @@ export class UI {
       $$('button', seg).forEach(b => b.classList.toggle('ativo', b.dataset.v === v));
     }
     // fundo
-    const pf = $('section[data-painel="prancheta"]');
+    const pf = $('#app');
     pf.classList.toggle('fundo-gradiente', e.board.bg.type === 'gradiente');
     pf.classList.toggle('fundo-transparente', e.board.bg.type === 'transparente');
     this.prancheta.classList.toggle('transparente', e.board.bg.type === 'transparente');

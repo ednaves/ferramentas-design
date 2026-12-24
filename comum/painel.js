@@ -1,6 +1,6 @@
 import { CORES, faixaCores } from './cores.js';
 // Peças de interface dos estúdios: seções, chips, miniaturas de logo, biblioteca (exemplos + logos salvos) e cores.
-import { h, aviso, lerArquivos, zonaDeSoltar, preencherRange } from './estudio.js';
+import { h, aviso, lerArquivos, zonaDeSoltar, preencherRange, virgula } from './estudio.js';
 import { lerGeo, TelaGfx } from './motor.js';
 import { LOGOS } from './logos.js';
 
@@ -12,11 +12,11 @@ export const guardado = (prefixo) => ({
 export const secao = (titulo, dir, ...filhos) => h('section', { class: 'sec' }, h('h3', {}, titulo, dir ? h('small', {}, dir) : null), ...filhos);
 
 export function deslizar(rot, { min, max, passo = 0.01, valor, formato = (v) => v, aoMudar }) {
-  const out = h('output', {}, formato(valor)), r = h('input', { type: 'range', min, max, step: passo, value: valor, 'aria-label': rot });
+  const out = h('output', {}, virgula(formato(valor))), r = h('input', { type: 'range', min, max, step: passo, value: valor, 'aria-label': rot });
   preencherRange(r);
-  r.addEventListener('input', () => { preencherRange(r); out.textContent = formato(+r.value); aoMudar(+r.value); });
+  r.addEventListener('input', () => { preencherRange(r); out.textContent = virgula(formato(+r.value)); aoMudar(+r.value); });
   const el = h('div', { class: 'campo' }, h('label', {}, rot, out), r);
-  el.definir = (v) => { r.value = v; preencherRange(r); out.textContent = formato(+v); };
+  el.definir = (v) => { r.value = v; preencherRange(r); out.textContent = virgula(formato(+v)); };
   return el;
 }
 
@@ -108,10 +108,10 @@ export class Biblioteca {
     const caixaCola = h('div', { class: 'campo', hidden: true }, txt, h('div', { class: 'par' },
       h('button', { class: 'btn peq', onclick: () => { if (this.adicionar('Colado', txt.value.trim())) { txt.value = ''; caixaCola.hidden = true; } } }, 'Aplicar'),
       h('button', { class: 'btn peq', onclick: () => { txt.value = ''; caixaCola.hidden = true; } }, 'Cancelar')));
-    const solta = h('button', { type: 'button', class: 'soltar', onclick: () => arq.click() }, h('b', {}, 'Subir SVG'), h('span', {}, 'ou arraste aqui · vários de uma vez'));
+    const solta = h('button', { type: 'button', class: 'soltar', title: 'Dá para arrastar os arquivos até a prévia, vários de uma vez', onclick: () => arq.click() }, h('b', {}, 'Subir SVG'), h('span', {}, 'ou arraste aqui · vários de uma vez'));
     zonaDeSoltar(solta, receber);
     if (area) zonaDeSoltar(area, receber);
-    return h('div', { class: 'campo' }, solta, h('button', { type: 'button', class: 'btn peq bloco', onclick: () => { caixaCola.hidden = !caixaCola.hidden; if (!caixaCola.hidden) txt.focus(); } }, 'Colar código SVG'), caixaCola, arq);
+    return h('div', { class: 'campo' }, solta, h('button', { type: 'button', class: 'btn peq bloco', onclick: () => { caixaCola.hidden = !caixaCola.hidden; if (!caixaCola.hidden) txt.focus(); } }, 'Colar código'), caixaCola, arq);
   }
 }
 

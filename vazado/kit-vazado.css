@@ -1,30 +1,73 @@
-/* Vazado no padrão do kit (2026-12-15) */
-body.kit.vz { height: 100vh; }
-body.kit.vz .vpalco { position: absolute; inset: 0; border: 0; border-radius: 16px; box-shadow: none; }
-body.kit.vz #painel .vlado { background: transparent; padding: 0; overflow: visible; border: 0; }
-body.kit.vz #meio.k-flutua { position: absolute; top: 12px; left: 12px; transform: none; display: flex; z-index: 4; }
-body.kit.vz #meio .ib { border-radius: 999px; }
-body.kit.vz .k-logos-vz { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
-body.kit.vz .k-logos-vz button { aspect-ratio: 1; padding: 8px; border: 1px solid transparent; border-radius: 10px; background: #151515; display: grid; place-items: center; }
-body.kit.vz .k-logos-vz button:hover { border-color: #3a3a3a; }
-body.kit.vz .k-logos-vz img { width: 100%; height: 100%; object-fit: contain; filter: invert(1); }
-body.kit.vz .segs button.on, body.kit.vz .tg.on { background: #f2f2f2; color: #040404; }
-body.kit.vz .menu .lista button.on { background: #f2f2f2; color: #040404; border-color: #f2f2f2; }
-body.kit.vz .modelos-vz { width: min(980px, 94vw); max-height: 86vh; display: grid; grid-template-rows: auto 1fr; }
-body.kit.vz .modelos-vz .mod-corpo { overflow: auto; display: grid; gap: 10px; align-content: start; padding-right: 4px; }
-body.kit.vz .modelos-vz .mod-tit { font-size: 12px; color: #8d8d8d; margin-top: 8px; }
-body.kit.vz .modelos-vz .mk-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-body.kit.vz .modelos-vz .mais-tile { display: grid; place-items: center; gap: 6px; min-height: 150px; border: 1px dashed #2a2a2a; border-radius: 12px; background: transparent; color: #8d8d8d; }
-body.kit.vz .modelos-vz .mais-tile:hover { border-color: #f2f2f2; color: #f2f2f2; }
-body.kit.vz .modelos-vz .mod-rodape { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-/* dica no topo, centralizada (antes ficava escondida atrás das ferramentas) e com saída clara */
-body.kit.vz .p-dica { left: 12px; right: auto; top: 60px; transform: none; pointer-events: auto; color: #f2f2f2; background: rgba(11,11,11,.92); border-color: #2a2a2a; padding: 4px 4px 4px 14px; gap: 10px; white-space: nowrap; z-index: 5; }
-body.kit.vz .p-dica .sair { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: #f2f2f2; color: #040404; font: 500 12px var(--k-fonte, inherit); cursor: pointer; }
-body.kit.vz .p-dica kbd { font: 500 10px var(--k-fonte, inherit); padding: 1px 5px; border-radius: 4px; background: #d8d8d8; color: #040404; }
-body.kit.vz .pecas-fx { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-body.kit.vz .pecas-fx button { display: grid; justify-items: center; gap: 4px; padding: 8px 2px 6px; border: 1px solid transparent; border-radius: 10px; background: #151515; color: #bdbdbd; cursor: pointer; }
-body.kit.vz .pecas-fx button small { font-size: 10px; }
-body.kit.vz .pecas-fx button:hover { color: #f2f2f2; }
-body.kit.vz .pecas-fx button.on { background: #f2f2f2; color: #040404; }
-body.kit.vz .modelos-vz > .chips { margin: 4px 0 8px; }
+/* Padrão no visual das ferramentas (2026-12-24, visual do portal). O vazado.css guarda só a estrutura. */
+body.kit.vz { height: 100vh; --amb: #f2f2f2; --amb-2: #f2f2f2; --painel-2: #1b1b1b; color: #f2f2f2; font: 400 14px/1.4 var(--k-fonte); letter-spacing: -.005em; }
+body.kit.vz .vpalco { position: absolute; inset: 0; border: 0; border-radius: var(--k-raio); box-shadow: none; background: #111; }
+body.kit.vz :is(#painel, #lado) .vlado { background: transparent; padding: 0; overflow: visible; border: 0; display: grid; gap: 10px; }
+/* palco */
+body.kit.vz #meio.k-flutua { position: absolute; top: 14px; left: 14px; transform: none; display: flex; z-index: 4; }
+body.kit.vz #meio .ib { width: 36px; min-width: 36px; height: 32px; padding: 0; border-radius: 999px; color: var(--k-texto-2); } body.kit.vz #meio .ib:hover { background: var(--k-campo-2); color: #f2f2f2; } body.kit.vz #meio .ib.on { background: #f2f2f2; color: #040404; }
+body.kit.vz .ib .tec { display: none; } body.kit.vz .vsep { background: var(--k-linha-2); }
+body.kit.vz .pilula { border: 0; background: rgba(27, 27, 27, .92); color: var(--k-texto-2); padding: 8px 16px; font-size: 12.5px; } body.kit.vz .pilula b { font-weight: 500; } body.kit.vz .p-met { right: 14px; bottom: 14px; }
+body.kit.vz .p-dica { left: 14px; right: auto; top: 64px; transform: none; pointer-events: auto; color: #f2f2f2; padding: 5px 5px 5px 16px; gap: 12px; white-space: nowrap; z-index: 5; }
+body.kit.vz .p-dica .sair { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: #f2f2f2; color: #040404; font: 500 12.5px var(--k-fonte); cursor: pointer; }
+body.kit.vz .p-dica kbd { font: 500 12px var(--k-fonte); padding: 0; background: none; color: #555; }
+/* cartões do painel */
+body.kit.vz .card { margin: 0; border: 0; border-radius: var(--k-raio); background: var(--k-card); box-shadow: none; min-width: 0; }
+body.kit.vz .card > header { height: 56px; padding: 0 18px; } body.kit.vz .card > header .ic { display: none !important; }
+body.kit.vz .card > header b { font-size: 15px; font-weight: 500; letter-spacing: -.01em; color: #f2f2f2; } body.kit.vz .card > header .seta { color: var(--k-cinza); display: inline-flex !important; }
+body.kit.vz .card > .corpo { padding: 2px 18px 20px; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+body.kit.vz .sub, body.kit.vz .caixa-sel { background: var(--k-card-2); border: 0; border-radius: var(--k-raio-2); padding: 14px; gap: 14px; } body.kit.vz .caixa-sel { background: var(--k-campo-2); } body.kit.vz .caixa-sel > b { font-size: 13px; font-weight: 500; color: #f2f2f2; }
+/* rótulos e campos */
+body.kit.vz .f { gap: 8px; } body.kit.vz .g2 { gap: 8px 10px; } body.kit.vz .g3 { gap: 8px; }
+body.kit.vz .f > .rot, body.kit.vz .chave, body.kit.vz .desl .topo-d, body.kit.vz .repo-topo, body.kit.vz .pasta-t { font-size: 13px; font-weight: 400; color: var(--k-texto-2); }
+body.kit.vz .f > .rot .un, body.kit.vz .f > .rot .un.amb { font-size: 12px; color: var(--k-cinza); } body.kit.vz .desl .topo-d .v { font-size: 13px; font-weight: 400; }
+body.kit.vz :is(.nin, .vsel, .vtxt) { height: 40px; padding: 0 12px; border: 1px solid transparent; border-radius: 12px; background-color: var(--k-card-2); font: 400 13.5px var(--k-fonte); font-variant-numeric: tabular-nums; }
+body.kit.vz .nin { text-align: left; } body.kit.vz :is(.nin, .vsel, .vtxt):focus, body.kit.vz .nin.arrastando { border-color: var(--k-linha-2); }
+body.kit.vz textarea.vtxt { height: 150px; padding: 12px; font: 400 12.5px/1.5 var(--k-fonte); }
+body.kit.vz :is(.sub, .caixa-sel) :is(.nin, .vsel, .vtxt, .bbloco, .dado, .menu > .atual) { background-color: var(--k-campo-2); }
+body.kit.vz .nota { font-size: 12.5px; line-height: 1.5; color: var(--k-cinza); } body.kit.vz .nota.erro { color: #ff8a8a; }
+body.kit.vz .card .ib { width: 40px; height: 40px; border-radius: 50%; background: var(--k-card-2); color: var(--k-texto-2); } body.kit.vz .card .ib.on { background: #f2f2f2; color: #040404; }
+/* escolhas e botões */
+body.kit.vz .segs { padding: 4px; gap: 2px; border: 0; border-radius: 20px; background: var(--k-card-2); flex-wrap: wrap; } body.kit.vz .sub .segs { background: #111; }
+body.kit.vz .segs button { min-height: 32px; padding: 0 8px; border-radius: 999px; font-size: 12.5px; color: var(--k-texto-2); flex: 1 0 auto; } body.kit.vz .segs button:hover { color: #f2f2f2; }
+body.kit.vz .segs button.on, body.kit.vz .tg.on, body.kit.vz .segs button.on:hover, body.kit.vz .tg.on:hover { background: #f2f2f2; color: #040404; box-shadow: none; }
+body.kit.vz .tg { height: 34px; border-radius: 999px; font-size: 12.5px; background: var(--k-campo-2); color: var(--k-texto-2); } body.kit.vz .segs .tg { background: transparent; } body.kit.vz .segs .tg.on { background: #f2f2f2; } body.kit.vz .tg.perigo { padding: 0 14px; background: rgba(255, 92, 92, .14); color: #ff8a8a; } body.kit.vz .linha { gap: 6px; flex-wrap: wrap; }
+body.kit.vz .bbloco, body.kit.vz .bbloco.amb { height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--k-card-2); color: #f2f2f2; font-size: 13px; font-weight: 500; gap: 8px; } body.kit.vz .bbloco:hover, body.kit.vz .bbloco.amb:hover { background: var(--k-campo-2); }
+body.kit.vz .bbloco.on { background: #f2f2f2; color: #040404; }
+body.kit.vz .dado { width: 28px; height: 28px; border-radius: 50%; } body.kit.vz .dado:hover { background: #f2f2f2; color: #040404; }
+body.kit.vz .chave i { width: 36px; height: 20px; background: var(--k-campo-2); } body.kit.vz .chave i::after { left: 3px; top: 3px; width: 14px; height: 14px; background: var(--k-cinza); } body.kit.vz .chave input:checked + i::after { transform: translateX(16px); background: #040404; }
+body.kit.vz .chave input { display: block; position: absolute; opacity: 0; width: 1px; height: 1px; } body.kit.vz .chave input:focus-visible + i { outline: 2px solid #f2f2f2; outline-offset: 2px; }
+body.kit.vz input[type=range].vr { height: 18px; } body.kit.vz input[type=range].vr::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(to right, #f2f2f2 var(--p, 0%), var(--k-campo-2) var(--p, 0%)); }
+body.kit.vz input[type=range].vr::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -5.5px; } body.kit.vz .sub input[type=range].vr::-webkit-slider-runnable-track { background: linear-gradient(to right, #f2f2f2 var(--p, 0%), #3a3a3a var(--p, 0%)); } body.kit.vz .sub input[type=range].vr::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--k-card-2) !important; }
+body.kit.vz details.av { border-top: 1px solid var(--k-linha); padding-top: 14px; } body.kit.vz details.av > summary { min-height: 24px; font-size: 13px; color: var(--k-texto-2); } body.kit.vz details.av > summary:hover { color: #f2f2f2; } body.kit.vz details.av > div { gap: 16px; padding-top: 14px; }
+/* menu com desenhos e peças */
+body.kit.vz .menu > .atual { height: 52px; padding: 0 14px 0 8px; gap: 12px; border: 0; border-radius: 14px; background: var(--k-card-2); font-size: 13.5px; font-weight: 500; } body.kit.vz .menu > .atual:hover { background: var(--k-campo-2); }
+body.kit.vz .menu .icone { width: 36px; height: 36px; border-radius: 9px; background: #111; }
+body.kit.vz .menu .lista { padding: 8px; gap: 6px; border: 0; border-radius: var(--k-raio); background: #1b1b1b; box-shadow: 0 24px 60px rgba(0, 0, 0, .7); }
+body.kit.vz .menu .lista button { padding: 9px 4px 8px; border: 0; border-radius: 12px; background: #282828; color: var(--k-texto-2); font-size: 12px; } body.kit.vz .menu .lista button:hover { color: #f2f2f2; background: #333; } body.kit.vz .menu .lista button.on { background: #f2f2f2; color: #040404; }
+body.kit.vz .menu .lista.l5 { grid-template-columns: repeat(4, 1fr); }
+body.kit.vz .pecas-fx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+body.kit.vz .pecas-fx button { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border: 0; border-radius: 14px; background: var(--k-card-2); color: var(--k-texto-2); cursor: pointer; } body.kit.vz .pecas-fx button small { font-size: 12px; }
+body.kit.vz .pecas-fx button:hover { color: #f2f2f2; background: var(--k-campo-2); } body.kit.vz .pecas-fx button.on { background: #f2f2f2; color: #040404; }
+body.kit.vz .formas { gap: 8px; } body.kit.vz .formas button { height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--k-card-2); color: var(--k-texto-2); font-size: 12.5px; } body.kit.vz .formas button:hover { background: var(--k-campo-2); color: #f2f2f2; }
+/* cor: amostra redonda + HEX */
+body.kit.vz .cor { height: 40px; padding: 0 12px; gap: 10px; border: 0; border-radius: 12px; background: var(--k-card-2); } body.kit.vz .cor .amostra { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+body.kit.vz .cor input[type=color] { width: 40px; height: 40px; inset: 0 auto 0 0; border-radius: 0; } body.kit.vz .cor input.hex { height: 40px; padding: 0; border: 0; background: transparent; font: 400 13.5px var(--k-fonte); }
+/* logos, envio e miniatura da imagem */
+body.kit.vz .k-logos-vz { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+body.kit.vz .k-logos-vz button { aspect-ratio: 1; padding: 10px; border: 0; border-radius: 14px; background: var(--k-card-2); display: grid; place-items: center; min-width: 0; overflow: hidden; } body.kit.vz .k-logos-vz button:hover { background: var(--k-campo-2); } body.kit.vz .k-logos-vz img { width: 100%; height: 100%; object-fit: contain; filter: invert(1); }
+body.kit.vz .soltar { min-height: 64px; border: 1px dashed var(--k-linha-2); border-radius: 14px; background: transparent; font-size: 12.5px; padding: 16px 12px; } body.kit.vz .soltar span { font-size: 12.5px; }
+body.kit.vz .miniimg { border: 0; border-radius: 14px; background: var(--k-card-2); max-height: 140px; }
+/* janelas */
+body.kit.vz .folha h2 { font-size: 22px; font-weight: 500; } body.kit.vz .chip { height: 34px; padding: 0 14px; } body.kit.vz .chip.on { background: #f2f2f2; color: #040404; }
+body.kit.vz .exp-resumo { padding: 12px 14px; border-radius: 12px; font-size: 13px; } body.kit.vz .bprim { height: 46px; border-radius: 999px; background: #f2f2f2; color: #040404; font-weight: 500; font-size: 14px; } body.kit.vz .bprim:hover { background: var(--k-ac); }
+body.kit.vz .ajuda { font-size: 14px; color: var(--k-texto-2); } body.kit.vz .ajuda b { font-weight: 500; } body.kit.vz .aviso { border: 0; background: #f2f2f2; color: #040404; }
+body.kit.vz .modelos-vz { width: min(1000px, 94vw); max-height: 86vh; display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+body.kit.vz .modelos-vz .mod-corpo { overflow: auto; display: flex; flex-direction: column; gap: 14px; align-content: start; } body.kit.vz .modelos-vz .mod-tit { font-size: 13px; color: var(--k-texto-2); margin-top: 8px; }
+body.kit.vz .modelos-vz .mk-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; overflow: visible; padding: 0; flex: none; max-height: none; height: auto; }
+body.kit.vz .cartao { border: 0; border-radius: 14px; background: var(--k-card-2); } body.kit.vz .cartao:hover { outline: 2px solid #f2f2f2; outline-offset: -2px; } body.kit.vz .cartao-nome { padding: 10px 12px; font-size: 13px; font-weight: 500; } body.kit.vz .cartao small { font-size: 12px; padding: 0 12px 10px; }
+body.kit.vz .salvo .x { right: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; background: #040404; }
+body.kit.vz .modelos-vz .mais-tile { display: grid; place-items: center; gap: 6px; min-height: 150px; aspect-ratio: auto; border: 1px dashed var(--k-linha-2); border-radius: 14px; background: transparent; color: var(--k-texto-2); font-size: 13px; } body.kit.vz .modelos-vz .mais-tile:hover { border-color: #f2f2f2; color: #f2f2f2; }
+body.kit.vz .modelos-vz .mod-rodape { display: flex; gap: 8px; flex-wrap: wrap; } body.kit.vz .modelos-vz > .chips { gap: 8px; margin: 0; }
 body.kit.vz .modelos-vz .cartao .mini canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.kit.vz #lado .cor { padding: 0 8px; gap: 7px; } body.kit.vz #lado .cor input.hex { font-size: 13px; }
+body.kit.vz .bprim { background: var(--hub-acento, #fe5536) !important; } body.kit.vz .bprim:hover { background: color-mix(in srgb, var(--hub-acento, #fe5536) 80%, #fff) !important; }

@@ -22,3 +22,7 @@ body.kit-chanfro .barra { max-width: calc(100% - 20px); overflow-x: auto; scroll
 body.kit .k-palco:has(.k-se) .k-sd { top: 62px; }
 /* Grafismos tinha uma regra própria para tela pequena, de antes do visual comum */
 body.kit .k-corpo > .stage { min-height: 0; height: auto; }
+/* o Exportar fica preso à direita: nada aparece espremido do outro lado dele */
+body.kit .k-cab .k-pilula:is(.prim, .k-prim), body.kit-chanfro #btnExportar { box-shadow: 0 0 0 6px #040404, 14px 0 0 6px #040404 !important; }
+body.kit .guia { width: auto; right: 14px; padding: 14px; gap: 0; } body.kit .guia-passo { padding: 7px 10px; } body.kit .guia-r .hint { display: none; } body.kit .guia-r { justify-content: flex-end; margin-top: 4px; padding-top: 10px; }
+body.kit-chanfro .barra-grupo.vistas + .barra-sep { display: none; }

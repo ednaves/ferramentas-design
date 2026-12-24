@@ -17,7 +17,8 @@ const ferr = $('nav.apps')?.dataset.atual || $('[data-hub]')?.dataset.hub || doc
 const COMUM = {
   apps: ['Troque de ferramenta', 'O nome no topo abre a lista de todas. Atalho: ⌥ + número.'],
   modelos: ['Comece por um modelo', 'Modelos mostra tudo pronto de uma vez, já com o seu logo. Clique e ajuste a partir dele.'],
-  painel: ['Ajuste no painel', 'As abas separam os assuntos, a busca acha qualquer ajuste e “Ajuste fino” abre o resto.'],
+  lado: ['Comece pela esquerda', 'Logo, cores e formato ficam sempre aqui, na mesma ordem em todas as ferramentas.'],
+  painel: ['Ajuste à direita', 'Aqui fica o que é próprio desta ferramenta. As abas separam os assuntos e “Ajuste fino” abre o resto.'],
   palco: ['A prévia', 'O quadro fica sempre do tamanho da tela: o zoom só aproxima. O tamanho muda em Formato.'],
   animar: ['Parado ou em movimento', 'A ferramenta abre parada. Animar liga o movimento para exportar vídeo.'],
   apresentar: ['Apresentar', 'Só a prévia na janela inteira, para mostrar ao cliente. Tecla P; Esc sai.'],
@@ -27,13 +28,14 @@ const LOGO = 'Suba o seu logo (SVG): ele fica na biblioteca e aparece em todas a
 const CORES = 'As cores da marca que você guarda valem em todas';
 const GUIAS = {
   chanfro: { nome: 'Efeito 3D', desc: 'O logo vira peça 3D: chanfro, relevo, vidro, metal e estilos gráficos.', pontos: [LOGO, 'Gire a peça arrastando na prévia; a câmera tem vistas prontas e desfoque', 'Exporte imagem ou vídeo'],
-    passos: { painel: ['Objeto, material e luz', 'À direita ficam o logo, o material, a luz e a câmera. Na câmera há vistas prontas e desfoque de lente.'], palco: ['Mexa na peça', 'Arraste para girar, roda do mouse aproxima. O quadro não encolhe além da tela.'] } },
+    passos: { painel: ['Forma, material e luz', 'À direita você muda o volume, o material, a luz, a câmera e a animação. Na câmera há vistas prontas.'], palco: ['Mexa na peça', 'Arraste para girar, roda do mouse aproxima. O quadro não encolhe além da tela.'] } },
   grafo: { nome: 'Grafismos', desc: 'Texto, SVG, imagem ou desenho viram listras, pontos, op art e mais efeitos.', pontos: [LOGO, CORES, 'Exporte SVG, PNG ou vídeo'] },
-  icones: { nome: 'Ícones', desc: 'Uma família de ícones no traço da marca, parada ou em movimento.', pontos: ['Ícones: monte o conjunto pela lista ou comece por um conjunto pronto', 'Estilo e Cor: suba o logo, passe o mouse nos estilos para ver o conjunto mudar e clique no que gostar', 'Ajustar: cantos, ângulo do corte, tracejado, sombra, caixa e tudo o mais, separado por assunto. Gostou? Toque em Salvar meu estilo', 'Movimento: escolha um dos 14 filmes e exporte em MP4, GIF ou PNG sem fundo'],
-    passos: { painel: ['Quatro etapas', 'Ícones, Estilo, Cor e Movimento. Siga da esquerda para a direita; dá para voltar quando quiser.'], palco: ['O resultado', 'Clique num ícone para ampliar e trocar a forma dele. Em Movimento, a barra de espaço toca e pausa.'] } },
+  icones: { nome: 'Ícones', desc: 'Uma família de ícones no traço da marca, parada ou em movimento.', pontos: ['Ícones: monte o conjunto pela lista ou comece por um conjunto pronto', 'Logo e cores ficam à esquerda. Em Estilo, passe o mouse nos estilos para ver o conjunto mudar e clique no que gostar', 'Ajustar: cantos, ângulo do corte, tracejado, sombra, caixa e tudo o mais, separado por assunto. Gostou? Toque em Salvar meu estilo', 'Movimento: escolha um dos 14 filmes e exporte em MP4, GIF ou PNG sem fundo'],
+    passos: { lado: ['Logo e cores', 'O traço do logo dá origem aos estilos. Logo e cores ficam sempre aqui, na mesma ordem em todas as ferramentas.'], painel: ['Quatro etapas', 'Ícones, Estilo, Ajustar e Movimento, nessa ordem. Dá para voltar quando quiser.'], palco: ['O resultado', 'Clique num ícone para ampliar e trocar a forma dele. Em Movimento, a barra de espaço toca e pausa.'] } },
   compasso: { nome: 'Construção do logo', desc: 'O grid e a construção do logo, parados ou em movimento.', pontos: [LOGO, 'Escolha a aplicação e as cores; a câmera tem vistas prontas e desfoque', 'Exporte MP4, GIF ou SVG'] },
   virada: { nome: 'Antes e depois', desc: 'O logo antigo vira o novo, âncora por âncora.', pontos: ['Escolha o Antes e o Depois na biblioteca de logos', 'A câmera passa pelas letras que mudaram, com desfoque', 'Exporte MP4, GIF ou SVG'] },
-  vazado: { nome: 'Padrão', desc: 'Faixas, furos e chapas: padrões para impressão, corte e fachada.', pontos: ['Comece por um modelo (todos de uma vez em Modelos)', 'Linha, ponto e curva controlam o padrão; Esc ou Mover param de desenhar', 'Exporte SVG, PNG, DXF ou STL'] },
+  vazado: { nome: 'Padrão', desc: 'Faixas, furos e chapas: padrões para impressão, corte e fachada.', pontos: ['Comece por um modelo (todos de uma vez em Modelos)', 'Linha, ponto e curva controlam o padrão; Esc ou Mover param de desenhar', 'Exporte SVG, PNG, DXF ou STL'],
+    passos: { lado: ['Comece pela esquerda', 'Cores, formato, contorno e imagem de fundo ficam aqui. O padrão em si fica à direita.'] } },
   brandox: { nome: 'Pacote de marca', desc: 'Seus SVGs viram um pacote de logos organizado e pronto para o cliente.', pontos: [LOGO, 'Escolha as cores clicando na imagem ou use as cores da marca do hub', 'Baixe o ZIP com SVG, PNG, PDF e guia'],
     passos: { palco: ['Passo a passo', 'Marca e arquivos, Cores e Exportar: siga os passos no topo do cartão.'], painel: ['Resumo', 'Aqui fica o que vai no pacote.'] } },
   'color-match': { nome: 'Cor de fotos', desc: 'Iguala fotos e mockups a uma referência sem mexer na cor da marca.', pontos: ['Suba a referência e as fotos', 'Ajuste a força e o grão', 'Baixe em resolução total'] },
@@ -89,6 +91,7 @@ document.head.append(css);
 const cab = () => $('.k-cab') || $('.topo-acoes') || $('header .flex.items-center.gap-2:last-child') || $('.cab .dir') || $('header');
 const botaoPorTexto = (re) => [...document.querySelectorAll('header button, header a')].find((b) => re.test(b.textContent.trim()));
 const palco = () => $('.k-palco') || $('#palco') || $('section.app-card') || $('main');
+const lado = () => $('#lado');
 const painel = () => $('#painel') || $('#painelDir') || $('aside.app-card') || $('aside');
 
 // ---------------------------------------------------------------- Apresentar
@@ -126,7 +129,7 @@ function tour() {
   fecharGuia();
   const P = { ...COMUM, ...(G.passos || {}) };
   if (G.tour) passos = G.tour.map(([sel, t, p]) => ({ el: $(sel), t, p })).filter((x) => x.el && x.el.getClientRects().length);
-  else passos = [['apps', $('nav.apps, [data-hub]')], ['modelos', botaoPorTexto(/^Modelos/)], ['palco', palco()], ['painel', painel()],
+  else passos = [['apps', $('nav.apps, [data-hub]')], ['modelos', botaoPorTexto(/^Modelos/)], ['lado', lado()], ['palco', palco()], ['painel', painel()],
     ['animar', botaoPorTexto(/^(Animar|Deixar parado)/)], ['apresentar', $('.fx-bt[data-fx=apresentar]')], ['exportar', botaoPorTexto(/Exportar|Baixar/)]]
     .filter(([, el]) => el && el.getClientRects().length).map(([k, el]) => ({ el, t: P[k][0], p: P[k][1] }));
   if (!passos.length) return;
@@ -158,6 +161,7 @@ function reposicionar() {
   let x, y;
   if (r.bottom + bh + 20 < H) { x = r.left + r.width / 2 - bw / 2; y = r.bottom + 14; }            // embaixo
   else if (r.top - bh - 20 > 0) { x = r.left + r.width / 2 - bw / 2; y = r.top - bh - 14; }       // em cima
+  else if (r.right + bw + 20 < W) { x = r.right + 14; y = r.top + r.height / 2 - bh / 2; }          // à direita
   else if (r.left - bw - 20 > 0) { x = r.left - bw - 14; y = r.top + r.height / 2 - bh / 2; }     // à esquerda
   else { x = r.left + r.width / 2 - bw / 2; y = r.top + r.height / 2 - bh / 2; }                  // dentro (alvo grande)
   bal.style.left = Math.max(12, Math.min(W - bw - 12, x)) + 'px'; bal.style.top = Math.max(12, Math.min(H - bh - 12, y)) + 'px';

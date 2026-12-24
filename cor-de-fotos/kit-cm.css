@@ -1,27 +1,49 @@
-/* Color match no padrão do kit (2026-12-15). Continua neutro: nenhuma cor de destaque (julgar a cor das fotos). */
+/* Cor de fotos no visual das ferramentas (2026-12-24, visual do portal). Continua neutra: nenhuma cor de destaque (julgar a cor das fotos). */
 body.kit.cm {
   --k-ac: #f2f2f2;
-  --fundo: #040404; --painel: #0b0b0b; --painel-2: #161616; --linha: #1d1d1d; --linha-forte: #2a2a2a;
-  --texto: #f2f2f2; --suave: #8d8d8d; --fraco: #6a6a6a; --branco: #f2f2f2; --lima: #f2f2f2; --campo: #121212;
-  --raio: 12px; --fonte: 'DM Sans', system-ui, sans-serif; --mono: 'DM Sans', system-ui, sans-serif;
+  --fundo: #040404; --painel: #111; --painel-2: #1b1b1b; --linha: rgba(242,242,242,.09); --linha-forte: #333;
+  --texto: #f2f2f2; --suave: #a8a8a8; --fraco: #8d8d8d; --branco: #f2f2f2; --lima: #f2f2f2; --campo: #1b1b1b;
+  --raio: 14px; --fonte: 'DM Sans', system-ui, sans-serif; --mono: 'DM Sans', system-ui, sans-serif;
   color-scheme: dark; background: #040404; height: 100vh;
 }
-body.kit.cm .topo { height: auto; background: transparent; border: 0; backdrop-filter: none; position: static; }
-body.kit.cm .k-pilula.desativado { opacity: .38; pointer-events: none; }
-body.kit.cm .layout { grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; padding: 0 20px 20px; min-height: 0; }
-body.kit.cm .lateral { order: 2; position: static; height: auto; border: 0; border-radius: 16px; background: #0b0b0b; }
-body.kit.cm .principal { order: 1; border-radius: 16px; background: #0b0b0b; overflow-y: auto; min-height: 0; }
-body.kit.cm .bloco { border-bottom-color: #1d1d1d; padding: 16px 18px; }
-body.kit.cm .bloco h2 { font: 500 14px var(--fonte); letter-spacing: 0; text-transform: none; color: #f2f2f2; }
-body.kit.cm .bloco h2::before { content: none; }
-body.kit.cm .lateral-rodape { background: #0b0b0b; border-top-color: #1d1d1d; border-radius: 0 0 16px 16px; }
-body.kit.cm .btn { border-radius: 999px; border-color: transparent; background: #161616; color: #f2f2f2; }
-body.kit.cm .btn:hover { background: #1f1f1f; }
-body.kit.cm .btn.primario { background: #f2f2f2; color: #040404; }
-body.kit.cm .card { background: #121212; border-color: #1d1d1d; border-radius: 14px; }
-body.kit.cm .pilula.aprov { background: #f2f2f2; color: #040404; box-shadow: none; }
-body.kit.cm .aba[aria-selected=true] { background: #f2f2f2; color: #040404; }
-body.kit.cm input[type=range]::-webkit-slider-thumb { background: #f2f2f2; box-shadow: none; }
-body.kit.cm .zona { border-color: #2a2a2a; }
-body.kit.cm .check input { accent-color: #f2f2f2; }
-body.kit.cm .envio-barra i { background: #f2f2f2; }
+body.kit.cm .topo { height: auto; background: transparent; border: 0; backdrop-filter: none; position: static; justify-content: flex-start; padding: 0 20px; gap: 10px; }
+body.kit.cm .k-pilula { text-decoration: none; }
+body.kit.cm .layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; padding: 0 20px 20px; min-height: 0; }
+@media (max-width: 1100px) { body.kit.cm .layout { grid-template-columns: minmax(0, 1fr) 340px; } }
+body.kit.cm .lateral { order: 2; position: static; height: auto; min-height: 0; border: 0; background: transparent; gap: 10px; border-radius: var(--k-raio); scrollbar-width: none; }
+body.kit.cm .principal { order: 1; border-radius: var(--k-raio); background: #111; overflow-y: auto; min-height: 0; padding: 20px; scrollbar-width: thin; scrollbar-color: #333 transparent; }
+body.kit.cm .bloco { border: 0; border-radius: var(--k-raio); background: #111; padding: 18px; }
+body.kit.cm .bloco h2 { margin: 0 0 16px; font: 500 15px var(--fonte); letter-spacing: -.01em; text-transform: none; color: #f2f2f2; } body.kit.cm .bloco h2::before { content: none; }
+body.kit.cm .link { height: 28px; margin-top: -4px; padding: 0 12px; border-radius: 999px; background: #1b1b1b; color: #a8a8a8; font-size: 12.5px; text-decoration: none; } body.kit.cm .link:hover { background: #282828; color: #f2f2f2; }
+body.kit.cm .lateral-rodape { padding: 18px; background: #111; border: 0; border-radius: var(--k-raio); box-shadow: 0 0 0 10px #040404; clip-path: inset(-10px 0 -20px 0); }
+body.kit.cm .dica { font-size: 12.5px; color: #8d8d8d; } body.kit.cm .dica b { font-weight: 500; color: #f2f2f2; }
+body.kit.cm .btn.primario { background: #f2f2f2 !important; color: #040404 !important; } body.kit.cm .btn.grande { height: 46px; width: 100%; font-size: 14px !important; } body.kit.cm .btn.primario:disabled { background: #1b1b1b !important; color: #8d8d8d !important; opacity: 1; }
+body.kit.cm .btn.fantasma { background: transparent !important; } body.kit.cm .btn.fantasma:hover { background: #1b1b1b !important; }
+/* ajustes */
+body.kit.cm .controle { margin-bottom: 16px; } body.kit.cm .controle label { color: #f2f2f2; } body.kit.cm .controle small { margin: 0 0 6px; font-size: 12.5px; } body.kit.cm .controle output { font-size: 13px; color: #f2f2f2; }
+body.kit.cm .check { flex-direction: row-reverse; justify-content: space-between; margin-top: 12px; }
+body.kit.cm .check input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 0; border-radius: 999px; background: #282828; cursor: pointer; } body.kit.cm .check input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #8d8d8d; transition: transform .2s; } body.kit.cm .check input:checked { background: #f2f2f2; } body.kit.cm .check input:checked::after { transform: translateX(16px); background: #040404; }
+body.kit.cm .cores { gap: 8px; margin-bottom: 14px; } body.kit.cm .cores:empty::before { font-size: 12.5px; }
+body.kit.cm .cores .chip { height: 34px; padding: 0 6px 0 8px; font: 400 13px var(--fonte); color: #f2f2f2; }
+body.kit.cm .cores .chip i { width: 18px; height: 18px; }
+body.kit.cm .cor-nova { align-items: center; gap: 8px; margin-bottom: 18px; } body.kit.cm .cor-nova input[type=color] { width: 40px; height: 40px; border: 0; }
+body.kit.cm .cor-nova input[type=text] { height: 40px; padding: 0 12px; border: 1px solid transparent; border-radius: 12px; background: #1b1b1b; font: 400 13.5px var(--fonte); } body.kit.cm .cor-nova input[type=text]:focus { border-color: #444; } body.kit.cm .cor-nova .btn { height: 40px; }
+body.kit.cm code { font: 500 12.5px var(--fonte); }
+/* referência, fotos e passos */
+body.kit.cm .zona { border: 1px dashed rgba(242,242,242,.2); border-radius: 14px; } body.kit.cm .zona:hover, body.kit.cm .zona.sobre { border-color: #f2f2f2; background: transparent; } body.kit.cm .zona strong { font-weight: 500; } body.kit.cm .zona span { font-size: 12.5px; }
+body.kit.cm .zona-fotos { padding: 32px 20px; } body.kit.cm .zona-fotos strong { font-size: 17px; }
+body.kit.cm.sem-ref #zona-ref { border-color: #f2f2f2; border-style: dashed; box-shadow: none; } body.kit.cm.sem-ref #zona-ref::before { content: none; }
+body.kit.cm .ref-item { border-radius: 10px; } body.kit.cm .ref-item span, body.kit.cm .ref-mais { font-size: 12px; }
+body.kit.cm .guia-cm { gap: 10px; } body.kit.cm .guia-cm li { gap: 14px; padding: 16px 18px; border: 0; border-radius: 14px; background: #1b1b1b; } body.kit.cm .guia-cm li i { width: 30px; height: 30px; font-size: 13px; font-weight: 500; border: 0; background: #282828; color: #f2f2f2; } body.kit.cm .guia-cm li b { font-weight: 500; } body.kit.cm .guia-cm li small { font-size: 12.5px; }
+body.kit.cm .guia-cm li.agora i { background: #f2f2f2; color: #040404; }
+/* cartões das fotos */
+body.kit.cm .lista { gap: 12px; } body.kit.cm .card { background: #1b1b1b; border: 0; border-radius: 18px; } body.kit.cm .card-nome { font-size: 14px; font-weight: 500; }
+body.kit.cm .pilula { font-size: 12px; font-weight: 500; padding: 5px 11px; background: #282828; } body.kit.cm .pilula.aprov { background: #f2f2f2; color: #040404; box-shadow: none; }
+body.kit.cm .abas { gap: 4px; } body.kit.cm .aba { height: 32px; padding: 0 13px; font-weight: 500; } body.kit.cm .aba:hover { background: #282828; } body.kit.cm .aba[aria-selected=true] { background: #f2f2f2; color: #040404; }
+body.kit.cm .rotulo { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; padding: 4px 10px; border-radius: 999px; }
+body.kit.cm .met { border: 0; border-radius: 999px; background: #282828; font-size: 12.5px; padding: 6px 12px; } body.kit.cm .met b { font-weight: 500; } body.kit.cm .alertas { font-size: 12.5px; }
+body.kit.cm .relatorio pre { border: 0; border-radius: 12px; background: #111; font: 400 12.5px/1.6 var(--fonte); }
+body.kit.cm .card-acoes .btn { background: #282828 !important; } body.kit.cm .card-acoes .btn:hover { background: #333 !important; } body.kit.cm .card-acoes .btn.primario { background: #f2f2f2 !important; }
+body.kit.cm .visor-topo { background: #111; border: 0; } body.kit.cm .envio-barra i { background: #f2f2f2; } body.kit.cm .aviso { background: #f2f2f2; color: #040404; border: 0; } body.kit.cm .aviso.erro { background: #ffb4b4; }
+body.kit.cm .rotulo { line-height: 16px; white-space: nowrap; } body.kit.cm .card .abas { gap: 0; } body.kit.cm .card .aba { padding: 0 10px; font-size: 12.5px; }
+body.kit.cm .card .aba:disabled { display: none; } /* Proteção só aparece quando há máscara */

@@ -36,11 +36,11 @@ export function usarNoCampo(hex) {
 export const campoAtual = () => (ultimoCampo && document.contains(ultimoCampo) ? ultimoCampo.value : null);
 
 // faixa de "Cores da marca" para qualquer ferramenta: clique usa a cor; + guarda a cor atual; botão direito remove
-export function faixaCores({ aoUsar, atual } = {}) {
+export function faixaCores({ aoUsar, atual, mais: comMais = true } = {}) {
   const el = document.createElement('div'); el.className = 'k-marca';
   const desenhar = () => {
     const l = ler();
-    el.innerHTML = `<div class="k-marca-t"><span>Cores da marca</span><small>valem em todas as ferramentas · ${l.length}/${MAX}</small></div>`;
+    el.innerHTML = `<div class="k-marca-t"><span>Cores da marca</span><small>${l.length} de ${MAX}</small></div>`;
     const sw = document.createElement('div'); sw.className = 'k-marca-sw';
     for (const c of l) {
       const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.title = c.toUpperCase() + ' · clique para usar, botão direito remove';
@@ -50,7 +50,9 @@ export function faixaCores({ aoUsar, atual } = {}) {
     }
     const mais = document.createElement('button'); mais.type = 'button'; mais.className = 'mais'; mais.textContent = '+'; mais.title = 'Guardar a cor atual nas cores da marca';
     mais.onclick = () => { const c = (atual && atual()) || campoAtual(); if (c && !CORES.adicionar(c)) alert('Até ' + MAX + ' cores da marca.'); };
-    sw.append(mais); el.append(sw);
+    if (comMais) sw.append(mais);
+    if (!l.length) { const v = document.createElement('span'); v.className = 'vazia'; v.textContent = comMais ? 'Guarde a cor atual: ela aparece em todas as ferramentas.' : 'Nenhuma ainda. As que você guardar aparecem em todas as ferramentas.'; sw.append(v); }
+    el.append(sw);
   };
   CORES.ouvir(desenhar); desenhar();
   return el;

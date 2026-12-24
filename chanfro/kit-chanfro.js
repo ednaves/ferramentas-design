@@ -1,5 +1,5 @@
 // Chanfro no padrão do kit (2026-12-15): botão Animar, logos compartilhados do hub (o do Edson primeiro).
-import { svg as icone } from '../comum/kit.js';
+import { svg as icone, doisLados } from '../comum/kit.js?v=2';
 import { LOGOS } from '../comum/logos.js';
 
 const $ = (s) => document.querySelector(s);
@@ -18,7 +18,7 @@ function pintar() {
 }
 bt.addEventListener('click', () => {
   if (animando()) app.definirVarios({ 'anim.type': 'nenhuma', 'anim.float': false });
-  else { app.usarAnimacao(ultima); app.ui.selecionarCamada?.('objeto'); document.querySelector('[data-aba-dir="animacao"]')?.click(); }
+  else { app.usarAnimacao(ultima); app.ui.ir('animacao'); }
   pintar();
 });
 const refletir = app.ui.refletir.bind(app.ui);
@@ -41,6 +41,7 @@ async function usar(it) {
 }
 function desenhar() {
   const nomeAtual = app.estado.content?.name || '';
+  $('#arquivoAtual').hidden = [...LOGOS.EXEMPLOS, ...LOGOS.salvos()].some((it) => it.nome + '.svg' === nomeAtual); // já está marcado na grade
   grade.replaceChildren(...[...LOGOS.EXEMPLOS, ...LOGOS.salvos()].map((it) => {
     const b = document.createElement('button'); b.type = 'button'; b.title = it.nome;
     b.className = nomeAtual === it.nome + '.svg' ? 'on' : '';
@@ -60,13 +61,25 @@ if ((!localStorage.getItem('chanfro.kit.inicial') && app.estado.content?.type ==
 }
 app.ui.listarProjetos?.(); pintar();
 
+document.querySelectorAll('#ladoCorpo > .grupo').forEach((g) => {
+  const t = g.querySelector('h4'), id = 'chanfro.fechado.' + t.textContent.trim(), seta = icone('seta'); seta.classList.add('k-seta'); t.append(seta);
+  const guardado = localStorage.getItem(id); g.classList.toggle('fechado', guardado ? guardado === '1' : g.id === 'grupoProjetos');
+  t.addEventListener('click', () => localStorage.setItem(id, g.classList.toggle('fechado') ? '1' : '0'));
+});
+
+// ---- Dois lados: à esquerda Logo · Cores · Formato; em tela estreita, a aba Base
+doisLados((largo) => {
+  $(largo ? '#lado' : '#ladoEstreito').append($('#ladoCorpo'));
+  $('[data-ir="base"]').hidden = largo;
+  if (largo && app.ui.aba === 'base') app.ui.ir('forma');
+});
+
 // ---- Cores da marca do hub: aparecem na cor base e no fundo; clique usa no último campo de cor mexido
 import('../comum/cores.js').then(({ faixaCores, usarNoCampo }) => {
-  const usar = (sel) => (c) => { if (usarNoCampo(c)) return; const i = $(sel); if (i) { i.value = c; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); } };
-  const cor = $('input[data-bind="material.color"]')?.closest('.grupo');
-  if (cor) cor.append(faixaCores({ aoUsar: usar('input[data-bind="material.color"]'), atual: () => $('input[data-bind="material.color"]')?.value }));
-  const fundo = $('#fundoCores');
-  if (fundo) fundo.after(faixaCores({ aoUsar: usar('input[data-bind="board.bg.color"]'), atual: () => $('input[data-bind="board.bg.color"]')?.value }));
+  // uma faixa só: vale para o último campo mexido (objeto ou fundo); sem nenhum, para o objeto
+  const campo = $('input[data-bind="material.color"]');
+  const usar = (c) => { if (usarNoCampo(c)) return; campo.value = c; campo.dispatchEvent(new Event('input', { bubbles: true })); campo.dispatchEvent(new Event('change', { bubbles: true })); };
+  $('#grupoCores').append(faixaCores({ aoUsar: usar, atual: () => campo.value }));
 });
 
 // ---- Câmera (2026-12-15): miniaturas das vistas prontas, teclas 1–9 e predefinições de foco

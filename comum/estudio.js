@@ -60,12 +60,15 @@ export function preencherRange(el) {
   el.style.setProperty('--p', ((+el.value - min) / (max - min)) * 100 + '%');
 }
 
+// números na tela com vírgula
+export const virgula = (v) => String(v).replace(/(\d)\.(\d)/g, '$1,$2');
+
 // Controle deslizante com rótulo e valor
 export function deslizante(rotulo, { min, max, passo = 0.01, valor, formato = (v) => v, aoMudar }) {
-  const out = h('output', {}, formato(valor));
+  const out = h('output', {}, virgula(formato(valor)));
   const r = h('input', { type: 'range', min, max, step: passo, value: valor });
   preencherRange(r);
-  r.addEventListener('input', () => { preencherRange(r); out.textContent = formato(+r.value); aoMudar(+r.value); });
+  r.addEventListener('input', () => { preencherRange(r); out.textContent = virgula(formato(+r.value)); aoMudar(+r.value); });
   return h('div', { class: 'campo' }, h('label', {}, rotulo, out), r);
 }
 
@@ -157,7 +160,7 @@ export class Player {
   definirDuracao(d) { this.duracao = d; this.t = Math.min(this.t, d); this.desenhar(); }
   desenhar() {
     this.trilho.value = this.duracao ? this.t / this.duracao : 0; preencherRange(this.trilho);
-    this.rotulo.textContent = `${this.t.toFixed(2)} / ${this.duracao.toFixed(2)} s`;
+    this.rotulo.textContent = virgula(`${this.t.toFixed(2)} / ${this.duracao.toFixed(2)} s`);
     this.aoQuadro(this.t);
   }
 }
