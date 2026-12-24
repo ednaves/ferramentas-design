@@ -12,7 +12,8 @@
  *   url    caminho dentro do hub (ex.: '/grafo/') ou endereço completo, se roda em outro servidor
  *   local  no computador, usa este endereço no lugar de url (ex.: o servidor próprio da ferramenta); opcional
  *   desc   uma frase para o cartão da página inicial
- *   capa   imagem do cartão no hub: { tipo: 'imagem', src } · { tipo: 'antes-depois', antes, depois } · { tipo: 'pasta' }; opcional
+ *          (a etapa, a frase curta e os formatos do cartão ficam em INFO, no index.html; o desenho, em capas.js)
+ *   capa   sem uso desde 2026-12-24 (era a imagem do cartão): { tipo: 'imagem', src } · { tipo: 'antes-depois', antes, depois } · { tipo: 'pasta' }; opcional
  *   servidor  aviso de que a ferramenta precisa de um servidor próprio; opcional
  *   aviso     frase curta no cartão, em qualquer endereço; opcional
  *   soLocal   true = só aparece no hub do computador (ex.: usa o logo de um cliente)

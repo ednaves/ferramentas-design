@@ -9,222 +9,195 @@
 <link rel="apple-touch-icon" href="hub-img/favicon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,100..1000&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="apps.css?v=20261208a">
 <script src="hub.js?v=20261222g"></script>
-<script src="capas3d.js?v=20261222a"></script>
+<script src="capas-filmes.js?v=1"></script>
+<script src="capas.js?v=14"></script>
 <style>
-  /* Mesma identidade do site (edson-site): preto, DM Sans, títulos em frase com a 2ª parte em cinza,
-     detalhes finos em caixa alta, pílulas. O laranja do site vira a cor de cada ferramenta. */
+  /* Cores, cantos e pílulas do painel do estúdio (portal-edson). Uma barra só no topo: logo, etapas, busca e guia.
+     Os cartões são o único caminho para as ferramentas: nada de lista repetida. */
   :root {
-    --preto: #040404; --preto-2: #0b0b0b; --preto-3: #151515; --claro: #f2f2f2; --cinza: #8d8d8d;
-    --texto-2: rgba(242,242,242,.62); --linha: rgba(242,242,242,.13);
-    --fonte: "DM Sans", "Helvetica Neue", Arial, sans-serif;
-    --margem: clamp(20px, 2.8vw, 40px); --ease: cubic-bezier(.2,.7,.2,1);
+    --preto: #040404; --preto-2: #111111; --preto-3: #1b1b1b; --claro: #f2f2f2; --cinza: #8d8d8d; --texto-2: rgba(242,242,242,.62); --linha: rgba(242,242,242,.13);
+    --raio: 22px; --raio-m: 16px; --raio-p: 12px;
+    --fonte: "DM Sans", "Helvetica Neue", Arial, sans-serif; --margem: clamp(20px, 2.8vw, 40px); --ease: cubic-bezier(.2,.7,.2,1);
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; min-height: 100vh; background: var(--preto); color: var(--claro); font: 400 17px/1.55 var(--fonte);
-    font-optical-sizing: auto; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  body { margin: 0; min-height: 100dvh; background: var(--preto); color: var(--claro); font: 400 16px/1.5 var(--fonte); font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
   a { color: inherit; text-decoration: none; }
   h1, h2, h3, p { margin: 0; }
   em { font-style: normal; color: var(--cinza); }
-  .moldura { width: 100%; max-width: 1520px; margin: 0 auto; padding-inline: var(--margem); }
-  .detalhe { font-weight: 300; text-transform: uppercase; letter-spacing: .09em; font-size: 12px; color: var(--cinza); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--claro); outline-offset: 3px; }
 
-  /* cabeçalho */
-  .cab { position: sticky; top: 0; z-index: 50; height: 72px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-    background: rgba(4,4,4,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-  .marca-logo { display: block; width: clamp(128px, 10.5vw, 152px); aspect-ratio: 1009 / 96; background: var(--claro);
+  /* barra de cima */
+  .cab { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px 28px; padding: 14px var(--lado); background: rgba(4,4,4,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .cab, .conteudo, .rodape { --lado: max(var(--margem), calc((100% - 1600px) / 2)); }
+  .marca-logo { flex: none; display: block; width: 138px; aspect-ratio: 1009 / 96; background: var(--claro);
     -webkit-mask: url(hub-img/marca/logo.svg) no-repeat center / contain; mask: url(hub-img/marca/logo.svg) no-repeat center / contain; }
-  .marca-simbolo { width: 26px; aspect-ratio: 507 / 422; background: var(--claro);
-    -webkit-mask: url(hub-img/marca/simbolo.svg) no-repeat center / contain; mask: url(hub-img/marca/simbolo.svg) no-repeat center / contain; }
-  .cab .dir { justify-self: end; display: flex; gap: 18px; align-items: center; }
-
-  /* abertura */
-  .abertura { padding-block: clamp(64px, 9vw, 140px) clamp(48px, 6vw, 96px); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: end; }
-  .rotulo-ponto { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
-  .rotulo-ponto::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--claro); }
-  .abertura h1 { font-size: clamp(42px, 6.2vw, 96px); line-height: 1.02; font-weight: 500; letter-spacing: -.02em; text-wrap: balance; }
-  .abertura h1 em { display: block; }
-  .abertura .lado { display: grid; gap: 28px; justify-items: start; max-width: 460px; justify-self: end; }
-  .abertura .lado p { font-size: clamp(16px, 1.2vw, 18px); color: var(--texto-2); }
-  .contas { display: flex; gap: 32px; }
-  .contas div { display: grid; gap: 4px; }
-  .contas b { font-size: 28px; font-weight: 500; letter-spacing: -.01em; line-height: 1; }
-
-  /* painel das ferramentas */
-  .painel { margin-block: 14px clamp(80px, 8vw, 120px); border-radius: 20px; background: var(--preto-2); padding: clamp(20px, 2.2vw, 32px); }
-  .painel-topo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
-  .painel-ico { width: 40px; height: 40px; border-radius: 12px; background: #161616; display: grid; place-items: center; }
-  .painel-ico .marca-simbolo { width: 20px; }
-  .painel-topo h2 { font-size: 17px; font-weight: 500; letter-spacing: -.01em; line-height: 1.2; }
-  .painel-topo small { display: block; font-size: 13px; color: var(--cinza); }
-  .painel-topo .esp { flex: 1; }
-  .filtros { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: #121212; }
-  .filtros button { height: 32px; padding: 0 14px; border-radius: 999px; border: 0; background: transparent; color: var(--texto-2); font: 500 13px var(--fonte); cursor: pointer; }
+  .filtros { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--preto-2); }
+  .filtros button { flex: none; height: 38px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 500; white-space: nowrap; color: var(--texto-2); transition: color .2s, background-color .2s; }
   .filtros button:hover { color: var(--claro); }
-  .filtros button.on { background: var(--claro); color: #040404; }
-  .busca { height: 38px; width: 220px; border-radius: 999px; border: 0; background: #121212; color: var(--claro); padding: 0 16px 0 38px; font: 400 13.5px var(--fonte);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238d8d8d' stroke-width='1.5'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: 14px center; background-size: 15px; outline: none; }
-  .busca:focus { box-shadow: 0 0 0 1px rgba(242,242,242,.3); }
-  .busca::placeholder { color: var(--cinza); }
-  .grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 14px; }
-  .card { display: block; --cor: #fe5536; }
-  .card-midia { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #121212; border-radius: 14px; }
-  .card-midia canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: transform .8s var(--ease); }
-  .card:hover .card-midia canvas { transform: scale(1.03); }
-  .card-midia .sigla { position: absolute; left: 14px; top: 12px; z-index: 2; display: flex; align-items: center; gap: 8px; }
-  .card-midia .sigla i { width: 6px; height: 6px; border-radius: 50%; background: var(--cor); }
-  .card-midia .atalho { position: absolute; right: 14px; top: 12px; z-index: 2; }
-  .card-ver { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 999px;
-    background: var(--claro); color: #040404; font-size: 13.5px; font-weight: 500; transform: translateY(8px); opacity: 0; transition: opacity .35s, transform .45s var(--ease); }
-  .card:hover .card-ver, .card:focus-visible .card-ver { opacity: 1; transform: none; }
-  .card-ver svg { width: .8em; height: .8em; }
-  .card h3 { margin-top: 14px; font-size: 16.5px; font-weight: 500; letter-spacing: -.01em; }
-  .card-meta { margin-top: 3px; font-size: 13px; color: var(--cinza); }
-  .card-meta b { font-weight: 400; color: rgba(242,242,242,.75); }
-  .card-desc { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
-  .card-aviso { margin-top: 8px; display: block; }
-  .vazio { grid-column: 1 / -1; padding: 40px 0; text-align: center; color: var(--cinza); font-size: 14px; }
+  .filtros button.on { color: var(--preto-2); background: var(--claro); }
+  .busca-caixa { position: relative; width: 260px; margin-left: auto; }
+  .busca-caixa svg { position: absolute; left: 18px; top: 13px; width: 20px; height: 20px; color: var(--cinza); pointer-events: none; }
+  .busca-caixa kbd { position: absolute; right: 9px; top: 9px; min-width: 28px; padding: 5px 8px; border-radius: 999px; background: var(--preto-3); color: var(--texto-2); font: 400 12px/18px var(--fonte); text-align: center; pointer-events: none; }
+  .busca { width: 100%; height: 46px; border-radius: 999px; border: 0; background: var(--preto-2); color: var(--claro); padding: 0 48px; font: 400 15px var(--fonte); outline: none; -webkit-appearance: none; }
+  .busca:focus { box-shadow: 0 0 0 1.5px rgba(242,242,242,.45); } .busca:focus ~ kbd, .busca:not(:placeholder-shown) ~ kbd { display: none; }
+  .busca::placeholder { color: var(--texto-2); }
+  .cab .dir { display: flex; margin-left: -16px; }
+  .cab .fx-bt { height: 46px; min-width: 46px; background: var(--preto-2); }
 
-  /* próxima ferramenta */
-  .card-breve .card-midia { display: grid; place-items: center; }
-  .card-breve .marca-simbolo { width: 22%; background: rgba(242,242,242,.16); }
-  .card-breve h3 { color: var(--texto-2); }
-  .card-breve code { font: 400 13px var(--fonte); color: var(--claro); border-bottom: 1px solid var(--linha); }
+  /* conteúdo */
+  .conteudo { padding: clamp(28px, 4vw, 64px) var(--lado) 56px; }
+  h1 { font-size: clamp(32px, 3.5vw, 56px); font-weight: 500; letter-spacing: -.03em; line-height: 1.05; }
+  .grupo { margin-top: clamp(30px, 3vw, 44px); }
+  .grupo h2 { margin-bottom: 14px; font-size: 20px; font-weight: 500; letter-spacing: -.015em; line-height: 1.3; }
+  .grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }   /* todos os cartões do mesmo tamanho */
+  .card { display: flex; flex-direction: column; padding: 8px; border-radius: var(--raio); background: var(--preto-2); transition: background-color .25s; }
+  .card:hover { background: var(--preto-3); }
+  .capa { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--raio-m); background: var(--preto); }
+  .capa > svg, .capa > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .capa text { font-family: var(--fonte); }
+  .card-texto { flex: 1; display: flex; flex-direction: column; padding: 14px 10px 10px; }
+  .card h3 { font-size: 17px; font-weight: 500; letter-spacing: -.015em; line-height: 1.3; }
+  .card p { margin-top: 4px; font-size: 14.5px; line-height: 1.45; color: var(--texto-2); text-wrap: pretty; }
+  .card small { margin-top: auto; padding-top: 12px; font-size: 13px; color: var(--cinza); }
+  .vazio { padding: 70px 0 110px; color: var(--cinza); font-size: 18px; }
 
-  /* rodapé */
-  .rod { border-top: 1px solid var(--linha); padding-top: 22px; }
-  .rod-base { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
-  .rod-logo { padding-block: clamp(40px, 6vw, 96px) clamp(20px, 2.4vw, 40px); }
-  .rod-logo span { display: block; width: 100%; aspect-ratio: 1009 / 96; background: var(--claro);
-    -webkit-mask: url(hub-img/marca/logo.svg) no-repeat center / contain; mask: url(hub-img/marca/logo.svg) no-repeat center / contain; }
+  /* créditos */
+  .rodape { padding: 0 var(--lado) 40px; }
+  .credito { display: inline-flex; align-items: center; gap: 14px; padding: 8px 22px 8px 8px; border-radius: 999px; background: var(--preto-2); transition: background-color .25s; }
+  .credito:hover { background: var(--preto-3); }
+  .credito img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+  .credito span { display: flex; flex-direction: column; line-height: 1.35; }
+  .credito small { font-size: 13.5px; color: var(--texto-2); } .credito b { font-size: 16.5px; font-weight: 500; letter-spacing: -.01em; }
+  .credito svg { width: 22px; height: 22px; margin-left: 10px; color: var(--texto-2); transition: color .2s; } .credito:hover svg { color: var(--claro); }
 
-  /* entrada suave, como no site */
-  .revelar { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
-  .revelar.visivel { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .revelar { opacity: 1; transform: none; transition: none; } }
+  /* movimento das capas, com o cursor em cima */
+  .risco { stroke-dasharray: 1; }
+  .card:hover .risco, .card:focus-visible .risco { animation: riscar .8s var(--ease) calc(var(--i) * 45ms) backwards; }
+  @keyframes riscar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .capa img, .capa video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .capa video { opacity: 0; transition: opacity .3s; } .tocando .capa video { opacity: 1; }
+  .modulo { transform-box: fill-box; transform-origin: center; transition: transform .6s var(--ease) calc((var(--i) - 5) * 18ms); }
+  .card:hover .modulo, .card:focus-visible .modulo { transform: rotate(180deg); }
+  .cena > g > * { transition: fill .7s var(--ease); }
+  .c0 { --a: #f0b27a; --b: #fff1d6; --c: #b4553a; --d: #5c2620; } .c1 { --a: #17605c; --b: #d9fff4; --c: #22e5c4; --d: #0b2f2e; } .c2 { --a: #b9b8c9; --b: #f3f1f5; --c: #77768f; --d: #45445a; }
+  .ceu { fill: var(--a); } .sol { fill: var(--b); } .m1 { fill: var(--c); } .m2 { fill: var(--d); }
+  .card:hover .cena, .card:focus-visible .cena { --a: #17605c; --b: #d9fff4; --c: #22e5c4; --d: #0b2f2e; }
+  .nomes { transition: transform .7s var(--ease); } .selo { transform-box: fill-box; transform-origin: center; }
+  .card:hover .nomes, .card:focus-visible .nomes { animation: passar .9s var(--ease); }
+  .card:hover .selo, .card:focus-visible .selo { animation: selar .4s var(--ease) .65s backwards; }
+  @keyframes passar { from { transform: translateY(128px); } }
+  @keyframes selar { from { transform: scale(0); } }
+  .peso { font-weight: var(--p); transition: font-weight .7s var(--ease); }
+  .card:hover .peso, .card:focus-visible .peso { font-weight: var(--q); }
+  .folha, .frente { transition: transform .6s var(--ease); transform-origin: 210px 244px; }
+  .card:hover .f1, .card:focus-visible .f1 { transform: translate(-7px, -13px) rotate(-3deg); }
+  .card:hover .f2, .card:focus-visible .f2 { transform: translateY(-20px); transition-delay: .05s; }
+  .card:hover .f3, .card:focus-visible .f3 { transform: translate(7px, -13px) rotate(3deg); transition-delay: .1s; }
+  .card:hover .frente, .card:focus-visible .frente { transform: scale(1.03, .92); }
 
-  @media (max-width: 1200px) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 900px) {
-    .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .abertura { grid-template-columns: 1fr; } .abertura .lado { justify-self: start; }
-    .cab .dir .detalhe { display: none; } .busca { width: 100%; }
+  @media (max-width: 860px) { .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 960px) {
+    /* duas linhas: logo, busca e guia; embaixo, as etapas */
+    .cab { flex-wrap: wrap; } .filtros { order: 4; } .busca-caixa kbd { display: none; }
   }
-  @media (max-width: 600px) { .grade { grid-template-columns: 1fr; } .marca-logo { width: 98px; } }
+  @media (max-width: 700px) {
+    .cab { gap: 10px; } .marca-logo { width: 124px; }
+    .cab .dir { margin-left: auto; } .busca-caixa { order: 3; width: 100%; margin: 0; } .busca { font-size: 16px; }
+    .filtros { width: 100%; } .filtros button { flex: auto; height: 44px; padding: 0 6px; }
+    .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .card { padding: 6px; border-radius: 18px; } .capa { border-radius: var(--raio-p); } .card-texto { padding: 10px 6px 8px; }
+    .card h3 { font-size: 15.5px; } .card p { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<header class="cab moldura" style="position:sticky">
+<header class="cab">
   <a class="marca-logo hub-link" href="./" aria-label="Edson Naves · ferramentas"></a>
-  <span class="marca-simbolo" aria-hidden="true"></span>
-  <div class="dir"><span class="detalhe" id="atalhos"></span></div>
+  <div class="filtros" id="filtros" role="group" aria-label="Filtrar por etapa"></div>
+  <div class="busca-caixa">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5 20 20"/></svg>
+    <input class="busca" id="busca" type="search" placeholder="Buscar" aria-label="Buscar ferramenta"><kbd>/</kbd>
+  </div>
+  <div class="dir"></div>
 </header>
-
-<main class="moldura">
-  <section class="abertura">
-    <div class="revelar">
-      <div class="rotulo-ponto detalhe">Ferramentas do estúdio</div>
-      <h1>Da ideia à entrega da marca. <em>Num lugar só.</em></h1>
-    </div>
-    <div class="lado revelar">
-      <p>Grafismos, logos em 3D, pacote de marca, cor de fotos, construção do logo, padrões, chapas, fontes e verificação de nomes.</p>
-      <div class="contas">
-        <div><b id="nFerr">00</b><span class="detalhe">Ferramentas</span></div>
-        <div><b id="nAtalho">⌥1–9</b><span class="detalhe">Atalhos</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="painel revelar">
-    <div class="painel-topo">
-      <span class="painel-ico"><span class="marca-simbolo" aria-hidden="true"></span></span>
-      <div><h2>Ferramentas</h2><small id="contagem"></small></div>
-      <span class="esp"></span>
-      <div class="filtros" id="filtros"></div>
-      <input class="busca" id="busca" type="search" placeholder="Buscar ferramenta" aria-label="Buscar ferramenta">
-    </div>
-    <div class="grade" id="grade"></div>
-  </section>
+<main class="conteudo">
+  <h1>Da ideia à entrega da&nbsp;marca. <em>Num lugar só.</em></h1>
+  <div id="grupos"></div>
 </main>
-
-<footer class="rod moldura">
-  <div class="rod-base detalhe"><span>Edson Naves © · uso interno</span><span id="endereco"></span></div>
+<footer class="rodape">
+  <a class="credito" href="https://www.instagram.com/naves_edson/" target="_blank" rel="noopener" aria-label="Criado por Edson Naves. Abrir o Instagram @naves_edson">
+    <img src="hub-img/edson.jpg" alt="" width="56" height="56" loading="lazy">
+    <span><small>Criado por Edson Naves</small><b>@naves_edson</b></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.6 7.4h.01"/></svg>
+  </a>
 </footer>
 
 <script>
-  const F = HUB.FERRAMENTAS, mac = /Mac|iPhone|iPad/.test(navigator.platform);
-  // ordem, categoria e formatos de cada ferramenta (aparecem no cartão)
-  const ORDEM = ['chanfro', 'grafo', 'compasso', 'virada', 'vazado', 'brandox', 'color-match', 'fontes', 'verifica'];
+  // etapas do trabalho, na ordem em que aparecem
+  const ETAPAS = [
+    { id: 'criar', nome: 'Criar', resto: 'A linguagem visual a partir do logo.' },
+    { id: 'apresentar', nome: 'Apresentar', resto: 'A marca em movimento e em contexto.' },
+    { id: 'entregar', nome: 'Entregar', resto: 'Nome conferido, arquivos em ordem.' },
+  ];
+  // etapa, frase curta e formatos de cada ferramenta (a ordem aqui é a dos cartões)
   const INFO = {
-    chanfro: ['Criação', 'PNG e vídeo'], grafo: ['Criação', 'SVG, PNG e vídeo'], compasso: ['Criação', 'MP4, GIF e SVG'],
-    virada: ['Criação', 'MP4, GIF e SVG'], vazado: ['Criação', 'SVG, PNG, DXF e STL'], brandox: ['Entrega', 'ZIP com SVG, PNG e PDF'],
-    'color-match': ['Utilitário', 'JPG e PNG'], fontes: ['Utilitário', 'TTF, OTF e WOFF2'],
-    verifica: ['Utilitário', 'Relatório em PDF'],
-    icones: ['Criação', 'SVG, PNG, PDF e vídeo'],
+    grafo: ['criar', 'Logo, texto ou imagem em listras, pontos e op art.', 'SVG, PNG e vídeo'],
+    vazado: ['criar', 'Faixas e furos em degradê, da tela à chapa cortada.', 'SVG, PNG, DXF e STL'],
+    icones: ['criar', 'Uma família de ícones no traço da marca.', 'SVG, PNG, PDF e vídeo'],
+    chanfro: ['criar', 'O logo em relevo, vidro, metal ou pontilhado.', 'PNG e vídeo'],
+    compasso: ['apresentar', 'O grid e as guias do logo, desenhados em movimento.', 'MP4, GIF e SVG'],
+    virada: ['apresentar', 'O logo antigo vira o novo, ponto por ponto.', 'MP4, GIF e SVG'],
+    'color-match': ['apresentar', 'Fotos e mockups com a mesma cor, tom e grão.', 'JPG e PNG'],
+    verifica: ['entregar', 'Marcas parecidas no INPI e a chance de registro.', 'Relatório em PDF'],
+    fontes: ['entregar', 'Converte formatos e organiza famílias de fontes.', 'TTF, OTF e WOFF2'],
+    brandox: ['entregar', 'Todas as versões do logo em pastas para o cliente.', 'ZIP com SVG, PNG e PDF'],
   };
-  // a usada por último vem primeiro; as nunca abertas seguem a ORDEM
-  const USO = HUB.usadas();
-  const lista = [...F].filter((f) => !f.externa).sort((a, b) => (USO[b.id] || 0) - (USO[a.id] || 0) || (ORDEM.indexOf(a.id) + 1 || 99) - (ORDEM.indexOf(b.id) + 1 || 99));
-  const n = lista.length, op = mac ? '⌥' : 'Alt+', faixa = n > 9 ? `${op}1–9, 0` : `${op}1–${n}`;
-  const atalhoDe = (f) => { const i = F.filter((x) => !x.externa).indexOf(f); return i < 9 ? op + (i + 1) : i === 9 ? op + '0' : ''; };
-  document.getElementById('atalhos').textContent = `${String(n).padStart(2, '0')} ferramentas · atalhos ${faixa}`;
-  document.getElementById('endereco').textContent = location.host || 'local';
-  document.getElementById('contagem').textContent = `${n} ferramentas · SVG, PNG, vídeo, PDF e mais`;
+  const F = HUB.FERRAMENTAS.filter((f) => !f.externa);
+  const ids = Object.keys(INFO), $ = (s) => document.querySelector(s);
+  const info = (f) => INFO[f.id] || ['entregar', f.desc, f.tipo];            // ferramenta nova já aparece, mesmo sem frase própria
+  const lista = [...F].sort((a, b) => (ids.indexOf(a.id) + 1 || 99) - (ids.indexOf(b.id) + 1 || 99));
+  // ---------- cartões, separados por etapa
+  $('#grupos').innerHTML = ETAPAS.map((e) => { const fs = lista.filter((f) => info(f)[0] === e.id);
+    return !fs.length ? '' : `<section class="grupo" data-etapa="${e.id}">
+      <h2>${e.nome}. <em>${e.resto}</em></h2>
+      <div class="grade">${fs.map((f) => `<a class="card hub-link" href="${HUB.endereco(f)}" data-id="${f.id}">
+        <div class="capa" aria-hidden="true">${CAPAS.html(f.id, f.cor)}</div>
+        <div class="card-texto"><h3>${f.nome}</h3><p>${info(f)[1]}</p><small>${info(f)[2]}</small></div></a>`).join('')}</div>
+    </section>`; }).join('') + '<p class="vazio" hidden>Nenhuma ferramenta com esse nome.</p>';
+  document.querySelectorAll('.card').forEach((c) => CAPAS.ligar(c, c.dataset.id, F.find((f) => f.id === c.dataset.id).cor));
 
-  document.getElementById('nFerr').textContent = String(n).padStart(2, '0');
-  document.getElementById('nAtalho').textContent = faixa;
+  document.addEventListener('click', (e) => { const a = e.target.closest('a[data-id]'); if (a) HUB.marcarUso(a.dataset.id); });
 
-  const SETA = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 7.5l5-5M3.5 2.5h4v4"/></svg>';
-  const cartao = (f) => { const [cat, fmt] = INFO[f.id] || ['', ''];
-    return `
-    <a class="card hub-link" href="${HUB.endereco(f)}" style="--cor:${f.cor}" data-id="${f.id}">
-      <div class="card-midia">
-        <canvas aria-hidden="true"></canvas>
-        <span class="sigla detalhe"><i></i>${f.tag}</span>
-        <span class="atalho detalhe">${atalhoDe(f)}</span>
-        <span class="card-ver">Abrir ${SETA}</span>
-      </div>
-      <h3>${f.nome}</h3>
-      <div class="card-meta"><b>${cat}</b> · ${fmt}</div>
-      <p class="card-desc">${f.desc}</p>
-      ${f.aviso ? `<span class="card-aviso detalhe">${f.aviso}</span>` : ''}
-      ${f.servidor ? `<span class="card-aviso detalhe">${HUB.LOCAL ? f.servidor : 'Só no computador: abra pelo hub local.'}</span>` : ''}
-    </a>`; };
-  const grade = document.getElementById('grade');
-  grade.innerHTML = lista.map(cartao).join('');
-  grade.addEventListener('click', (e) => { const c = e.target.closest('.card[data-id]'); if (c) HUB.marcarUso(c.dataset.id); });
-  document.querySelectorAll('.card[data-id]').forEach((c) => { const f = lista.find((x) => x.id === c.dataset.id); CAPAS3D.montar(c.querySelector('canvas'), f.id, f.cor); });
-
-  // filtro por categoria + busca (escondem os cartões; as capas continuam montadas)
-  const CATS = ['Todas', 'Criação', 'Entrega', 'Utilitário'];
-  let cat = 'Todas';
-  const filtros = document.getElementById('filtros'), busca = document.getElementById('busca');
-  const aplicar = () => {
-    const q = busca.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    let vis = 0;
-    grade.querySelectorAll('.card').forEach((c) => {
-      const f = lista.find((x) => x.id === c.dataset.id), txt = (f.nome + ' ' + f.tipo + ' ' + f.desc + ' ' + f.tag).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const ok = (cat === 'Todas' || (INFO[f.id] || [])[0] === cat) && (!q || txt.includes(q));
-      c.hidden = !ok; vis += ok;
-    });
-    grade.querySelector('.vazio')?.remove();
-    if (!vis) grade.insertAdjacentHTML('beforeend', '<p class="vazio">Nenhuma ferramenta com esse nome.</p>');
-    filtros.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.c === cat));
-  };
-  filtros.innerHTML = CATS.map((c) => `<button type="button" data-c="${c}">${c === 'Todas' ? `Todas (${n})` : c}</button>`).join('');
-  filtros.onclick = (e) => { const b = e.target.closest('button'); if (b) { cat = b.dataset.c; aplicar(); } };
-  busca.oninput = aplicar;
-  addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement !== busca) { e.preventDefault(); busca.focus(); } });
+  // ---------- filtro por etapa + busca
+  const limpo = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), busca = $('#busca'), filtros = $('#filtros');
+  let etapa = '';
+  function aplicar() {
+    const q = limpo(busca.value.trim()); let vis = 0;
+    document.querySelectorAll('.grupo').forEach((g) => { let aqui = 0;
+      g.querySelectorAll('.card').forEach((c) => { const f = F.find((x) => x.id === c.dataset.id);
+        const ok = (!etapa || g.dataset.etapa === etapa) && limpo([f.nome, f.tipo, f.desc, f.tag, ...info(f)].join(' ')).includes(q);
+        c.hidden = !ok; aqui += ok; });
+      g.hidden = !aqui; vis += aqui; });
+    $('.vazio').hidden = !!vis;
+    filtros.querySelectorAll('button').forEach((b) => { const on = b.dataset.e === etapa; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  }
+  const topo = () => { if (scrollY > 0) scrollTo(0, 0); };      // ao filtrar no meio da página, volta ao começo da lista
+  filtros.innerHTML = [{ id: '', nome: 'Todas' }, ...ETAPAS].map((e) => `<button type="button" data-e="${e.id}">${e.nome}</button>`).join('');
+  filtros.onclick = (e) => { const b = e.target.closest('button'); if (b) { etapa = b.dataset.e; aplicar(); topo(); } };
+  busca.oninput = () => { if (busca.value) etapa = ''; aplicar();      // a busca olha todas as etapas
+    topo(); };
+  busca.onkeydown = (e) => { if (e.key === 'Escape') { busca.value = ''; aplicar(); busca.blur(); } };
+  addEventListener('keydown', (e) => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); busca.focus(); } });
   aplicar();
   HUB.iniciar();
-
-  // entrada suave ao rolar
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visivel'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.revelar').forEach((el) => io.observe(el));
 </script>
-<script type="module" src="comum/foco.js?v=4"></script>
+<script type="module" src="comum/foco.js?v=7"></script>
 </body>
 </html>
