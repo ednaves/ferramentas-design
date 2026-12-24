@@ -1,4 +1,4 @@
-:HL["/ferramentas-design/brandox/_next/static/chunks/0y3qgpewgzqty.css","style"]
+:HL["/ferramentas-design/brandox/_next/static/chunks/2jqob6-mm9ofe.css","style"]
 :HL["/ferramentas-design/brandox/_next/static/media/4a0b7dd978568ff2-s.p.3fofz6dws3mg0.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/ferramentas-design/brandox/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/ferramentas-design/brandox/../apps.css","style"]
@@ -6,4 +6,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"generator","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"pt","h":96,"c":"$Q2"}]]
-0:{"b":"op4Ubg7UUhIQtlrvBDLrM","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"6awFxhRi24D_G2dN4zX5V","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
